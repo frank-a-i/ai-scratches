@@ -5,42 +5,42 @@ const LS_KEY = "adventskalender-tracker-done-v1";
 const LS_NOTES = "adventskalender-tracker-notes-v1";
 
 const CALENDARS = [
-  { name: "Heise", cat: "Technik", end: 24, query: "heise adventskalender 2026" },
-  { name: "Chip", cat: "Technik", end: 24, query: "chip adventskalender 2026" },
-  { name: "Netzwelt", cat: "Technik", end: 24, query: "netzwelt adventskalender 2026" },
-  { name: "Stiftung Warentest", cat: "Technik", end: 24, query: "stiftung warentest adventsverlosung 2026" },
-  { name: "dab+", cat: "Technik", end: 24, query: "dab+ adventskalender 2026" },
-  { name: "Basic Tutorials", cat: "Technik", end: 24, query: "basic tutorials adventskalender 2026" },
-  { name: "Computer Bild", cat: "Technik", end: 24, query: "computer bild adventskalender 2026" },
-  { name: "Connect", cat: "Technik", end: 24, query: "connect adventskalender 2026" },
-  { name: "Gamestar", cat: "Technik", end: 24, query: "gamestar adventskalender 2026" },
-  { name: "Alternate", cat: "Technik", end: 24, query: "alternate adventskalender 2026" },
-  { name: "Mindfactory", cat: "Technik", end: 24, query: "mindfactory adventskalender 2026" },
-  { name: "Hardwareluxx", cat: "Technik", end: 24, query: "hardwareluxx adventskalender 2026" },
-  { name: "t3n", cat: "Technik", end: 24, query: "t3n adventskalender 2026" },
-  { name: "inside digital", cat: "Technik", end: 24, query: "inside digital adventskalender 2026" },
-  { name: "snapfrog", cat: "Technik", end: 24, query: "snapfrog adventskalender 2026" },
-  { name: "PlayStation", cat: "Technik", end: 24, query: "playstation weihnachtsgewinnspiel 2026" },
-  { name: "DealDoktor", cat: "Technik", end: 24, query: "dealdoktor adventskalender 2026" },
-  { name: "FOCUS online", cat: "Geld", end: 24, query: "focus online adventskalender 2026" },
-  { name: "bild.de", cat: "Geld", end: 24, query: "bild adventskalender 2026" },
-  { name: "TARGOBANK", cat: "Geld", end: 24, query: "targobank adventskalender 2026" },
-  { name: "WDR 4", cat: "Geld", end: 24, query: "wdr4 adventskalender 2026" },
-  { name: "LOTTO Bayern", cat: "Geld", end: 24, query: "lotto bayern adventskalender 2026" },
-  { name: "Kostenlos.de", cat: "Geld", end: 24, query: "kostenlos.de adventskalender 2026" },
-  { name: "t-online", cat: "Geld", end: 24, query: "t-online adventskalender 2026" },
-  { name: "dm", cat: "Beauty", end: 24, query: "dm adventskalender 2026" },
-  { name: "Rossmann", cat: "Beauty", end: 24, query: "rossmann adventskalender 2026" },
-  { name: "Douglas", cat: "Beauty", end: 24, query: "douglas adventskalender 2026" },
-  { name: "Brigitte", cat: "Beauty", end: 24, query: "brigitte adventskalender 2026" },
-  { name: "Kaufland", cat: "Sonstiges", end: 24, query: "kaufland adventskalender 2026" },
-  { name: "Edeka", cat: "Sonstiges", end: 24, query: "edeka adventskalender 2026" },
-  { name: "Netto", cat: "Sonstiges", end: 24, query: "netto adventskalender 2026" },
-  { name: "Payback", cat: "Sonstiges", end: 24, query: "payback adventskalender 2026" },
-  { name: "AIDA", cat: "Reise", end: 24, query: "aida adventskalender 2026" },
-  { name: "Motel One", cat: "Reise", end: 24, query: "motel one adventskalender 2026" },
-  { name: "Holidaycheck", cat: "Reise", end: 24, query: "holidaycheck adventskalender 2026" },
-  { name: "schauinsland-reisen", cat: "Reise", end: 26, query: "schauinsland-reisen adventskalender 2026" },
+  { name: "Heise", cat: "Technik", end: 24, url: "https://www.heise.de/news/Der-heise-Adventskalender-2026-Taeglich-Deals-Gratis-Software-und-Gewinnspiele-11541980.html" },
+  { name: "Chip", cat: "Technik", end: 24, url: "https://www.chip.de/deals/schnaeppchen/online-adventskalender-2026-diese-aktionen-lohnen-sich_9dc06dfe-7e6f-4d5c-9e86-a2038455f3ad.html" },
+  { name: "Netzwelt", cat: "Technik", end: 24, url: "https://www.netzwelt.de/adventskalender-2026.html" },
+  { name: "Stiftung Warentest", cat: "Technik", end: 24, url: "https://www.test.de/aktion/" },
+  { name: "dab+", cat: "Technik", end: 24, url: "https://www.dabplus.de/advent/" },
+  { name: "Basic Tutorials", cat: "Technik", end: 24, url: "https://basic-tutorials.de/gewinnspiele/adventskalender/" },
+  { name: "Computer Bild", cat: "Technik", end: 24, url: "https://www.computerbild.de/adventskalender/" },
+  { name: "Connect", cat: "Technik", end: 24, url: "https://spiele.connect.de/adventskalender/" },
+  { name: "Gamestar", cat: "Technik", end: 24, url: "https://www.gamestar.de/kalender/xmas2026,18/" },
+  { name: "Alternate", cat: "Technik", end: 24, url: "https://www.alternate.de/Adventskalender" },
+  { name: "Mindfactory", cat: "Technik", end: 24, url: "https://www.mindfactory.de/Highlights/Adventskalender2026" },
+  { name: "Hardwareluxx", cat: "Technik", end: 24, url: "https://www.hardwareluxx.de/index.php/news/allgemein/hardwareluxx/71054-jeden-tag-neue-preise-der-xxl-adventskalender-2026-bei-hardwareluxx.html" },
+  { name: "t3n", cat: "Technik", end: 24, url: "https://t3n.de/adventskalender/" },
+  { name: "inside digital", cat: "Technik", end: 24, url: "https://www.inside-digital.de/adventskalender" },
+  { name: "snapfrog", cat: "Technik", end: 24, url: "https://www.snapfrog.de/blog/download-adventskalender-2026" },
+  { name: "PlayStation", cat: "Technik", end: 24, url: "https://blog.de.playstation.com/2026/11/30/das-grosse-playstation-weihnachtsgewinnspiel-2026-taeglich-mitmachen-gewinnen/" },
+  { name: "DealDoktor", cat: "Technik", end: 24, url: "https://www.dealdoktor.de/online-adventskalender-uebersicht/" },
+  { name: "FOCUS online", cat: "Geld", end: 24, url: "https://games.focus.de/adventskalender/" },
+  { name: "bild.de", cat: "Geld", end: 24, url: "https://www.einfach-sparsam.de/gewinnspiele/bild-adventskalender-2026-10000-in-bar-und-32500-an-preisen-gewinnen" },
+  { name: "TARGOBANK", cat: "Geld", end: 24, url: "https://marke.targobank.de/adventskalender/" },
+  { name: "WDR 4", cat: "Geld", end: 24, url: "https://www1.wdr.de/radio/wdr4/aktionen/weihnachtsbonus/wdr-vier-weihnachtsbonus-100.html" },
+  { name: "LOTTO Bayern", cat: "Geld", end: 24, url: "https://www.lotto-bayern.de/online-adventskalender" },
+  { name: "Kostenlos.de", cat: "Geld", end: 24, url: "https://www.kostenlos.de/adventskalender-gewinnspiele" },
+  { name: "t-online", cat: "Geld", end: 24, url: "https://www.t-online.de/spiele/online-adventskalender/id_101395860/adventskalender-gewinnspiel-2026-jetzt-mitmachen-kostenlos-online.html" },
+  { name: "dm", cat: "Beauty", end: 24, url: "https://www.dm.de/neu/gewinnspiele/online-adventskalender" },
+  { name: "Rossmann", cat: "Beauty", end: 24, url: "https://www.rossmann.de/de/k/aktionen/app-adventskalender" },
+  { name: "Douglas", cat: "Beauty", end: 24, url: "https://www.douglas.de/de/c/weihnachtswelt/digitaler-adventkalender/2424" },
+  { name: "Brigitte", cat: "Beauty", end: 24, url: "https://www.brigitte.de/gewinnspiele/adventskalender-11205820.html" },
+  { name: "Kaufland", cat: "Sonstiges", end: 24, url: "https://filiale.kaufland.de/highlights/adventskalender.html" },
+  { name: "Edeka", cat: "Sonstiges", end: 24, url: "https://www.mydealz.de/magazin/edeka-adventskalender-2026-77715" },
+  { name: "Netto", cat: "Sonstiges", end: 24, url: "https://www.netto-online.de/ueber-netto/adventskalender-2026.chtm" },
+  { name: "Payback", cat: "Sonstiges", end: 24, url: "https://www.mydealz.de/magazin/payback-adventskalender-2026-77722" },
+  { name: "AIDA", cat: "Reise", end: 24, url: "https://aida.de/buchung/aktionen/adventskalender" },
+  { name: "Motel One", cat: "Reise", end: 24, url: "https://www.gewinnspiel.de/gewinnspiel/motel_one_-_adventskalender-gewinnspiel_2026_79794.html" },
+  { name: "Holidaycheck", cat: "Reise", end: 24, url: "https://www.holidaycheck.de/adventskalender" },
+  { name: "schauinsland-reisen", cat: "Reise", end: 26, url: "https://www.schauinsland-reisen.de/gewinnspiele/adventskalender" },
 ];
 
 const CATS = ["Alle", "Technik", "Geld", "Beauty", "Reise", "Sonstiges"];
@@ -53,8 +53,8 @@ function doorOfToday() {
   return null;
 }
 
-function searchUrl(q) {
-  return "https://www.google.com/search?q=" + encodeURIComponent(q);
+function doorUrl(c) {
+  return c.url || "#";
 }
 
 export default function App() {
@@ -98,7 +98,7 @@ export default function App() {
   function openAll() {
     if (door === null) return;
     visible.forEach(c => {
-      if (door <= c.end) window.open(searchUrl(c.query), "_blank", "noopener");
+      if (door <= c.end) window.open(doorUrl(c), "_blank", "noopener");
     });
   }
 
@@ -193,7 +193,7 @@ export default function App() {
                     placeholder="Notiz (z.B. Login, E-Mail)"
                     className="w-44 px-2 py-1 text-xs rounded-lg bg-slate-800 border border-slate-700 text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-indigo-500"
                   />
-                  <a href={searchUrl(c.query)}
+                  <a href={doorUrl(c)}
                      target="_blank" rel="noopener noreferrer"
                      className="text-xs px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 whitespace-nowrap">
                     Tür öffnen ↗
@@ -206,8 +206,7 @@ export default function App() {
 
         <p className="text-xs text-slate-500 mt-6">
           Abhakungen und Notizen werden lokal im Browser gespeichert und bleiben über Sitzungen hinweg erhalten.
-          Die vollautomatische Teilnahme an Gewinnspielen ist technisch und rechtlich meist nicht möglich (Captchas, AGB);
-          die App reduziert den Tagesaufwand auf einen Klick pro Kalender.
+          Die Buttons führen direkt zur jeweiligen Kalender-Seite. Einige Kalender (z.B. Edeka, Payback, McDonald's) laufen ausschließlich über die jeweilige App.
         </p>
       </div>
     </div>
