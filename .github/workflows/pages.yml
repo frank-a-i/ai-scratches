@@ -1,11 +1,8 @@
-name: Deploy Adventskalender-Tracker to GitHub Pages
+name: Deploy AI Scratches to GitHub Pages
 
 on:
   push:
     branches: [main]
-    paths:
-      - "adventskalender-tracker/**"
-      - ".github/workflows/pages.yml"
   workflow_dispatch:
 
 permissions:
@@ -32,9 +29,15 @@ jobs:
         run: |
           npm install
           npm run build
+      - name: Assemble site
+        run: |
+          mkdir -p site
+          cp index.html site/index.html
+          cp -r adventskalender-tracker/dist site/adventskalender-tracker
+          cp -r essen-fassen site/essen-fassen
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: "adventskalender-tracker/dist"
+          path: "site"
   deploy:
     needs: build
     runs-on: ubuntu-latest

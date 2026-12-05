@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Scratches</title>
+<style>
+  :root{ --bg:#faf6f0; --card:#ffffff; --ink:#26221c; --muted:#8a8175; --accent:#e8590c; --radius:18px; }
+  *{box-sizing:border-box}
+  body{margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background:var(--bg); color:var(--ink); min-height:100vh;
+    display:flex; flex-direction:column; align-items:center;}
+  header{width:100%; max-width:640px; padding:40px 20px 8px; text-align:center}
+  h1{font-size:32px; margin:0; letter-spacing:-.5px}
+  h1 span{color:var(--accent)}
+  .subtitle{color:var(--muted); font-size:14px; margin:6px 0 0}
+  main{width:100%; max-width:640px; padding:20px 20px 48px; display:flex; flex-direction:column; gap:14px}
+  a.app{display:flex; align-items:center; gap:16px; text-decoration:none; color:var(--ink);
+    background:var(--card); border:1px solid #efe8dc; border-radius:var(--radius); padding:20px 22px;
+    box-shadow:0 6px 24px rgba(38,34,28,.08); transition:transform .1s ease}
+  a.app:hover{transform:translateY(-2px)}
+  .app .icon{font-size:36px}
+  .app .info h2{margin:0; font-size:18px}
+  .app .info p{margin:4px 0 0; color:var(--muted); font-size:14px}
+  footer{color:var(--muted); font-size:12px; padding:0 20px 32px; text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <h1>AI <span>Scratches</span></h1>
+  <p class="subtitle">Kleine Ideen, schnell umgesetzt. Alles läuft direkt im Browser.</p>
+</header>
+<main>
+  <a class="app" href="adventskalender-tracker/">
+    <div class="icon">🎄</div>
+    <div class="info">
+      <h2>Adventskalender-Tracker</h2>
+      <p>Türen aufmachen, Fortschritt behalten.</p>
+    </div>
+  </a>
+  <a class="app" href="essen-fassen/">
+    <div class="icon">🍽</div>
+    <div class="info">
+      <h2>Essen fassen</h2>
+      <p>Keine Ahnung, was es geben soll? Zieh dir einen Vorschlag.</p>
+    </div>
+  </a>
+</main>
+<footer>Quellcode: github.com/frank-a-i/ai-scratches</footer>
+</body>
+</html>
