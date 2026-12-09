@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Blue Background Toggler</title>
 <style>
-  :root{ --bg:#faf6f0; --card:#ffffff; --ink:#26221c; --muted:#8a8175; --accent:#1e90ff; --radius:18px; }
+  :root{ --bg:#faf6f0; --card:#ffffff; --ink:#26221c; --muted:#8a8175; --accent:#1e90ff; --mistral:#ff7000; --radius:18px; }
   *{box-sizing:border-box}
   body{margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     background:var(--bg); color:var(--ink); min-height:100vh;
@@ -18,6 +18,7 @@
   .card{background:var(--card); border:1px solid #efe8dc; border-radius:var(--radius); padding:20px 22px;
     box-shadow:0 6px 24px rgba(38,34,28,.08)}
   .card h2{margin:0 0 8px; font-size:20px}
+  .card.mistral h2{color:var(--mistral)}
   .card p{margin:0 0 10px; color:var(--muted); font-size:14px; line-height:1.5}
   ol{margin:0; padding-left:20px; color:var(--ink); font-size:14px; line-height:1.8}
   code{background:#f1ece3; border-radius:6px; padding:2px 6px; font-size:13px}
@@ -27,7 +28,7 @@
 <body>
 <header>
   <h1>Blue <span>Background Toggler</span></h1>
-  <p class="subtitle">Eine Edge-Extension: Ein Klick macht den Seitenhintergrund blau, ein weiterer Klick stellt ihn wieder her.</p>
+  <p class="subtitle">Eine Edge-Extension: Ein Klick macht den Seitenhintergrund blau, ein weiterer Klick stellt ihn wieder her. Zusätzlich mit Mistral-CLI-Login-Option.</p>
 </header>
 <main>
   <div class="card">
@@ -37,13 +38,17 @@
   <div class="card">
     <h2>Installation in Edge</h2>
     <ol>
-      <li>Die Dateien <code>manifest.json</code> und <code>content.js</code> in einen Ordner legen.</li>
+      <li>Die Dateien <code>manifest.json</code>, <code>content.js</code> und <code>background.js</code> in einen Ordner legen.</li>
       <li><code>edge://extensions</code> öffnen.</li>
       <li>Entwicklermodus aktivieren.</li>
       <li>„Entpackt laden“ klicken und den Ordner auswählen.</li>
       <li>Eine beliebige Webseite öffnen und den Button unten rechts testen.</li>
     </ol>
     <p>Für lokale HTML-Dateien (<code>file://</code>) muss in den Extension-Details zusätzlich „Zugriff auf Datei-URLs“ aktiviert werden.</p>
+  </div>
+  <div class="card mistral">
+    <h2>Mistral-Login (CLI-Option)</h2>
+    <p>Das Panel bietet eine Login-Option für die Mistral CLI: einen Link zur Browser-Anmeldung unter <code>console.mistral.ai</code> (wie <code>mistral login</code>) und ein Feld für einen API-Key (wie <code>mistral login --api-key</code>). Der Key wird nur lokal in der Extension gespeichert und vom Service Worker gegen die Mistral-API geprüft. Ein Logout entfernt ihn wieder.</p>
   </div>
 </main>
 <footer>Quellcode: github.com/frank-a-i/ai-scratches</footer>

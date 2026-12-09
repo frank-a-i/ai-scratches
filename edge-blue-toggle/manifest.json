@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Blue Background Toggler",
-  "version": "1.0.0",
-  "description": "Adds a UI panel with a button that toggles the page background colour to blue and back.",
+  "version": "1.1.0",
+  "description": "Adds a UI panel with a background-colour toggle and a Mistral CLI login option.",
   "content_scripts": [
     {
       "matches": [
@@ -13,5 +13,14 @@
       ],
       "run_at": "document_idle"
     }
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://api.mistral.ai/*"
   ]
 }
