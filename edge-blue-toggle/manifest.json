@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Blue Background Toggler",
+  "version": "1.0.0",
+  "description": "Adds a UI panel with a button that toggles the page background colour to blue and back.",
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
