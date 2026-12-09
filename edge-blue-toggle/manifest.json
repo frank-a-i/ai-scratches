@@ -1,26 +1,28 @@
 {
   "manifest_version": 3,
-  "name": "Blue Background Toggler + ShieldMate UI Demo",
+  "name": "Blue Background Toggler",
   "version": "1.2.0",
-  "description": "Injects the Blueify panel with background-colour toggle and Mistral CLI login, plus a dashboard popup demonstrating the visual limits of extension UIs (charts, tabs, logs, dialogs).",
+  "description": "Adds a UI panel with a background-colour toggle, a Mistral CLI login option, and a GitHub Copilot CLI login option.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQEAq7pakv3L7oxV+aGZr8LlSwqXa9+X59S6rCKR7SN7sQU9vIwEnNeLdvfBt2MGACpl9CLjAPSkhg2PuvTFv9uotfVaPhDph5hAFeq9+ejQeciH3F1FzEZs1ZzXFGncKlWwpj5R5qCVK7mBL7LOF2R+E942aMR+eM4Mo3Vnh3+QLTKV7ONf0Nj9QjoHVq33xajEGILMGj7W453n9FoVGxWxgschxLHvdXUSbUDGqjXEW/j5LvgDdcRfwTpx9Ujp0uWFYtrK+eqzMJIF9o9vxE8FXutUvkSaWtHCNolCEJOL5NFQcHiRoUyiybUjLNwUYATLaI8tPiTfDlb+bA7pwNUaqwIDAQAB",
   "content_scripts": [
     {
-      "matches": ["<all_urls>"],
-      "js": ["content.js"],
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content.js"
+      ],
       "run_at": "document_idle"
     }
   ],
   "background": {
     "service_worker": "background.js"
   },
-  "permissions": ["storage", "sidePanel"],
-  "host_permissions": ["https://api.mistral.ai/*"],
-  "action": {
-    "default_popup": "popup.html",
-    "default_title": "Blueify + ShieldMate UI Demo"
-  },
-  "side_panel": {
-    "default_path": "popup.html"
-  },
-  "icons": {}
+  "permissions": [
+    "storage",
+    "nativeMessaging"
+  ],
+  "host_permissions": [
+    "https://api.mistral.ai/*"
+  ]
 }

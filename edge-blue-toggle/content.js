@@ -16,6 +16,28 @@
   const MISTRAL_CONSOLE_URL = 'https://console.mistral.ai/';
   const MISTRAL_KEY_STORAGE = 'mistralApiKey';
 
+  // --- Copilot CLI login constants ---
+  const GITHUB_GREEN = '#1a7f37';
+  const GITHUB_DEVICE_URL = 'https://github.com/login/device';
+
+  // --- Shared style helpers ---
+  function styleButton(el, background, colour) {
+    Object.assign(el.style, {
+      padding: '6px 12px',
+      border: 'none',
+      borderRadius: '6px',
+      background: background,
+      color: colour,
+      font: 'inherit',
+      cursor: 'pointer',
+      whiteSpace: 'nowrap'
+    });
+  }
+
+  function styleStatus(el) {
+    Object.assign(el.style, { color: '#666666' });
+  }
+
   // --- Build the UI panel ---
   const panel = document.createElement('div');
   Object.assign(panel.style, {
@@ -43,50 +65,26 @@
   text.textContent = UI_TEXT;
 
   const button = document.createElement('button');
-  Object.assign(button.style, {
-    padding: '6px 12px',
-    border: 'none',
-    borderRadius: '6px',
-    background: BLUE,
-    color: '#ffffff',
-    font: 'inherit',
-    cursor: 'pointer',
-    whiteSpace: 'nowrap'
-  });
+  styleButton(button, BLUE, '#ffffff');
   button.textContent = BUTTON_LABEL_ON;
 
   row1.append(text, button);
 
   // Row 2: Mistral CLI login.
   const row2 = document.createElement('div');
-  Object.assign(row2.style, {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '10px'
-  });
+  Object.assign(row2.style, { display: 'flex', alignItems: 'center', gap: '10px' });
 
   const mistralButton = document.createElement('button');
-  Object.assign(mistralButton.style, {
-    padding: '6px 12px',
-    border: 'none',
-    borderRadius: '6px',
-    background: MISTRAL_ORANGE,
-    color: '#ffffff',
-    font: 'inherit',
-    cursor: 'pointer',
-    whiteSpace: 'nowrap'
-  });
+  styleButton(mistralButton, MISTRAL_ORANGE, '#ffffff');
   mistralButton.textContent = 'Mistral CLI login';
 
   const mistralStatus = document.createElement('span');
-  Object.assign(mistralStatus.style, {
-    color: '#666666'
-  });
+  styleStatus(mistralStatus);
   mistralStatus.textContent = 'not signed in';
 
   row2.append(mistralButton, mistralStatus);
 
-  // Collapsible login box.
+  // Collapsible Mistral login box.
   const loginBox = document.createElement('div');
   Object.assign(loginBox.style, {
     display: 'none',
@@ -118,16 +116,7 @@
   keyInput.placeholder = 'Mistral API key';
 
   const signInButton = document.createElement('button');
-  Object.assign(signInButton.style, {
-    padding: '6px 12px',
-    border: 'none',
-    borderRadius: '6px',
-    background: MISTRAL_ORANGE,
-    color: '#ffffff',
-    font: 'inherit',
-    cursor: 'pointer',
-    whiteSpace: 'nowrap'
-  });
+  styleButton(signInButton, MISTRAL_ORANGE, '#ffffff');
   signInButton.textContent = 'Sign in';
 
   keyRow.append(keyInput, signInButton);
@@ -167,7 +156,65 @@
 
   loginBox.append(hint, keyRow, linkRow);
 
-  panel.append(row1, row2, loginBox);
+  // Row 3: GitHub Copilot CLI login (launches the real CLI via a native host).
+  const row3 = document.createElement('div');
+  Object.assign(row3.style, { display: 'flex', alignItems: 'center', gap: '10px' });
+
+  const copilotButton = document.createElement('button');
+  styleButton(copilotButton, GITHUB_GREEN, '#ffffff');
+  copilotButton.textContent = 'Copilot CLI login';
+
+  const copilotStatus = document.createElement('span');
+  styleStatus(copilotStatus);
+  copilotStatus.textContent = 'idle';
+
+  row3.append(copilotButton, copilotStatus);
+
+  // Copilot log box: shows the live output of "copilot login --device-code".
+  const copilotBox = document.createElement('div');
+  Object.assign(copilotBox.style, {
+    display: 'none',
+    flexDirection: 'column',
+    gap: '8px',
+    padding: '10px',
+    border: '1px solid #e8e8e8',
+    borderRadius: '6px',
+    background: '#fafafa'
+  });
+
+  const copilotLinkRow = document.createElement('div');
+  Object.assign(copilotLinkRow.style, { display: 'flex', alignItems: 'center', gap: '12px' });
+
+  const deviceLink = document.createElement('a');
+  Object.assign(deviceLink.style, {
+    color: GITHUB_GREEN,
+    font: 'inherit'
+  });
+  deviceLink.href = GITHUB_DEVICE_URL;
+  deviceLink.target = '_blank';
+  deviceLink.rel = 'noopener';
+  deviceLink.textContent = 'Open github.com/login/device';
+
+  copilotLinkRow.append(deviceLink);
+
+  const copilotLog = document.createElement('pre');
+  Object.assign(copilotLog.style, {
+    margin: '0',
+    maxHeight: '120px',
+    overflow: 'auto',
+    padding: '6px 8px',
+    border: '1px solid #e8e8e8',
+    borderRadius: '6px',
+    background: '#ffffff',
+    font: '12px/1.5 ui-monospace, monospace',
+    whiteSpace: 'pre-wrap',
+    wordBreak: 'break-word'
+  });
+  copilotLog.textContent = '';
+
+  copilotBox.append(copilotLinkRow, copilotLog);
+
+  panel.append(row1, row2, loginBox, row3, copilotBox);
   document.documentElement.appendChild(panel);
 
   // --- Toggle logic ---
@@ -276,4 +323,57 @@
       });
     });
   }
+
+  // --- GitHub Copilot CLI login logic (native messaging) ---
+  function copilotLogLine(line) {
+    copilotBox.style.display = 'flex';
+    if (copilotLog.textContent) copilotLog.textContent += '\n';
+    copilotLog.textContent += line;
+    copilotLog.scrollTop = copilotLog.scrollHeight;
+  }
+
+  function setCopilotStatus(label, ok) {
+    copilotStatus.textContent = label;
+    copilotStatus.style.color = ok === true ? '#1a7f37' : ok === false ? '#a12622' : '#666666';
+  }
+
+  copilotButton.addEventListener('click', function () {
+    copilotLog.textContent = '';
+    copilotBox.style.display = 'flex';
+    copilotButton.disabled = true;
+    setCopilotStatus('launching copilot login…', undefined);
+    copilotLogLine('$ copilot login --device-code');
+    try {
+      chrome.runtime.sendMessage({ type: 'copilot-login' }, function () {
+        void chrome.runtime.lastError; // handled via copilot-msg stream
+      });
+    } catch (err) {
+      copilotButton.disabled = false;
+      setCopilotStatus('extension error', false);
+      copilotLogLine('extension error: ' + err);
+    }
+  });
+
+  chrome.runtime.onMessage.addListener(function (msg, _sender, _sendResponse) {
+    if (!msg || msg.type !== 'copilot-msg') return;
+    const d = msg.data || {};
+    if (typeof d.output === 'string') {
+      copilotLogLine(d.output);
+      setCopilotStatus('running: ' + d.output.slice(0, 60), undefined);
+    }
+    if (typeof d.error === 'string') {
+      copilotLogLine('error: ' + d.error);
+      setCopilotStatus('failed', false);
+      copilotButton.disabled = false;
+    }
+    if (d.done) {
+      copilotLogLine('(process exited with code ' + d.code + ')');
+      if (d.code === 0) {
+        setCopilotStatus('copilot login finished', true);
+      } else {
+        setCopilotStatus('copilot login failed (exit ' + d.code + ')', false);
+      }
+      copilotButton.disabled = false;
+    }
+  });
 })();

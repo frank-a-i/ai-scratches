@@ -1,34 +1,28 @@
-# Blue Background Toggler + ShieldMate UI Demo (Microsoft Edge, Manifest V3)
+# Blue Background Toggler (Microsoft Edge, Manifest V3)
 
-A browser extension for Microsoft Edge (Chromium) with two faces:
-
-1. Blueify panel: injected into every web page, bottom right. A text and one button toggle the page background colour between the original and Dodger blue. Includes a Mistral CLI login option.
-2. ShieldMate dashboard: the toolbar popup (also usable as side panel or full page) demonstrates the visual limits of an extension UI with hand-rolled SVG charts, tabs, live logs, form controls, and a settings dialog.
+A browser extension for Microsoft Edge (Chromium) that injects a small UI panel into every web page. The panel shows a text and a button that toggles the page background colour to blue and back. It also offers a Mistral CLI login option and a GitHub Copilot CLI login option.
 
 ## Files
 
-- `manifest.json` - Manifest V3: content script for all URLs, background service worker, storage and sidePanel permissions, host permission for `api.mistral.ai`, popup and side panel pointing to `popup.html`.
-- `content.js` - Injects the Blueify panel and handles the colour toggle and login logic.
-- `background.js` - Service worker that validates the stored Mistral API key against `https://api.mistral.ai/v1/models`.
-- `popup.html`, `popup.css`, `popup.js` - The ShieldMate dashboard: live streaming area chart, bar+line combo, latency overlay, donut, radial bars, radar, scatter, request inspector, filterable logs, rules with switches and inputs, modal settings, light/dark theme. No external libraries: Manifest V3 CSP forbids them, so all charts are hand-rolled SVG.
-- `index.html` - Landing page describing the extension.
+- `manifest.json` - Manifest V3, registers the content script, the background service worker, the `storage` and `nativeMessaging` permissions, and host permission for `api.mistral.ai`. The `key` field pins the extension ID to `bchpcdikgmnlaifojidcijhnflmhfgbd`, which the native host manifest whitelists.
+- `content.js` - Injects the panel and handles the toggle and the login UIs.
+- `background.js` - Service worker: validates the stored Mistral API key and bridges the panel to the native messaging host.
+- `native-host/bluehost.py` - Native messaging host that launches the real Copilot CLI login.
+- `native-host/bluehost.bat` - Windows wrapper for the host.
+- `native-host/install-windows.ps1` - One-time host installer for Windows (Edge registry).
+- `native-host/install-macos-linux.sh` - One-time host installer for macOS/Linux (Edge config dir).
 
 ## Installation in Edge
 
-1. Save the whole `edge-blue-toggle` folder (all files together) or `git pull`.
+1. Save the whole `edge-blue-toggle` folder (including `native-host/`).
 2. Open Edge and go to `edge://extensions`.
 3. Enable the toggle Developer mode.
 4. Click Load unpacked and select the folder.
-5. The Blueify panel appears bottom right on any website. Click the toolbar icon for the ShieldMate dashboard popup; right-click the icon > Open side panel for the wider layout.
+5. Open any website. The panel appears bottom right. Click the button to turn the background blue, click again to restore it.
 
-For local files opened via `file://`, enable Allow access to file URLs in the extension details, otherwise Edge blocks the content script.
+## Loading local HTML files
 
-## What the dashboard demonstrates about extension UI limits
-
-- Visual capability is identical to a normal web page: anything HTML/CSS/SVG can render, an extension can render.
-- Popup viewport is capped (800x600 in Chrome, similar in Edge); everything must compress into it.
-- Manifest V3 CSP forbids inline scripts and remote libraries, so the charts are hand-rolled SVG in `popup.js`.
-- Store review policies apply on top but do not restrict visuals.
+For local files opened via `file://`, enable Allow access to file URLs in the extension details at `edge://extensions`, otherwise Edge blocks the content script.
 
 ## Mistral CLI login option
 
@@ -39,9 +33,36 @@ A browser extension cannot run the `mistral` binary, so the panel replicates the
 
 The status text next to the button shows whether a stored key is valid. Logout removes the key. The stored key is only known to this extension: it does not sign in the CLI on your machine and is not written to the CLI config directory. Don't commit credentials.
 
+## GitHub Copilot CLI login option
+
+Browsers deliberately give extensions no way to start local programs, so the panel uses Edge's native messaging to do it properly: the button really launches the command-line tool, it does not paste or store a key.
+
+- Clicking "Copilot CLI login" starts the native host, which runs `copilot login --device-code` on your machine.
+- The CLI's live output (device code, "Waiting for authorization...") is streamed into the panel, with a link to `https://github.com/login/device` where you enter the code.
+- The CLI itself stores the OAuth token in your OS keychain (service name `copilot-cli`), exactly as if you had run the command in a terminal.
+
+The device-code flow is forced because its output is plain text the panel can display; run `copilot login` in a terminal instead if you prefer the browser flow.
+
+### One-time host install (required)
+
+Native messaging hosts must be registered with the OS before Edge will start them:
+
+- Windows: run `powershell -ExecutionPolicy Bypass -File .\native-host\install-windows.ps1` once.
+- macOS/Linux: run `./native-host/install-macos-linux.sh` once.
+
+Requirements: Python 3 on PATH and the `copilot` CLI on PATH (install Copilot CLI first, see GitHub's Copilot CLI docs). Until the host is installed, the button reports "host disconnected" in the panel log.
+
+Without a reinstall of the unpacked extension from the same folder, the pinned extension ID changes and Edge rejects the host; the `key` field in `manifest.json` keeps the ID stable.
+
+## Security notes
+
+- The native host runs exactly one fixed command (`copilot login --device-code`) and passes nothing from the web into the shell. It reads a length-prefixed JSON message and ignores anything else.
+- The host manifest whitelists only this extension's ID, so no other extension or website can reach it.
+- Uninstall the host by deleting the registry key (Windows) or the manifest JSON (macOS/Linux) as printed by the installers.
+- The Mistral API key is stored locally in the browser only and never leaves the machine except as an Authorization header to `api.mistral.ai`.
+
 ## Notes
 
 - The toggle is applied to the `html` and `body` elements with `!important`, so it overrides most page styles.
 - Original inline background styles are saved before the first toggle and restored exactly on the second click.
 - `UI_TEXT`, the button labels, and `BLUE` at the top of `content.js` are freely changeable.
-- The popup adapts: 380px popup width, wider in the side panel, full width when `popup.html` is opened as a tab.
