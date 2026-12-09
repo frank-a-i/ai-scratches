@@ -3,7 +3,7 @@
   "name": "Blue Background Toggler",
   "version": "1.2.0",
   "description": "Adds a UI panel with a background-colour toggle, a Mistral CLI login option, and a GitHub Copilot CLI login option.",
-  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQEAq7pakv3L7oxV+aGZr8LlSwqXa9+X59S6rCKR7SN7sQU9vIwEnNeLdvfBt2MGACpl9CLjAPSkhg2PuvTFv9uotfVaPhDph5hAFeq9+ejQeciH3F1FzEZs1ZzXFGncKlWwpj5R5qCVK7mBL7LOF2R+E942aMR+eM4Mo3Vnh3+QLTKV7ONf0Nj9QjoHVq33xajEGILMGj7W453n9FoVGxWxgschxLHvdXUSbUDGqjXEW/j5LvgDdcRfwTpx9Ujp0uWFYtrK+eqzMJIF9o9vxE8FXutUvkSaWtHCNolCEJOL5NFQcHiRoUyiybUjLNwUYATLaI8tPiTfDlb+bA7pwNUaqwIDAQAB",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAq7pakv3L7oxV+aGZr8LlSwqXa9+X59S6rCKR7SN7sQU9vIwEnNeLdvfBt2MGACpl9CLjAPSkhg2PuvTFv9uotfVaPhDph5hAFeq9+ejQeciH3F1FzEZs1ZzXFGncKlWwpj5R5qCVK7mBL7LOF2R+E942aMR+eM4Mo3Vnh3+QLTKV7ONf0Nj9QjoHVq33xajEGILMGj7W453n9FoVGxWxgschxLHvdXUSbUDGqjXEW/j5LvgDdcRfwTpx9Ujp0uWFYtrK+eqzMJIF9o9vxE8FXutUvkSaWtHCNolCEJOL5NFQcHiRoUyiybUjLNwUYATLaI8tPiTfDlb+bA7pwNUaqwIDAQAB",
   "content_scripts": [
     {
       "matches": [
