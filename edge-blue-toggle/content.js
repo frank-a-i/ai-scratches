@@ -20,6 +20,28 @@
   const GITHUB_GREEN = '#1a7f37';
   const GITHUB_DEVICE_URL = 'https://github.com/login/device';
 
+  // --- Stale content script detection ---
+  // Reloading the unpacked extension in edge://extensions invalidates the
+  // content script of every already-open tab. That orphaned script throws
+  // "Extension context invalidated" on any chrome.runtime call. Detect it
+  // and tell the user to refresh instead of showing the raw error.
+  function contextInvalidated() {
+    try {
+      return !chrome.runtime || chrome.runtime.id === undefined;
+    } catch (err) {
+      return true;
+    }
+  }
+
+  function invalidatedNotice() {
+    return 'this page still runs the panel of the previous extension load. ' +
+      'Refresh the page (F5) after reloading the extension, then try again.';
+  }
+
+  function invalidatedError(err) {
+    return !!err && /invalidated/i.test(String(err));
+  }
+
   // --- Shared style helpers ---
   function styleButton(el, background, colour) {
     Object.assign(el.style, {
@@ -248,7 +270,13 @@
     loginBox.style.display = loginBox.style.display === 'none' ? 'flex' : 'none';
   });
 
-  const storage = chrome.storage && chrome.storage.local;
+  const storage = (function () {
+    try {
+      return chrome.storage && chrome.storage.local;
+    } catch (err) {
+      return null;
+    }
+  })();
 
   function setStatus(label, ok) {
     mistralStatus.textContent = label;
@@ -270,9 +298,9 @@
     }
   }
 
-  if (!storage) {
+  if (!storage || contextInvalidated()) {
     mistralButton.disabled = true;
-    setStatus('storage unavailable', false);
+    setStatus(contextInvalidated() ? 'page needs refresh' : 'storage unavailable', false);
   } else {
     signInButton.addEventListener('click', function () {
       const key = keyInput.value.trim();
@@ -340,17 +368,29 @@
   copilotButton.addEventListener('click', function () {
     copilotLog.textContent = '';
     copilotBox.style.display = 'flex';
+    copilotLogLine('$ copilot login --device-code');
+
+    if (contextInvalidated()) {
+      setCopilotStatus('page needs refresh', false);
+      copilotLogLine(invalidatedNotice());
+      return;
+    }
+
     copilotButton.disabled = true;
     setCopilotStatus('launching copilot login…', undefined);
-    copilotLogLine('$ copilot login --device-code');
     try {
       chrome.runtime.sendMessage({ type: 'copilot-login' }, function () {
         void chrome.runtime.lastError; // handled via copilot-msg stream
       });
     } catch (err) {
       copilotButton.disabled = false;
-      setCopilotStatus('extension error', false);
-      copilotLogLine('extension error: ' + err);
+      if (invalidatedError(err)) {
+        setCopilotStatus('page needs refresh', false);
+        copilotLogLine(invalidatedNotice());
+      } else {
+        setCopilotStatus('extension error', false);
+        copilotLogLine('extension error: ' + err);
+      }
     }
   });
 
@@ -362,7 +402,12 @@
       setCopilotStatus('running: ' + d.output.slice(0, 60), undefined);
     }
     if (typeof d.error === 'string') {
-      copilotLogLine('error: ' + d.error);
+      if (/host disconnected/i.test(d.error) && !contextInvalidated()) {
+        copilotLogLine('error: ' + d.error);
+        copilotLogLine('the native host is not installed yet. run native-host/install-windows.ps1 (or install-macos-linux.sh) once, then try again.');
+      } else {
+        copilotLogLine('error: ' + d.error);
+      }
       setCopilotStatus('failed', false);
       copilotButton.disabled = false;
     }
