@@ -20,6 +20,16 @@
   const GITHUB_GREEN = '#1a7f37';
   const GITHUB_DEVICE_URL = 'https://github.com/login/device';
 
+  // Extension IDs the native host manifest whitelists in allowed_origins:
+  // - the ID pinned by the "key" field in manifest.json (honoured by Chromium
+  //   and most Edge builds),
+  // - the path-derived ID a Windows Edge build assigns when it ignores the
+  //   "key" field while loading the unpacked extension from the WSL share.
+  const HOST_ALLOWED_IDS = [
+    'bchpcdikgmnlaifojidcijhnflmhfgbd',
+    'pcbilpejofplmlkmlokkncfefgmpilmi'
+  ];
+
   // --- Stale content script detection ---
   // Reloading the unpacked extension in edge://extensions invalidates the
   // content script of every already-open tab. That orphaned script throws
@@ -370,11 +380,11 @@
     copilotBox.style.display = 'flex';
     copilotLogLine('$ copilot login --device-code');
 
-    // Log our own ID: the native host manifest whitelists exactly this value
-    // in allowed_origins, so it is the first thing to compare on failures.
+    // Log our own ID and the ones the host manifest accepts: they are the
+    // first things to compare when Edge refuses the native host connection.
     const myId = chrome.runtime && chrome.runtime.id ? chrome.runtime.id : 'unknown';
     copilotLogLine('extension id: ' + myId);
-    copilotLogLine('expected by the host manifest: bchpcdikgmnlaifojidcijhnflmhfgbd');
+    copilotLogLine('allowed by the host manifest: ' + HOST_ALLOWED_IDS.join(', '));
 
     if (contextInvalidated()) {
       setCopilotStatus('page needs refresh', false);
@@ -411,7 +421,7 @@
       if (/forbidden/i.test(d.error)) {
         copilotLogLine('error: ' + d.error);
         copilotLogLine('Edge found the host manifest, but this extension instance\'s ID is not in its allowed_origins.');
-        copilotLogLine('fix: at edge://extensions remove this extension, confirm the repo is up to date, load it unpacked again, and verify the ID shown above matches the expected one.');
+        copilotLogLine('fix: add the ID shown above to allowed_origins in the host manifest (or reinstall the host from native-host/), then try again.');
       } else if (/host disconnected/i.test(d.error) && !contextInvalidated()) {
         copilotLogLine('error: ' + d.error);
         copilotLogLine('the native host is not registered yet. run native-host/install-windows.ps1 (or install-macos-linux.sh) once, then try again.');

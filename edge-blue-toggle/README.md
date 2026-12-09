@@ -4,7 +4,7 @@ A browser extension for Microsoft Edge (Chromium) that injects a small UI panel 
 
 ## Files
 
-- `manifest.json` - Manifest V3, registers the content script, the background service worker, the `storage` and `nativeMessaging` permissions, and host permission for `api.mistral.ai`. The `key` field pins the extension ID to `bchpcdikgmnlaifojidcijhnflmhfgbd`, which the native host manifest whitelists.
+- `manifest.json` - Manifest V3, registers the content script, the background service worker, the `storage` and `nativeMessaging` permissions, and host permission for `api.mistral.ai`. The `key` field pins the extension ID to `bchpcdikgmnlaifojidcijhnflmhfgbd`.
 - `content.js` - Injects the panel and handles the toggle and the login UIs.
 - `background.js` - Service worker: validates the stored Mistral API key and bridges the panel to the native messaging host.
 - `native-host/bluehost.py` - Native messaging host that launches the real Copilot CLI login.
@@ -54,12 +54,19 @@ Requirements: Python 3 on PATH and the `copilot` CLI on PATH (install Copilot CL
 
 If the repo lives on the WSL share (`\\wsl.localhost\...`), copy `native-host/` to a Windows folder (for example `%LOCALAPPDATA%\BlueToggleHost`) and run the installer from there, so the host does not depend on WSL running. The installer derives all paths from its own location.
 
-An extension instance loaded while `manifest.json` still had an invalid `key` keeps a different ID forever: remove the extension at `edge://extensions` and load it unpacked again from an up-to-date copy. The correct ID is `bchpcdikgmnlaifojidcijhnflmhfgbd`.
+### Extension IDs and allowed_origins
+
+The host manifest whitelists two IDs side by side, and both are equally specific and secure:
+
+- `bchpcdikgmnlaifojidcijhnflmhfgbd`: the ID pinned by the `key` field in `manifest.json`, honoured by Chromium and most Edge builds.
+- `pcbilpejofplmlkmlokkncfefgmpilmi`: the path-derived ID that Windows Edge assigns when it ignores the `key` field while loading the unpacked extension from `\\wsl.localhost\Debian\home\frank-ai\repos\ai-scratches\edge-blue-toggle`. A path-derived ID is stable per folder across reloads and Edge restarts, but it changes if you load from a different folder.
+
+The panel logs its own ID and the allowed ones on every click of the Copilot button. If your ID differs from both, add it to `allowed_origins` in the host manifest the installer printed (or edit `$AllowedOrigins` in `install-windows.ps1` / the `ORIGIN_*` variables in `install-macos-linux.sh` and reinstall).
 
 ## Troubleshooting
 
 - "Extension context invalidated" in the panel log: the tab still runs the panel of the previous extension load. Refresh the page (F5) after reloading the extension.
-- "host disconnected: Access to the specified native messaging host is forbidden": Edge found the host manifest, but this extension instance's ID is not in its `allowed_origins`. The panel logs its own ID and the expected one on every click; compare them, then remove and re-load the extension from an up-to-date repo copy until they match.
+- "host disconnected: Access to the specified native messaging host is forbidden": Edge found the host manifest, but this extension instance's ID is not in its `allowed_origins`. The panel logs its own ID and the allowed ones on every click; add the logged ID to `allowed_origins` in the host manifest, or reinstall the host after adding it to the installer.
 - "host disconnected" without "forbidden": the host is not registered. Run the installer for your OS once and retry.
 - "(process exited with code 127)" or "'copilot' is not recognized": the Copilot CLI is not on PATH of the user running Edge.
 - The installer is blocked by the PowerShell execution policy: run it as `powershell -ExecutionPolicy Bypass -File .\install-windows.ps1`, which bypasses only for that process.
@@ -67,7 +74,7 @@ An extension instance loaded while `manifest.json` still had an invalid `key` ke
 ## Security notes
 
 - The native host runs exactly one fixed command (`copilot login --device-code`) and passes nothing from the web into the shell. It reads a length-prefixed JSON message and ignores anything else.
-- The host manifest whitelists only this extension's ID, so no other extension or website can reach it.
+- The host manifest whitelists specific extension IDs, so no other extension or website can reach it.
 - Uninstall the host by deleting the registry key (Windows) or the manifest JSON (macOS/Linux) as printed by the installers.
 - The Mistral API key is stored locally in the browser only and never leaves the machine except as an Authorization header to `api.mistral.ai`.
 
