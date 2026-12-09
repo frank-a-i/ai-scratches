@@ -370,6 +370,12 @@
     copilotBox.style.display = 'flex';
     copilotLogLine('$ copilot login --device-code');
 
+    // Log our own ID: the native host manifest whitelists exactly this value
+    // in allowed_origins, so it is the first thing to compare on failures.
+    const myId = chrome.runtime && chrome.runtime.id ? chrome.runtime.id : 'unknown';
+    copilotLogLine('extension id: ' + myId);
+    copilotLogLine('expected by the host manifest: bchpcdikgmnlaifojidcijhnflmhfgbd');
+
     if (contextInvalidated()) {
       setCopilotStatus('page needs refresh', false);
       copilotLogLine(invalidatedNotice());
@@ -402,9 +408,13 @@
       setCopilotStatus('running: ' + d.output.slice(0, 60), undefined);
     }
     if (typeof d.error === 'string') {
-      if (/host disconnected/i.test(d.error) && !contextInvalidated()) {
+      if (/forbidden/i.test(d.error)) {
         copilotLogLine('error: ' + d.error);
-        copilotLogLine('the native host is not installed yet. run native-host/install-windows.ps1 (or install-macos-linux.sh) once, then try again.');
+        copilotLogLine('Edge found the host manifest, but this extension instance\'s ID is not in its allowed_origins.');
+        copilotLogLine('fix: at edge://extensions remove this extension, confirm the repo is up to date, load it unpacked again, and verify the ID shown above matches the expected one.');
+      } else if (/host disconnected/i.test(d.error) && !contextInvalidated()) {
+        copilotLogLine('error: ' + d.error);
+        copilotLogLine('the native host is not registered yet. run native-host/install-windows.ps1 (or install-macos-linux.sh) once, then try again.');
       } else {
         copilotLogLine('error: ' + d.error);
       }

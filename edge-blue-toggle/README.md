@@ -52,7 +52,17 @@ Native messaging hosts must be registered with the OS before Edge will start the
 
 Requirements: Python 3 on PATH and the `copilot` CLI on PATH (install Copilot CLI first, see GitHub's Copilot CLI docs). Until the host is installed, the button reports "host disconnected" in the panel log.
 
-Without a reinstall of the unpacked extension from the same folder, the pinned extension ID changes and Edge rejects the host; the `key` field in `manifest.json` keeps the ID stable.
+If the repo lives on the WSL share (`\\wsl.localhost\...`), copy `native-host/` to a Windows folder (for example `%LOCALAPPDATA%\BlueToggleHost`) and run the installer from there, so the host does not depend on WSL running. The installer derives all paths from its own location.
+
+An extension instance loaded while `manifest.json` still had an invalid `key` keeps a different ID forever: remove the extension at `edge://extensions` and load it unpacked again from an up-to-date copy. The correct ID is `bchpcdikgmnlaifojidcijhnflmhfgbd`.
+
+## Troubleshooting
+
+- "Extension context invalidated" in the panel log: the tab still runs the panel of the previous extension load. Refresh the page (F5) after reloading the extension.
+- "host disconnected: Access to the specified native messaging host is forbidden": Edge found the host manifest, but this extension instance's ID is not in its `allowed_origins`. The panel logs its own ID and the expected one on every click; compare them, then remove and re-load the extension from an up-to-date repo copy until they match.
+- "host disconnected" without "forbidden": the host is not registered. Run the installer for your OS once and retry.
+- "(process exited with code 127)" or "'copilot' is not recognized": the Copilot CLI is not on PATH of the user running Edge.
+- The installer is blocked by the PowerShell execution policy: run it as `powershell -ExecutionPolicy Bypass -File .\install-windows.ps1`, which bypasses only for that process.
 
 ## Security notes
 
