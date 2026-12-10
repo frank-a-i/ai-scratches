@@ -1,6 +1,6 @@
 # Abfindungs-Steuerrechner
 
-**Version 1.6.0 (Stand 10.12.2026)**
+**Version 1.7.0 (Stand 10.12.2026)**
 
 Interaktiver Szenario-Rechner für die Steuerlast aus einer Abfindung (Deutschland, Tarif ab 2025).
 Läuft als statische Web-App direkt im Browser (`index.html`), keine Build-Schritte nötig.
@@ -38,6 +38,8 @@ Ursprünglich als Vibe-React-Canvas erstellt; `App.tsx` ist die React-Variante
 - Keine Rechts- oder Steuerberatung
 
 ## Changelog
+
+- **1.7.0** (2026-12-10): Berechnungsoptionen und aufgeschlüsselte zvE-Herleitung in den Details; Splitting als dritte Dimension der Top-3-Optimierung
 
 - **1.6.0** (2026-12-10): Splittingverfahren (Zusammenveranlagung) mit Partner-Einkommen und verdoppelter Soli-Freigrenze; Versionsanzeige
 - **1.5.0**: Altersvorsorge-Höchstbetrag auf 30.826 € (2026) aktualisiert, Hinweis zu Arbeitgeberanteilen
