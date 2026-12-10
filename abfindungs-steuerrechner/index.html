@@ -473,10 +473,11 @@ function render(){
   rows.push(["Netto gesamt", r.netto]);
   rows.push(["Effektive Steuerlast", null]);
 
-  document.getElementById("details").innerHTML = rows.map(([lab, val]) => {
-    if (lab === "__SEC__") return '<tr class="sec"><td colspan="2">'+val+'</td></tr>';
-    const isText = typeof val === "string" && val.indexOf("__TEXT__") === 0;
-    const shown = isText ? val.slice(8) : (val === null ? fmtPct(r.effekt) : fmtEur(val));
+  document.getElementById("details").innerHTML = rows.map(([rawLab, rawVal]) => {
+    if (rawLab === "__SEC__") return '<tr class="sec"><td colspan="2">'+rawVal+'</td></tr>';
+    const lab = String(rawLab).replace("__TEXT__", "");
+    const isText = typeof rawVal === "string" && rawVal.indexOf("__TEXT__") === 0;
+    const shown = isText ? rawVal.slice(8) : (rawVal === null ? fmtPct(r.effekt) : fmtEur(rawVal));
     return "<tr><td>"+lab+"</td><td>"+shown+"</td></tr>";
   }).join("");
 }
