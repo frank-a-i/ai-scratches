@@ -196,7 +196,7 @@ function soli(tax, splitting){
 function tarif(zve, splitting){
   return splitting ? 2 * est(Math.floor(Math.max(0, zve) / 2)) : est(zve);
 }
-const APP_VERSION = "1.7.0";
+const APP_VERSION = "1.7.1";
 const APP_STAND = "10.12.2026";
 const fmtEur = n => new Intl.NumberFormat("de-DE",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(n);
 const fmtPct = n => n.toFixed(1).replace(".", ",") + " %";
@@ -240,7 +240,7 @@ function jahr(i, laufend, abf, fw, partnerZve){
   const wko = i.werbungskosten + i.beratung;
   const einkuenfte = laufend + abf;
   const sa = abzugSA(i, einkuenfte);
-  const pz = Math.max(0, partnerZve);
+  const pz = i.splitting ? Math.max(0, partnerZve) : 0;
   const zveOhneA = Math.max(0, laufend - wko - abzugSA(i, laufend)) + pz;
   const zveMitA = Math.max(0, einkuenfte - wko - sa) + pz;
   const estOhne = tarif(zveMitA, i.splitting);
