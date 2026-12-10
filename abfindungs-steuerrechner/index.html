@@ -197,7 +197,7 @@ function soli(tax, splitting){
 function tarif(zve, splitting){
   return splitting ? 2 * est(Math.floor(Math.max(0, zve) / 2)) : est(zve);
 }
-const APP_VERSION = "1.8.0";
+const APP_VERSION = "1.8.1";
 const APP_STAND = "10.12.2026";
 const fmtEur = n => new Intl.NumberFormat("de-DE",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(n);
 const fmtPct = n => n.toFixed(1).replace(".", ",") + " %";
