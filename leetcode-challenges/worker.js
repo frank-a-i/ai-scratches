@@ -1,20 +1,23 @@
-// Web Worker: führt den Benutzer-Code in Pyodide (WASM-Python) aus.
-// Getrennt vom Haupt-Thread, damit Endlosschleifen per terminate() abgebrochen werden können.
+// Web Worker (Modul-Worker): führt den Benutzer-Code in Pyodide (WASM-Python) aus.
+// Wichtig: Pyodide 314 unterstützt KEINE klassischen Web Worker mehr
+// ("Classic web workers are not supported"), deshalb wird dieser Worker als
+// { type: "module" } gestartet und Pyodide per ESM-Import (pyodide.mjs) geladen.
+// Modul-Worker laden Abhängigkeiten per CORS-Import statt importScripts und
+// umgehen damit zusätzlich Erweiterungen, die importScripts blockieren.
 // Alle Ereignisse werden an den Haupt-Thread gemeldet (für das Debug-Fenster).
 
-// CDN-Spiegel, die die volle Pyodide-Distribution ausliefern. Bei Netzwerk-,
-// Adblocker- oder DNS-Blockaden wird der nächste Spiegel probiert.
+// CDN-Spiegel, die die volle Pyodide-Distribution ausliefern.
 // Hinweis: unpkg und die npm-Route führen die Full-Distribution nicht.
-var CDN_URLS = [
+const CDN_URLS = [
   "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/",
   "https://fastly.jsdelivr.net/pyodide/v314.0.8/full/",
   "https://gcore.jsdelivr.net/pyodide/v314.0.8/full/",
   "https://pyodide-cdn2.trafficmanager.net/pyodide/v314.0.8/full/"
 ];
 
-var pyodidePromise = null;
-var loadedIndexURL = null;
-var currentToken = null;
+let pyodidePromise = null;
+let loadedIndexURL = null;
+let currentToken = null;
 
 function post(obj) { postMessage(obj); }
 
@@ -22,59 +25,25 @@ function hostOf(url) {
   return url.replace(/^https?:\/\//, "").split("/")[0];
 }
 
-// Ladevariante 1: klassisch per importScripts (kann durch Erweiterungen
-// blockiert werden, die Skripte von Drittanbieter-Domains unterbinden).
-function loadViaImportScripts(url) {
-  importScripts(url + "pyodide.js");
-}
-
-// Ladevariante 2: per fetch + eval im globalen Worker-Scope. Umgeht
-// Blockaden, die nur das Nachladen von Skript-URLs verhindern.
-async function loadViaFetchEval(url) {
-  var resp = await fetch(url + "pyodide.js", { mode: "cors" });
-  if (!resp.ok) throw new Error("HTTP " + resp.status);
-  var text = await resp.text();
-  if (text.indexOf("loadPyodide") === -1) throw new Error("Antwort enthaelt kein loadPyodide");
-  (0, eval)(text);
-  if (typeof loadPyodide === "undefined") throw new Error("loadPyodide nach eval nicht definiert");
-}
-
-function tryLoad() {
+async function tryLoad() {
   if (pyodidePromise) return pyodidePromise;
-  pyodidePromise = (async function () {
-    var errors = [];
-    for (var i = 0; i < CDN_URLS.length; i++) {
-      var url = CDN_URLS[i];
+  pyodidePromise = (async () => {
+    const errors = [];
+    for (let i = 0; i < CDN_URLS.length; i++) {
+      const url = CDN_URLS[i];
       post({ type: "status", text: "Lade Python (CDN " + (i + 1) + "/" + CDN_URLS.length + "): " + hostOf(url) });
       try {
-        try {
-          loadViaImportScripts(url);
-        } catch (errImport) {
-          errors.push(hostOf(url) + ": importScripts: " + ((errImport && errImport.message) || errImport));
-          // Zweiter Versuch: fetch + eval (umgeht reine Skript-Lade-Blockaden)
-          try {
-            await loadViaFetchEval(url);
-            post({ type: "status", text: hostOf(url) + " via fetch+eval geladen (importScripts blockiert)" });
-          } catch (errFetch) {
-            errors.push(hostOf(url) + ": fetch+eval: " + ((errFetch && errFetch.message) || errFetch));
-            continue;
-          }
+        const mod = await import(url + "pyodide.mjs");
+        if (typeof mod.loadPyodide !== "function") {
+          throw new Error("pyodide.mjs exportiert kein loadPyodide");
         }
-        if (typeof loadPyodide === "undefined") {
-          errors.push(hostOf(url) + ": loadPyodide nach dem Laden nicht definiert");
-          continue;
-        }
-        var t0 = Date.now();
-        try {
-          var py = await loadPyodide({ indexURL: url });
-          loadedIndexURL = url;
-          post({ type: "ready", loadMs: Date.now() - t0, version: (py && py.version) || "unbekannt", indexURL: url });
-          return py;
-        } catch (err) {
-          errors.push(hostOf(url) + ": loadPyodide fehlgeschlagen: " + ((err && err.message) || err));
-        }
-      } catch (outer) {
-        errors.push(hostOf(url) + ": " + ((outer && outer.message) || outer));
+        const t0 = Date.now();
+        const py = await mod.loadPyodide({ indexURL: url });
+        loadedIndexURL = url;
+        post({ type: "ready", loadMs: Date.now() - t0, version: (py && py.version) || "unbekannt", indexURL: url });
+        return py;
+      } catch (err) {
+        errors.push(hostOf(url) + ": " + ((err && err.message) || err));
       }
     }
     pyodidePromise = null;
@@ -108,7 +77,7 @@ function buildSource(code, fnName, testsJson) {
 }
 
 onmessage = function (e) {
-  var msg = e.data;
+  const msg = e.data;
   if (msg.type === "init") {
     tryLoad().catch(function (err) {
       post({ type: "loadError", error: String((err && err.message) || err) });
@@ -119,7 +88,7 @@ onmessage = function (e) {
 
   currentToken = msg.token;
   tryLoad().then(function (py) {
-    var collected = [];
+    const collected = [];
     py.setStdout({ batched: function (s) {
       collected.push(s);
       post({ type: "stdout", text: s, token: currentToken });
@@ -129,7 +98,7 @@ onmessage = function (e) {
       post({ type: "stdout", text: s, token: currentToken });
     } });
     try {
-      var src = buildSource(msg.code, msg.fnName, msg.testsJson);
+      const src = buildSource(msg.code, msg.fnName, msg.testsJson);
       return py.runPythonAsync(src).then(function () {
         post({ type: "result", stdout: collected.join("\n"), token: msg.token });
       });

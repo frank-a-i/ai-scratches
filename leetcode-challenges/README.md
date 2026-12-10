@@ -14,8 +14,9 @@ WebApp mit von AI generierten LeetCode-Style-Challenges. Löse jede Challenge im
 
 ## Version
 
-Aktuelle Version: **1.1.3**
+Aktuelle Version: **1.2.0**
 
+- 1.2.0 – Modul-Worker statt klassischem Worker: Pyodide 314 unterstützt keine klassischen Web Worker mehr ("Classic web workers are not supported"); der Worker wird per `{ type: "module" }` gestartet und lädt pyodide.mjs per ESM-Import. Damit entfällt importScripts vollständig, was auch die beobachtete importScripts-Blockade umgeht
 - 1.1.3 – fetch+eval-Fallback im Worker (umgeht Erweiterungen, die nur importScripts von Drittanbieter-Domains blockieren); CDN-Diagnose im Seitenkontext: bei Totalausfall testet die App per fetch jedes CDN und unterscheidet "nur Skripte blockiert" von "Domain komplett blockiert"
 - 1.1.2 – Cache-Busting für den Worker: worker.js wird als `worker.js?v=<WORKER_REV>` geladen, damit Browser nach Updates nicht den alten Worker aus dem Cache benutzen (Strg+F5 erneuert Worker-Skripte nicht zuverlässig)
 - 1.1.1 – CDN-Fallback-Kette: worker.js probiert nacheinander cdn.jsdelivr.net, fastly.jsdelivr.net, gcore.jsdelivr.net und pyodide-cdn2.trafficmanager.net; jeder Versuch wird live im Debug-Fenster protokolliert, bei Totalausfall erscheint eine klare Fehlermeldung mit Ursachenhinweis (Adblocker/DNS-Filter blockieren die CDN-Domain)

@@ -119,7 +119,7 @@
 <body>
 <header>
   <h1>LeetCode <span>Challenges</span></h1>
-  <span class="version" id="version">v1.1.3</span>
+  <span class="version" id="version">v1.2.0</span>
   <p class="subtitle">Von AI generierte Coding-Challenges. Schreibe deine Lösung in Python, geprüft wird direkt im Browser.</p>
 </header>
 
@@ -134,8 +134,8 @@
 "use strict";
 
 // ================== Version ==================
-const APP_VERSION = "1.1.3";
-const WORKER_REV = "3"; // bei Aenderungen an worker.js erhoehen (Cache-Busting)
+const APP_VERSION = "1.2.0";
+const WORKER_REV = "4"; // bei Aenderungen an worker.js erhoehen (Cache-Busting)
 const PYODIDE_VERSION = "v314.0.8";
 const RUN_TIMEOUT_READY_MS = 15000;   // Zeitlimit pro Testlauf, wenn Python schon geladen ist
 const RUN_TIMEOUT_COLD_MS = 60000;   // inkl. erstem Pyodide-Download beim ersten Lauf
@@ -560,7 +560,7 @@ function ensureWorker() {
   if (worker) return;
   workerReady = false;
   try {
-    worker = new Worker("worker.js?v=" + WORKER_REV);
+    worker = new Worker("worker.js?v=" + WORKER_REV, { type: "module" }); // Modul-Worker: Pyodide 314 unterstuetzt keine klassischen Worker mehr
   } catch (err) {
     worker = null;
     dbg("FEHLER: Worker konnte nicht erstellt werden: " + err);
@@ -610,7 +610,7 @@ function ensureWorker() {
     }
   };
   worker.postMessage({ type: "init" });
-  dbg("Worker erstellt (worker.js?v=" + WORKER_REV + "), init gesendet (Pyodide " + PYODIDE_VERSION + ")");
+  dbg("Modul-Worker erstellt (worker.js?v=" + WORKER_REV + "), init gesendet (Pyodide " + PYODIDE_VERSION + ")");
 }
 
 // Live-Ausgabe: jede Zeile aus Python, inkl. Test-Start-Marker
