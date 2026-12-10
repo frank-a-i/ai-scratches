@@ -119,7 +119,7 @@
 <body>
 <header>
   <h1>LeetCode <span>Challenges</span></h1>
-  <span class="version" id="version">v1.2.0</span>
+  <span class="version" id="version">v1.3.0</span>
   <p class="subtitle">Von AI generierte Coding-Challenges. Schreibe deine Lösung in Python, geprüft wird direkt im Browser.</p>
 </header>
 
@@ -134,199 +134,31 @@
 "use strict";
 
 // ================== Version ==================
-const APP_VERSION = "1.2.0";
+const APP_VERSION = "1.3.0";
 const WORKER_REV = "4"; // bei Aenderungen an worker.js erhoehen (Cache-Busting)
 const PYODIDE_VERSION = "v314.0.8";
 const RUN_TIMEOUT_READY_MS = 15000;   // Zeitlimit pro Testlauf, wenn Python schon geladen ist
 const RUN_TIMEOUT_COLD_MS = 60000;   // inkl. erstem Pyodide-Download beim ersten Lauf
 
 // ================== Challenges ==================
-// input = Liste der Funktionsargumente, expected = erwarteter Rückgabewert (JSON-kompatibel)
-const CHALLENGES = [
-  {
-    id: "two-sum",
-    title: "Two Sum",
-    icon: "\uD83C\uDFAF",
-    diff: "Leicht",
-    tags: ["Array", "Hash-Map"],
-    fn: "two_sum",
-    params: "nums, target",
-    sig: "def two_sum(nums: list[int], target: int) -> list[int]",
-    desc: "Gegeben sind ein Array ganzer Zahlen <code>nums</code> und eine ganze Zahl <code>target</code>. Gib die Indizes der beiden Zahlen zurück, deren Summe <code>target</code> ergibt. Es gibt genau eine Lösung, dasselbe Element darf nicht zweimal verwendet werden.",
-    examples: [
-      "two_sum([2, 7, 11, 15], 9)  ->  [0, 1]",
-      "two_sum([3, 2, 4], 6)       ->  [1, 2]",
-      "two_sum([3, 3], 6)          ->  [0, 1]"
-    ],
-    starter: "def two_sum(nums, target):\n    # Gib die Indizes [i, j] zur\u00fcck\n    pass\n",
-    tests: [
-      { input: [[2, 7, 11, 15], 9], expected: [0, 1] },
-      { input: [[3, 2, 4], 6], expected: [1, 2] },
-      { input: [[3, 3], 6], expected: [0, 1] },
-      { input: [[1, 5, 3, 7, 2], 9], expected: [3, 4] },
-      { input: [[-3, 4, 3, 90], 0], expected: [0, 2] },
-      { input: [[100, 2, 34, 5, 9, 15], 17], expected: [1, 5] }
-    ],
-    sol: {
-      approach: "Ein Durchlauf mit einer Hash-Map: Merke zu jeder gesehenen Zahl ihren Index. Prüfe bei jeder Zahl, ob der Partner (target - n) schon gesehen wurde. Sobald ja, gib beide Indizes zurück. Aus Brute Force O(n²) wird so ein linearer Lauf.",
-      complexity: "Zeit O(n) · Platz O(n)",
-      code: "def two_sum(nums, target):\n    seen = {}\n    for i, n in enumerate(nums):\n        if target - n in seen:\n            return [seen[target - n], i]\n        seen[n] = i\n    return []\n"
-    }
-  },
-  {
-    id: "valid-parentheses",
-    title: "Valid Parentheses",
-    icon: "\u2696",
-    diff: "Leicht",
-    tags: ["String", "Stack"],
-    fn: "is_valid",
-    params: "s",
-    sig: "def is_valid(s: str) -> bool",
-    desc: "Gegeben ist ein String <code>s</code>, der nur die Zeichen <code>()[]{}</code> enthält. Prüfe, ob der String gültig ist: Klammern müssen in der richtigen Reihenfolge geschlossen werden, und jede öffnende Klammer wird von einer Klammer desselben Typs geschlossen. Gib <code>True</code> oder <code>False</code> zurück.",
-    examples: [
-      "is_valid('()')       ->  True",
-      "is_valid('()[]{}')   ->  True",
-      "is_valid('(]')       ->  False"
-    ],
-    starter: "def is_valid(s):\n    # Gib True oder False zur\u00fcck\n    pass\n",
-    tests: [
-      { input: ["()"], expected: true },
-      { input: ["()[]{}"], expected: true },
-      { input: ["(]"], expected: false },
-      { input: ["([)]"], expected: false },
-      { input: ["{[]}"], expected: true },
-      { input: [""], expected: true },
-      { input: ["]"], expected: false },
-      { input: ["([{}])"], expected: true }
-    ],
-    sol: {
-      approach: "Stack: Lege jede öffnende Klammer auf den Stack. Bei einer schließenden Klammer muss das oberste Element die passende öffnende Klammer sein (pop), sonst ist der String ungültig. Ein leerer Stack am Ende bedeutet gültig.",
-      complexity: "Zeit O(n) · Platz O(n)",
-      code: "def is_valid(s):\n    pairs = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\n    stack = []\n    for c in s:\n        if c in \"([{\":\n            stack.append(c)\n        elif c in pairs:\n            if not stack or stack.pop() != pairs[c]:\n                return False\n    return not stack\n"
-    }
-  },
-  {
-    id: "maximum-subarray",
-    title: "Maximum Subarray",
-    icon: "\uD83D\uDCCA",
-    diff: "Mittel",
-    tags: ["Array", "Dynamische Programmierung"],
-    fn: "max_sub_array",
-    params: "nums",
-    sig: "def max_sub_array(nums: list[int]) -> int",
-    desc: "Gegeben ist ein Array ganzer Zahlen <code>nums</code>. Finde den zusammenhängenden Teilarray mit der größten Summe und gib diese Summe zurück. Ein Teilarray besteht aus mindestens einem Element.",
-    examples: [
-      "max_sub_array([-2, 1, -3, 4, -1, 2, 1, -5, 4])  ->  6",
-      "max_sub_array([1])                              ->  1",
-      "max_sub_array([5, 4, -1, 7, 8])                 ->  23"
-    ],
-    starter: "def max_sub_array(nums):\n    # Gib die groesste Teilsumme zur\u00fcck\n    pass\n",
-    tests: [
-      { input: [[-2, 1, -3, 4, -1, 2, 1, -5, 4]], expected: 6 },
-      { input: [[1]], expected: 1 },
-      { input: [[5, 4, -1, 7, 8]], expected: 23 },
-      { input: [[-1]], expected: -1 },
-      { input: [[-2, -1]], expected: -1 },
-      { input: [[-5, -2, -8, -1]], expected: -1 },
-      { input: [[0, 0, 0]], expected: 0 }
-    ],
-    sol: {
-      approach: "Kadanes Algorithmus: Laufe einmal durch und halte die beste Summe eines Teilarrays, das am aktuellen Element endet (cur = max(n, cur + n)). Ein negativer Präfix lohnt sich nie, man wirft ihn weg. Das Maximum über alle cur ist die Antwort.",
-      complexity: "Zeit O(n) · Platz O(1)",
-      code: "def max_sub_array(nums):\n    best = cur = nums[0]\n    for n in nums[1:]:\n        cur = max(n, cur + n)\n        best = max(best, cur)\n    return best\n"
-    }
-  },
-  {
-    id: "longest-substring",
-    title: "Längster Teilstring ohne Wiederholung",
-    icon: "\uD83D\uDD24",
-    diff: "Mittel",
-    tags: ["String", "Sliding Window"],
-    fn: "length_of_longest_substring",
-    params: "s",
-    sig: "def length_of_longest_substring(s: str) -> int",
-    desc: "Gegeben ist ein String <code>s</code>. Gib die Länge des längsten Teilstrings ohne wiederholte Zeichen zurück.",
-    examples: [
-      "length_of_longest_substring('abcabcbb')  ->  3",
-      "length_of_longest_substring('bbbbb')     ->  1",
-      "length_of_longest_substring('pwwkew')   ->  3"
-    ],
-    starter: "def length_of_longest_substring(s):\n    # Gib die Laenge des laengsten Teilstrings ohne Wiederholung zur\u00fcck\n    pass\n",
-    tests: [
-      { input: ["abcabcbb"], expected: 3 },
-      { input: ["bbbbb"], expected: 1 },
-      { input: ["pwwkew"], expected: 3 },
-      { input: [""], expected: 0 },
-      { input: ["au"], expected: 2 },
-      { input: ["dvdf"], expected: 3 },
-      { input: ["tmmzuxt"], expected: 5 }
-    ],
-    sol: {
-      approach: "Sliding Window mit einer Map der letzten Positionen: Merke für jedes Zeichen seinen zuletzt gesehenen Index. Liegt ein wiederholtes Zeichen innerhalb des aktuellen Fensters, springe der Fensterstart direkt hinter das alte Vorkommen. Die maximale Fensterlänge ist die Antwort.",
-      complexity: "Zeit O(n) · Platz O(k), k = Alphabetgröße",
-      code: "def length_of_longest_substring(s):\n    last = {}\n    start = best = 0\n    for i, c in enumerate(s):\n        if c in last and last[c] >= start:\n            start = last[c] + 1\n        last[c] = i\n        best = max(best, i - start + 1)\n    return best\n"
-    }
-  },
-  {
-    id: "product-except-self",
-    title: "Product of Array Except Self",
-    icon: "\u2716",
-    diff: "Mittel",
-    tags: ["Array", "Präfix/Suffix"],
-    fn: "product_except_self",
-    params: "nums",
-    sig: "def product_except_self(nums: list[int]) -> list[int]",
-    desc: "Gegeben ist ein Array <code>nums</code>. Gib ein Array <code>answer</code> zurück, in dem <code>answer[i]</code> das Produkt aller Elemente von <code>nums</code> außer <code>nums[i]</code> ist. Löse es ohne Division und in O(n).",
-    examples: [
-      "product_except_self([1, 2, 3, 4])        ->  [24, 12, 8, 6]",
-      "product_except_self([-1, 1, 0, -3, 3])  ->  [0, 0, 9, 0, 0]"
-    ],
-    starter: "def product_except_self(nums):\n    # Gib das Produkt-Array zur\u00fcck, ohne Division\n    pass\n",
-    tests: [
-      { input: [[1, 2, 3, 4]], expected: [24, 12, 8, 6] },
-      { input: [[-1, 1, 0, -3, 3]], expected: [0, 0, 9, 0, 0] },
-      { input: [[2, 3]], expected: [3, 2] },
-      { input: [[1, 1, 1, 1]], expected: [1, 1, 1, 1] },
-      { input: [[0, 0]], expected: [0, 0] },
-      { input: [[-2, 4, -5]], expected: [-20, 10, -8] }
-    ],
-    sol: {
-      approach: "Zwei Durchläufe ohne Division: Erst vorwärts die Präfix-Produkte (Produkt aller Elemente links von i) ins Ergebnis-Array schreiben, dann rückwärts mit einem laufenden Suffix-Produkt (alles rechts von i) multiplizieren.",
-      complexity: "Zeit O(n) · Platz O(1) (außer Ausgabe)",
-      code: "def product_except_self(nums):\n    n = len(nums)\n    answer = [1] * n\n    pref = 1\n    for i in range(n):\n        answer[i] = pref\n        pref *= nums[i]\n    suf = 1\n    for i in range(n - 1, -1, -1):\n        answer[i] *= suf\n        suf *= nums[i]\n    return answer\n"
-    }
-  },
-  {
-    id: "coin-change",
-    title: "Coin Change",
-    icon: "\uD83E\uDE99",
-    diff: "Schwer",
-    tags: ["Dynamische Programmierung", "Array"],
-    fn: "coin_change",
-    params: "coins, amount",
-    sig: "def coin_change(coins: list[int], amount: int) -> int",
-    desc: "Gegeben sind Nennwerte <code>coins</code> und ein Betrag <code>amount</code>. Du hast unendlich viele Münzen jedes Nennwerts. Gib die kleinste Anzahl Münzen zurück, die den Betrag exakt ergibt, oder <code>-1</code>, wenn es unmöglich ist.",
-    examples: [
-      "coin_change([1, 2, 5], 11)  ->  3  (5 + 5 + 1)",
-      "coin_change([2], 3)         ->  -1",
-      "coin_change([1], 0)         ->  0"
-    ],
-    starter: "def coin_change(coins, amount):\n    # Gib die minimale Muenzzahl oder -1 zur\u00fcck\n    pass\n",
-    tests: [
-      { input: [[1, 2, 5], 11], expected: 3 },
-      { input: [[2], 3], expected: -1 },
-      { input: [[1], 0], expected: 0 },
-      { input: [[1, 3, 4], 6], expected: 2 },
-      { input: [[5, 7], 11], expected: -1 },
-      { input: [[186, 419, 83, 408], 6249], expected: 20 }
-    ],
-    sol: {
-      approach: "Bottom-up-DP über die Beträge: dp[a] = minimale Münzzahl für Betrag a. Initialisiere dp[0] = 0 und alles andere mit amount + 1 als 'unendlich'. Für jeden Betrag und jede Münze c gilt dp[a] = min(dp[a], dp[a - c] + 1). Bleibt dp[amount] größer als amount, ist der Betrag nicht darstellbar → -1.",
-      complexity: "Zeit O(amount · n) · Platz O(amount)",
-      code: "def coin_change(coins, amount):\n    dp = [0] + [amount + 1] * amount\n    for a in range(1, amount + 1):\n        for c in coins:\n            if c <= a:\n                dp[a] = min(dp[a], dp[a - c] + 1)\n    return dp[amount] if dp[amount] <= amount else -1\n"
+// Werden aus challenges.json geladen (cache-gebustet), damit die Datei von der
+// täglichen Scheduled-Task gepflegt werden kann, ohne den App-Code anzufassen.
+let CHALLENGES = [];
+
+async function loadChallenges() {
+  const r = await fetch("challenges.json?t=" + Date.now(), { cache: "no-store" });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  const data = await r.json();
+  if (!Array.isArray(data) || data.length === 0) {
+    throw new Error("challenges.json ist leer oder kein Array");
+  }
+  for (const ch of data) {
+    if (!ch.id || !ch.title || !ch.fn || !Array.isArray(ch.tests) || ch.tests.length === 0 || !ch.sol) {
+      throw new Error("Challenge unvollst\u00e4ndig (id, title, fn, sol oder tests fehlen): " + (ch.title || ch.id || "?"));
     }
   }
-];
+  CHALLENGES = data;
+}
 
 // ================== State ==================
 let current = 0;
@@ -807,7 +639,15 @@ window.addEventListener("DOMContentLoaded", () => {
     " \u00b7 <a href=\"https://github.com/frank-a-i/ai-scratches\">Quellcode</a>";
   dbg("App-Start: v" + APP_VERSION + " \u00b7 " + location.protocol + " \u00b7 " + (navigator.onLine ? "online" : "offline"));
   ensureWorker();
-  showChallenge(0);
+  loadChallenges().then(() => {
+    showChallenge(0);
+    dbg(CHALLENGES.length + " Challenges aus challenges.json geladen");
+  }).catch(err => {
+    dbg("FEHLER: challenges.json konnte nicht geladen werden: " + (err && err.message || err));
+    $("#detail").innerHTML = '<div class="errbox"><b>Challenges konnten nicht geladen werden.</b>' +
+      "\nFehler: " + (err && err.message || err) +
+      "\nchallenges.json fehlt im Repo, ist ung\u00fcltiges JSON oder eine Challenge ist unvollst\u00e4ndig.</div>";
+  });
   window.addEventListener("beforeunload", () => saveCode(current));
 });
 </script>
