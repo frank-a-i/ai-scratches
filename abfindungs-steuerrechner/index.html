@@ -99,15 +99,15 @@
       <h3>Weiterbeschäftigung (neuer Arbeitgeber)</h3>
       <div class="row"><label>Monatsgehalt brutto</label><span><input type="number" id="nGehalt" min="0" step="100"> €</span></div>
       <div class="row"><label>Monate im selben Steuerjahr</label><span><input type="number" id="nMonate" min="0" max="12" step="1"></span></div>
-      <p class="hint">Weiteres Gehalt erhöht das reguläre Einkommen und damit auch die Steuer auf die Abfindung.</p>
+      <div class="row"><label>Monatsgehalt im Folgejahr</label><span><input type="number" id="folgeGehalt" min="0" step="100"> €</span></div>
+      <div class="row"><label>Monate Arbeit im Folgejahr</label><span><input type="number" id="folgeMonate" min="0" max="12" step="1"></span></div>
+      <p class="hint">Weiteres Gehalt erhöht das reguläre Einkommen und damit auch die Steuer auf die Abfindung. Das Gehalt im Folgejahr wirkt, sobald ein Abfindungsanteil dorthin verschoben wird.</p>
     </div>
 
     <div class="panel gilt">
       <h3>Steuerlastlindernde Maßnahmen</h3>
       <div class="row"><label>Abfindung ins Folgejahr verschieben</label><span><input type="number" id="jahr2Pct" min="0" max="100" step="5"> %</span></div>
       <input type="range" id="jahr2PctSlider" min="0" max="100" step="5" style="width:100%">
-      <div class="row"><label>Monatsgehalt im Folgejahr</label><span><input type="number" id="folgeGehalt" min="0" step="100"> €</span></div>
-      <div class="row"><label>Monate Arbeit im Folgejahr</label><span><input type="number" id="folgeMonate" min="0" max="12" step="1"></span></div>
       <div class="row"><label>Altersvorsorge (Jahresbeitrag)</label><span><input type="number" id="vorsorge" min="0" step="500"> €</span></div>
       <div class="row"><label>Kranken-/Pflegeversicherung (Jahr)</label><span><input type="number" id="kv" min="0" step="100"> €</span></div>
       <div class="row"><label>Weitere Sonderausgaben (Spenden etc.)</label><span><input type="number" id="sonder" min="0" step="100"> €</span></div>
@@ -118,6 +118,15 @@
     <div class="panel">
       <h3>Weitere Parameter</h3>
       <div class="row"><label>Werbungskosten-Pauschbetrag</label><span><input type="number" id="werbungskosten" min="0" step="10"> €</span></div>
+      <div>
+        <p style="font-size:14px;color:#5c554a;margin:0 0 6px">Fünftelregelung (§34 EStG)</p>
+        <div style="display:flex; gap:6px">
+          <button class="btn" data-fuenftel="auto">Automatik</button>
+          <button class="btn" data-fuenftel="mit">Anwenden</button>
+          <button class="btn" data-fuenftel="ohne">Ohne</button>
+        </div>
+        <p class="hint">Automatik wendet sie an, wenn die Abfindung das indikative Jahresentgelt übersteigt.</p>
+      </div>
       <div class="switch"><label>Kirchensteuer</label><input type="checkbox" id="kirche" style="width:18px;height:18px;accent-color:var(--accent)"></div>
       <div class="row" id="kircheSatzRow" style="display:none">
         <label>Satz</label>
@@ -181,7 +190,7 @@ const fmtPct = n => n.toFixed(1).replace(".", ",") + " %";
 const S = {
   abfindung: 422000, fsMonate: 6, fsGehalt: 7000, nGehalt: 6000, nMonate: 4,
   kirche: false, kircheSatz: 9, werbungskosten: 1230,
-  jahr2Pct: 0, vorsorge: 0, kv: 0, sonder: 0, beratung: 0, folgeGehalt: 0, folgeMonate: 0
+  jahr2Pct: 0, vorsorge: 0, kv: 0, sonder: 0, beratung: 0, folgeGehalt: 0, folgeMonate: 0, fuenftel: "auto"
 };
 const PRESETS = {
   ingenieur: { abfindung:422000, fsMonate:0, fsGehalt:0, nGehalt:0, nMonate:0, jahr2Pct:0, vorsorge:0, kv:0, sonder:0, beratung:0 },
@@ -198,14 +207,21 @@ function abzugSA(i, einkuenfte){
   return vorsorge + kv + sonder;
 }
 
-function jahr(i, laufend, abf){
+function fuenftelWirksam(i){
+  if (i.fuenftel === "mit") return true;
+  if (i.fuenftel === "ohne") return false;
+  const jahresentgelt = 12 * (i.fsGehalt > 0 ? i.fsGehalt : i.nGehalt);
+  return jahresentgelt === 0 ? true : i.abfindung > jahresentgelt;
+}
+
+function jahr(i, laufend, abf, fw){
   const wko = i.werbungskosten + i.beratung;
   const einkuenfte = laufend + abf;
   const sa = abzugSA(i, einkuenfte);
   const zveOhneA = Math.max(0, laufend - wko - abzugSA(i, laufend));
   const zveMitA = Math.max(0, einkuenfte - wko - sa);
   const estOhne = est(zveMitA);
-  const estMit = abf > 0
+  const estMit = (abf > 0 && fw)
     ? est(zveOhneA) + 5 * (est(zveOhneA + abf / 5) - est(zveOhneA))
     : estOhne;
   return { zveOhneA, zveMitA, estOhne, estMit, sa, wko, laufend, abf };
@@ -228,13 +244,14 @@ function compute(i){
   const abf2 = Math.round(i.abfindung * i.jahr2Pct / 100);
   const abf1 = i.abfindung - abf2;
 
-  const jahreSplit = [ jahr(i, laufend, abf1) ];
-  if (abf2 > 0) jahreSplit.push(jahr(i, laufend2, abf2));
+  const fw = fuenftelWirksam(i);
+  const jahreSplit = [ jahr(i, laufend, abf1, fw) ];
+  if (abf2 > 0) jahreSplit.push(jahr(i, laufend2, abf2, fw));
   const tSplit = gesamtsteuer(i, jahreSplit);
 
   const tOhneSplit = (() => {
-    const j1 = jahr(i, laufend, i.abfindung);
-    const j2 = abf2 > 0 ? jahr(i, laufend2, 0) : null;
+    const j1 = jahr(i, laufend, i.abfindung, fw);
+    const j2 = abf2 > 0 ? jahr(i, laufend2, 0, fw) : null;
     const e1 = j1.estMit, e2 = j2 ? j2.estMit : 0;
     const kSatz = i.kirche ? i.kircheSatz / 100 : 0;
     return e1 + e2 + (e1 + e2) * kSatz + soli(e1) + (j2 ? soli(e2) : 0);
@@ -253,16 +270,13 @@ function compute(i){
 }
 
 function top3(i){
-  const jahresentgelt = 12 * (i.fsGehalt > 0 ? i.fsGehalt : i.nGehalt);
-  const fuenftelAnwendbar = jahresentgelt === 0 ? true : i.abfindung > jahresentgelt;
-  const metric = (x) => fuenftelAnwendbar ? x.t.steuer : x.t.steuerOhne;
-  const base = metric(compute(Object.assign({}, i, {jahr2Pct: 0, vorsorge: 0})));
+  const base = compute(Object.assign({}, i, {jahr2Pct: 0, vorsorge: 0})).t.steuer;
   const grid = [0,5000,10000,15000,20000,27566];
   const out = [];
   for (let pct=0; pct<=100; pct+=10){
     for (const v of grid){
       if (pct===0 && v===0) continue;
-      const st = metric(compute(Object.assign({}, i, {jahr2Pct: pct, vorsorge: v})));
+      const st = compute(Object.assign({}, i, {jahr2Pct: pct, vorsorge: v})).t.steuer;
       out.push({pct: pct, vorsorge: v, steuer: st, ersparnis: base - st});
     }
   }
@@ -288,6 +302,7 @@ function bindInputs(){
   ch.addEventListener("change", () => { S.kirche = ch.checked; render(); });
   document.querySelectorAll("[data-satz]").forEach(b => b.addEventListener("click", () => { S.kircheSatz = Number(b.dataset.satz); render(); }));
   document.querySelectorAll("[data-preset]").forEach(b => b.addEventListener("click", () => { Object.assign(S, PRESETS[b.dataset.preset]); syncInputs(); render(); }));
+  document.querySelectorAll("[data-fuenftel]").forEach(b => b.addEventListener("click", () => { S.fuenftel = b.dataset.fuenftel; render(); }));
   document.getElementById("top3").addEventListener("click", (e) => {
     const b = e.target.closest("[data-top]");
     if (!b || !TOP3[Number(b.dataset.top)]) return;
@@ -326,10 +341,13 @@ function render(){
   ];
   const jahresentgelt = 12 * (S.fsGehalt > 0 ? S.fsGehalt : S.nGehalt);
   const fi = document.getElementById("fuenftelInfo");
-  if (S.abfindung > jahresentgelt && jahresentgelt > 0){
+  document.querySelectorAll("[data-fuenftel]").forEach(b => b.classList.toggle("active", b.dataset.fuenftel === S.fuenftel));
+  if (S.fuenftel !== "auto"){
+    fi.innerHTML = '<div class="card" style="background:#f5f2ec;color:#5c554a;font-size:12px">Fünftelregelung manuell ' + (S.fuenftel === "mit" ? "erzwungen" : "ausgeschaltet") + ': Alle Ergebnisse, KPIs und die Top-3-Optimierung rechnen ' + (S.fuenftel === "mit" ? "mit Fünftelbegünstigung" : "mit voller Progression") + ', unabhängig von der Plausibilitätsprüfung.</div>';
+  } else if (S.abfindung > jahresentgelt && jahresentgelt > 0){
     fi.innerHTML = '<div class="card" style="background:#eef9f0;border-color:#cfe8d4;color:#14602a;font-size:12px">Fünftelregelung voraussichtlich anwendbar: Die Abfindung ('+fmtEur(S.abfindung)+') übersteigt das indikative Jahresentgelt ('+fmtEur(jahresentgelt)+'), vergleicht also einen Verdienstausfall von mehr als einem Jahr. Indikativprüfung, keine Rechtsauffassung.</div>';
   } else if (jahresentgelt > 0){
-    fi.innerHTML = '<div class="card" style="background:#fdf5e8;border-color:#efdcb8;color:#8a5a00;font-size:12px">Achtung: Die Abfindung ('+fmtEur(S.abfindung)+') übersteigt das indikative Jahresentgelt ('+fmtEur(jahresentgelt)+') nicht. Die Fünftelregelung setzt voraus, dass die Abfindung den Verdienstausfall für mehr als ein Jahr abgiltet; sie ist hier voraussichtlich nicht anwendbar. Die tatsächliche Belastung entspricht dann der angezeigten Steuer ohne Fünftelregelung, nicht dem Fünftel-Ergebnis.</div>';
+    fi.innerHTML = '<div class="card" style="background:#fdf5e8;border-color:#efdcb8;color:#8a5a00;font-size:12px">Achtung: Die Abfindung ('+fmtEur(S.abfindung)+') übersteigt das indikative Jahresentgelt ('+fmtEur(jahresentgelt)+') nicht. Die Fünftelregelung setzt voraus, dass die Abfindung den Verdienstausfall für mehr als ein Jahr abgiltet; sie ist hier voraussichtlich nicht anwendbar. Die Rechnung rechnet deshalb bereits mit voller Progression; die angezeigte Steuer entspricht der realistischen Belastung.</div>';
   } else {
     fi.innerHTML = '<div class="card" style="background:#fdf5e8;border-color:#efdcb8;color:#8a5a00;font-size:12px">Kein Jahresentgelt hinterlegt. Die Fünftelregelung gilt nur, wenn die Abfindung den Verdienstausfall für mehr als ein Jahr abgiltet, also regelmäßig höher als ein Jahresgehalt ist. Trage ein Gehalt ein, um das zu prüfen.</div>';
   }
