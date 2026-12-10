@@ -134,6 +134,8 @@
       <div class="kpi split"><div class="lab">Ersparnis Jahresverteilung</div><div class="val" id="kpiSplit">–</div><div class="sub" id="kpiSplitSub">–</div></div>
     </div>
 
+    <div id="fuenftelInfo"></div>
+
     <div class="card">
       <h2>Top 3 Konstellationen</h2>
       <p class="hint" style="margin:0 0 10px">Durchgerechnete Kombinationen aus Jahresverteilung und Altersvorsorgebeitrag mit der höchsten Steuerersparnis gegenüber dem Szenario ohne Verschiebung und ohne Vorsorgeaufwand. Vorsorgebeiträge sind eigene Zahlungen: ausgewiesen ist die Steuerentlastung, nicht der Vermögensvorteil.</p>
@@ -319,6 +321,16 @@ function render(){
     ["Solidaritätszuschlag", r.t.soli, "#eab308"],
     ["Netto gesamt", r.netto, "#22c55e"]
   ];
+  const jahresentgelt = 12 * (S.fsGehalt > 0 ? S.fsGehalt : S.nGehalt);
+  const fi = document.getElementById("fuenftelInfo");
+  if (S.abfindung > jahresentgelt && jahresentgelt > 0){
+    fi.innerHTML = '<div class="card" style="background:#eef9f0;border-color:#cfe8d4;color:#14602a;font-size:12px">Fünftelregelung voraussichtlich anwendbar: Die Abfindung ('+fmtEur(S.abfindung)+') übersteigt das indikative Jahresentgelt ('+fmtEur(jahresentgelt)+'), vergleicht also einen Verdienstausfall von mehr als einem Jahr. Indikativprüfung, keine Rechtsauffassung.</div>';
+  } else if (jahresentgelt > 0){
+    fi.innerHTML = '<div class="card" style="background:#fdf5e8;border-color:#efdcb8;color:#8a5a00;font-size:12px">Achtung: Die Abfindung ('+fmtEur(S.abfindung)+') übersteigt das indikative Jahresentgelt ('+fmtEur(jahresentgelt)+') nicht. Die Fünftelregelung setzt voraus, dass die Abfindung den Verdienstausfall für mehr als ein Jahr abgiltet; sie ist hier voraussichtlich nicht anwendbar. Die Rechnung zeigt dann die Belastung mit voller Progression, die Fünftel-Ersparnis entfällt.</div>';
+  } else {
+    fi.innerHTML = '<div class="card" style="background:#fdf5e8;border-color:#efdcb8;color:#8a5a00;font-size:12px">Kein Jahresentgelt hinterlegt. Die Fünftelregelung gilt nur, wenn die Abfindung den Verdienstausfall für mehr als ein Jahr abgiltet, also regelmäßig höher als ein Jahresgehalt ist. Trage ein Gehalt ein, um das zu prüfen.</div>';
+  }
+
   TOP3 = top3(S);
   document.getElementById("top3").innerHTML = TOP3.map((t, idx) => (
     '<div class="toprow">'+
