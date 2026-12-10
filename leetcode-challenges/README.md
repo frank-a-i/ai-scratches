@@ -14,8 +14,9 @@ WebApp mit von AI generierten LeetCode-Style-Challenges. Löse jede Challenge im
 
 ## Version
 
-Aktuelle Version: **1.3.0**
+Aktuelle Version: **1.4.0**
 
+- 1.4.0 – Verlauf-Reiter: Challenges bekommen ein `date`-Feld (YYYY-MM-DD), der Reiter "Verlauf" gruppiert sie nach Datum (neueste zuerst) mit Lösungsstatus und öffnet die Challenge per Klick; Detail-Ansicht zeigt das Datum als Chip
 - 1.3.0 – Challenges liegen in `challenges.json` und werden von der App per fetch (cache-gebustet) geladen; die tägliche Scheduled-Task "Leetcode challenge selection" ergänzt dort neue Challenges direkt im Repo, ohne den App-Code anzufassen
 - 1.2.0 – Modul-Worker statt klassischem Worker: Pyodide 314 unterstützt keine klassischen Web Worker mehr ("Classic web workers are not supported"); der Worker wird per `{ type: "module" }` gestartet und lädt pyodide.mjs per ESM-Import. Damit entfällt importScripts vollständig, was auch die beobachtete importScripts-Blockade umgeht
 - 1.1.3 – fetch+eval-Fallback im Worker (umgeht Erweiterungen, die nur importScripts von Drittanbieter-Domains blockieren); CDN-Diagnose im Seitenkontext: bei Totalausfall testet die App per fetch jedes CDN und unterscheidet "nur Skripte blockiert" von "Domain komplett blockiert"
@@ -39,6 +40,7 @@ Die Challenges liegen in `challenges.json` (reines JSON, ein Array). Einen Eintr
   "id": "slug",
   "title": "Titel",
   "icon": "🎯",
+  "date": "2026-12-10",
   "diff": "Leicht",
   "tags": ["Array"],
   "fn": "funktionsname",
@@ -62,6 +64,7 @@ Regeln:
 
 - `input` = Liste der Funktionsargumente, `expected` = erwarteter Rückgabewert. Beides muss JSON-kompatibel sein (Listen, Zahlen, Strings, true/false, null), damit der Worker es an Python übergeben kann.
 - `id` muss eindeutig sein (wird für localStorage verwendet); `fn` ist der Name der Funktion, die geprüft wird; `params` die Parameterliste für den Rumpf-Modus.
+- `date` im Format YYYY-MM-DD (Tag der Veröffentlichung); die App gruppiert danach den Verlauf. Das Format wird beim Laden validiert.
 - Mindestens 4 Tests pro Challenge, inklusive Grenzfälle.
 - Ungültiges JSON blockiert das Laden aller Challenges; die App zeigt dann eine Fehlermeldung mit Ursache.
 

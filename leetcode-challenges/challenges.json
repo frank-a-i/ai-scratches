@@ -3,6 +3,7 @@
     "id": "two-sum",
     "title": "Two Sum",
     "icon": "🎯",
+    "date": "2026-12-10",
     "diff": "Leicht",
     "tags": [
       "Array",
@@ -120,6 +121,7 @@
     "id": "valid-parentheses",
     "title": "Valid Parentheses",
     "icon": "⚖",
+    "date": "2026-12-10",
     "diff": "Leicht",
     "tags": [
       "String",
@@ -195,6 +197,7 @@
     "id": "maximum-subarray",
     "title": "Maximum Subarray",
     "icon": "📊",
+    "date": "2026-12-10",
     "diff": "Mittel",
     "tags": [
       "Array",
@@ -296,6 +299,7 @@
     "id": "longest-substring",
     "title": "Längster Teilstring ohne Wiederholung",
     "icon": "🔤",
+    "date": "2026-12-10",
     "diff": "Mittel",
     "tags": [
       "String",
@@ -365,6 +369,7 @@
     "id": "product-except-self",
     "title": "Product of Array Except Self",
     "icon": "✖",
+    "date": "2026-12-10",
     "diff": "Mittel",
     "tags": [
       "Array",
@@ -479,6 +484,7 @@
     "id": "coin-change",
     "title": "Coin Change",
     "icon": "🪙",
+    "date": "2026-12-10",
     "diff": "Schwer",
     "tags": [
       "Dynamische Programmierung",

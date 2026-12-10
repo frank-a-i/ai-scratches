@@ -18,6 +18,10 @@
   .subtitle{color:var(--muted); font-size:14px; margin:4px 0 0; flex-basis:100%}
   .version{font-size:12px; color:var(--muted); background:var(--card); border:1px solid var(--line);
     padding:3px 10px; border-radius:999px; margin-left:auto}
+  .tabs{max-width:1080px; margin:0 auto; padding:0 20px; display:flex; gap:8px}
+  .tabbtn{font:inherit; font-weight:600; font-size:14px; cursor:pointer; background:transparent; color:var(--muted);
+    border:1px solid transparent; border-radius:999px; padding:8px 18px}
+  .tabbtn.active{background:var(--card); border-color:var(--line); color:var(--ink); box-shadow:0 4px 16px rgba(38,34,28,.06)}
   .wrap{max-width:1080px; margin:0 auto; padding:16px 20px 48px; display:grid; grid-template-columns:280px 1fr; gap:16px; align-items:start}
   @media (max-width:820px){ .wrap{grid-template-columns:1fr} }
 
@@ -41,6 +45,18 @@
   .tag.mittel{background:#fff3e0; color:var(--amber)}
   .tag.schwer{background:#ffe9e6; color:var(--red)}
   .tag.solved{background:#e6f5ea; color:var(--green)}
+  .tag.date{background:#f1ebe1; color:var(--muted); text-transform:none; letter-spacing:0}
+  .histgroup{font-size:14px; color:var(--muted); margin:22px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px}
+  .histrow{font:inherit; display:flex; gap:12px; align-items:center; width:100%; text-align:left; cursor:pointer;
+    background:#fffdf9; border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin:6px 0; color:var(--ink)}
+  .histrow:hover{border-color:var(--accent)}
+  .histrow .ico{font-size:18px}
+  .histrow .meta{flex:1}
+  .histrow .meta b{display:block; font-size:14px; font-weight:600}
+  .histrow .meta small{color:var(--muted); font-size:12px}
+  .histrow .status{font-size:12px; font-weight:700}
+  .histrow .status.ok{color:var(--green)}
+  .histrow .status.open{color:var(--muted)}
   .desc{font-size:15px; line-height:1.6}
   .sig{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:13px; background:#f6f1e9;
     border:1px solid var(--line); border-radius:10px; padding:10px 12px; overflow-x:auto}
@@ -119,9 +135,14 @@
 <body>
 <header>
   <h1>LeetCode <span>Challenges</span></h1>
-  <span class="version" id="version">v1.3.0</span>
+  <span class="version" id="version">v1.4.0</span>
   <p class="subtitle">Von AI generierte Coding-Challenges. Schreibe deine Lösung in Python, geprüft wird direkt im Browser.</p>
 </header>
+
+<nav class="tabs">
+  <button class="tabbtn active" id="tabList">Challenges</button>
+  <button class="tabbtn" id="tabHist">Verlauf</button>
+</nav>
 
 <div class="wrap">
   <nav class="list" id="list"></nav>
@@ -134,7 +155,7 @@
 "use strict";
 
 // ================== Version ==================
-const APP_VERSION = "1.3.0";
+const APP_VERSION = "1.4.0";
 const WORKER_REV = "4"; // bei Aenderungen an worker.js erhoehen (Cache-Busting)
 const PYODIDE_VERSION = "v314.0.8";
 const RUN_TIMEOUT_READY_MS = 15000;   // Zeitlimit pro Testlauf, wenn Python schon geladen ist
@@ -156,12 +177,16 @@ async function loadChallenges() {
     if (!ch.id || !ch.title || !ch.fn || !Array.isArray(ch.tests) || ch.tests.length === 0 || !ch.sol) {
       throw new Error("Challenge unvollst\u00e4ndig (id, title, fn, sol oder tests fehlen): " + (ch.title || ch.id || "?"));
     }
+    if (ch.date && !/^\d{4}-\d{2}-\d{2}$/.test(ch.date)) {
+      throw new Error("Challenge mit ung\u00fcltigem Datum (YYYY-MM-DD erwartet): " + ch.date);
+    }
   }
   CHALLENGES = data;
 }
 
 // ================== State ==================
-let current = 0;
+let current = 0; // aktuell gewaehlte Challenge
+let currentView = "list"; // "list" | "history"
 let worker = null;
 let workerReady = false;
 let runToken = 0;
@@ -246,6 +271,63 @@ function toggleDebug() {
   }
 }
 
+// ================== Verlauf ==================
+function dateLabel(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!m) return iso;
+  return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" });
+}
+
+function renderHistory() {
+  if (editorEl) saveCode(current);
+  const d = $("#detail");
+  const total = CHALLENGES.length;
+  const solved = CHALLENGES.filter(isSolved).length;
+  d.innerHTML = "<h2>Verlauf</h2>" +
+    '<p class="desc">' + solved + " von " + total + " Challenges gel\u00f6st." +
+    (total === 0 ? " Es sind noch keine Challenges vorhanden." : " Neue Challenges erscheinen t\u00e4glich ab 19 Uhr.") + "</p>";
+  // Nach Datum gruppieren (neueste zuerst), Challenges ohne Datum als "Aeltere"
+  const groups = new Map();
+  const noDate = [];
+  CHALLENGES.forEach((ch, i) => {
+    if (ch.date) {
+      if (!groups.has(ch.date)) groups.set(ch.date, []);
+      groups.get(ch.date).push(i);
+    } else noDate.push(i);
+  });
+  const sortedDates = Array.from(groups.keys()).sort((a, b) => b.localeCompare(a));
+  const addGroup = (label, idxs) => {
+    const h = document.createElement("h3");
+    h.className = "histgroup";
+    h.textContent = label;
+    d.appendChild(h);
+    idxs.forEach(i => {
+      const ch = CHALLENGES[i];
+      const ok = isSolved(ch);
+      const btn = document.createElement("button");
+      btn.className = "histrow";
+      btn.innerHTML =
+        '<span class="ico">' + ch.icon + "</span>" +
+        '<span class="meta"><b>' + esc(ch.title) + "</b><small>" + esc(ch.diff) + "</small></span>" +
+        '<span class="status ' + (ok ? "ok" : "open") + '">' + (ok ? "gel\u00f6st \u2713" : "offen") + "</span>";
+      btn.addEventListener("click", () => showChallenge(i));
+      d.appendChild(btn);
+    });
+  };
+  sortedDates.forEach(date => addGroup(dateLabel(date), groups.get(date)));
+  if (noDate.length) addGroup("\u00c4ltere Challenges", noDate);
+  editorEl = null;
+}
+
+function switchView(view) {
+  currentView = view;
+  const tl = $("#tabList"), th = $("#tabHist");
+  tl.className = "tabbtn" + (view === "list" ? " active" : "");
+  th.className = "tabbtn" + (view === "history" ? " active" : "");
+  if (view === "history") renderHistory();
+  else showChallenge(current);
+}
+
 // ================== Sidebar ==================
 function renderList() {
   const list = $("#list");
@@ -272,10 +354,14 @@ function showChallenge(i) {
   lastTest = null;
   const ch = CHALLENGES[i];
   const solved = isSolved(ch);
+  currentView = "list";
+  $("#tabList").className = "tabbtn active";
+  $("#tabHist").className = "tabbtn";
   const d = $("#detail");
   d.innerHTML =
     "<h2>" + ch.icon + " " + esc(ch.title) +
       ' <span class="tag ' + ch.diff.toLowerCase() + '">' + esc(ch.diff) + "</span>" +
+      (ch.date ? ' <span class="tag date">' + esc(dateLabel(ch.date)) + "</span>" : "") +
       (solved ? '<span class="tag solved">gel\u00f6st</span>' : "") +
     "</h2>" +
     '<p class="desc">' + ch.desc + "</p>" +
@@ -639,6 +725,8 @@ window.addEventListener("DOMContentLoaded", () => {
     " \u00b7 <a href=\"https://github.com/frank-a-i/ai-scratches\">Quellcode</a>";
   dbg("App-Start: v" + APP_VERSION + " \u00b7 " + location.protocol + " \u00b7 " + (navigator.onLine ? "online" : "offline"));
   ensureWorker();
+  $("#tabList").addEventListener("click", () => switchView("list"));
+  $("#tabHist").addEventListener("click", () => switchView("history"));
   loadChallenges().then(() => {
     showChallenge(0);
     dbg(CHALLENGES.length + " Challenges aus challenges.json geladen");
