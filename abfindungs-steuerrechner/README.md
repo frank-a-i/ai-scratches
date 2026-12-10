@@ -1,8 +1,8 @@
 # Abfindungs-Steuerrechner
 
-**Version 1.8.1 (Stand 10.12.2026)**
+**Version 1.9.0 (Stand 10.12.2026)**
 
-Interaktiver Szenario-Rechner für die Steuerlast aus einer Abfindung (Deutschland, Tarif ab 2025).
+Interaktiver Szenario-Rechner für die Steuerlast aus einer Abfindung (Deutschland, Tarif 2026).
 Läuft als statische Web-App direkt im Browser (`index.html`), keine Build-Schritte nötig.
 
 ## Funktionen
@@ -38,6 +38,8 @@ Ursprünglich als Vibe-React-Canvas erstellt; `App.tsx` ist die React-Variante
 - Keine Rechts- oder Steuerberatung
 
 ## Changelog
+
+- **1.9.0** (2026-12-10): Tarif auf §32a EStG ab Veranlagungszeitraum 2026 umgestellt (Grundfreibetrag 12.348 €, Zonengrenzen 17.799/69.878/277.825 €); Zonenformel-Fehler korrigiert (Konstante 1.400 statt 1.527); Soli-Freigrenze 2026 (20.350 €/40.700 €)
 
 - **1.8.1** (2026-12-10): Versionssynchronisierung (Canvas und Web-App auf identischen Stand)
 

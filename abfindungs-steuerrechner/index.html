@@ -65,7 +65,7 @@
 <body>
 <header>
   <h1>Abfindungs-<span style="color:var(--accent)">Steuerrechner</span></h1>
-  <p class="subtitle">Szenariorechner für Abfindung, bezahlte Freistellung und Weiterbeschäftigung. §32a EStG (Tarif ab 2025), Fünftelregelung nach §34 EStG, inkl. steuerlastlindernder Maßnahmen.</p>
+  <p class="subtitle">Szenariorechner für Abfindung, bezahlte Freistellung und Weiterbeschäftigung. §32a EStG (Tarif 2026), Fünftelregelung nach §34 EStG, inkl. steuerlastlindernder Maßnahmen.</p>
   <p class="subtitle" style="font-size:11px">Version <span id="appVersion"></span> · Stand 10.12.2026</p>
 </header>
 <main>
@@ -183,21 +183,21 @@
 <script>
 function est(zve){
   const z = Math.max(0, Math.floor(zve));
-  if (z <= 12096) return 0;
-  if (z <= 17443){ const y=(z-12096)/10000; return Math.floor((932.3*y+1527)*y); }
-  if (z <= 68480){ const z1=(z-17443)/10000; return Math.floor((176.64*z1+2397)*z1+1015.13); }
-  if (z <= 277825) return Math.floor(0.42*z-10911.92);
-  return Math.floor(0.45*z-19246.67);
+  if (z <= 12348) return 0;
+  if (z <= 17799){ const y=(z-12348)/10000; return Math.floor((914.51*y+1400)*y); }
+  if (z <= 69878){ const z1=(z-17799)/10000; return Math.floor((173.1*z1+2397)*z1+1034.87); }
+  if (z <= 277825) return Math.floor(0.42*z-11135.63);
+  return Math.floor(0.45*z-19470.38);
 }
 function soli(tax, splitting){
-  const fg = splitting ? 39800 : 19900;
+  const fg = splitting ? 40700 : 20350;
   if (tax <= fg) return 0;
   return Math.min(0.055*tax, 0.119*(tax-fg));
 }
 function tarif(zve, splitting){
   return splitting ? 2 * est(Math.floor(Math.max(0, zve) / 2)) : est(zve);
 }
-const APP_VERSION = "1.8.1";
+const APP_VERSION = "1.9.0";
 const APP_STAND = "10.12.2026";
 const fmtEur = n => new Intl.NumberFormat("de-DE",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(n);
 const fmtPct = n => n.toFixed(1).replace(".", ",") + " %";
