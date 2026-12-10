@@ -102,11 +102,13 @@
       <h3>Steuerlastlindernde Maßnahmen</h3>
       <div class="row"><label>Abfindung ins Folgejahr verschieben</label><span><input type="number" id="jahr2Pct" min="0" max="100" step="5"> %</span></div>
       <input type="range" id="jahr2PctSlider" min="0" max="100" step="5" style="width:100%">
+      <div class="row"><label>Monatsgehalt im Folgejahr</label><span><input type="number" id="folgeGehalt" min="0" step="100"> €</span></div>
+      <div class="row"><label>Monate Arbeit im Folgejahr</label><span><input type="number" id="folgeMonate" min="0" max="12" step="1"></span></div>
       <div class="row"><label>Altersvorsorge (Jahresbeitrag)</label><span><input type="number" id="vorsorge" min="0" step="500"> €</span></div>
       <div class="row"><label>Kranken-/Pflegeversicherung (Jahr)</label><span><input type="number" id="kv" min="0" step="100"> €</span></div>
       <div class="row"><label>Weitere Sonderausgaben (Spenden etc.)</label><span><input type="number" id="sonder" min="0" step="100"> €</span></div>
       <div class="row"><label>Beratungskosten (Anwalt/Steuerberater)</label><span><input type="number" id="beratung" min="0" step="100"> €</span></div>
-      <p class="hint">Verteilung auf zwei Jahre senkt die Progression in beiden Jahren. Vorsorge: Rentenbeiträge bis 27.566 € voll abziehbar, Kranken-/Pflege-Basisschutz voll; Spenden bis 20 % der Einkünfte. Beratungskosten sind Werbungskosten bei den Einkünften.</p>
+      <p class="hint">Verteilung auf zwei Jahre senkt die Progression in beiden Jahren; Gehalt im Folgejahr erhöht deren Progression und mindert den Effekt. Es wird berücksichtigt, sobald ein Abfindungsanteil dorthin verschoben wird. Vorsorge: Rentenbeiträge bis 27.566 € je Jahr voll abziehbar, Kranken-/Pflege-Basisschutz voll; Spenden bis 20 % der Einkünfte. Beratungskosten sind Werbungskosten.</p>
     </div>
 
     <div class="panel">
@@ -167,17 +169,16 @@ const fmtPct = n => n.toFixed(1).replace(".", ",") + " %";
 const S = {
   abfindung: 422000, fsMonate: 6, fsGehalt: 7000, nGehalt: 6000, nMonate: 4,
   kirche: false, kircheSatz: 9, werbungskosten: 1230,
-  jahr2Pct: 0, vorsorge: 0, kv: 0, sonder: 0, beratung: 0
+  jahr2Pct: 0, vorsorge: 0, kv: 0, sonder: 0, beratung: 0, folgeGehalt: 0, folgeMonate: 0
 };
 const PRESETS = {
   ingenieur: { abfindung:422000, fsMonate:0, fsGehalt:0, nGehalt:0, nMonate:0, jahr2Pct:0, vorsorge:0, kv:0, sonder:0, beratung:0 },
   sachbearbeiter: { abfindung:253000, fsMonate:6, fsGehalt:4500, nGehalt:4000, nMonate:6, jahr2Pct:0, vorsorge:0, kv:0, sonder:0, beratung:0 },
   mittelwert: { abfindung:300000, fsMonate:3, fsGehalt:6500, nGehalt:5500, nMonate:7, jahr2Pct:0, vorsorge:0, kv:0, sonder:0, beratung:0 },
   linderung: { abfindung:422000, fsMonate:0, fsGehalt:0, nGehalt:0, nMonate:0, jahr2Pct:50, vorsorge:27566, kv:9000, sonder:2000, beratung:3000 },
-  reset: { abfindung:422000, fsMonate:6, fsGehalt:7000, nGehalt:6000, nMonate:4, jahr2Pct:0, vorsorge:0, kv:0, sonder:0, beratung:0 }
+  reset: { abfindung:422000, fsMonate:6, fsGehalt:7000, nGehalt:6000, nMonate:4, jahr2Pct:0, vorsorge:0, kv:0, sonder:0, beratung:0, folgeGehalt:0, folgeMonate:0 }
 };
 
-// Abzug der Sonderausgaben in einem Jahr
 function abzugSA(i, einkuenfte){
   const vorsorge = Math.min(i.vorsorge, 27566);
   const kv = i.kv;
@@ -185,7 +186,6 @@ function abzugSA(i, einkuenfte){
   return vorsorge + kv + sonder;
 }
 
-// Ein Jahr: laufendes Einkommen + Abfindungsanteil, Fünftelregelung innerhalb des Jahres
 function jahr(i, laufend, abf){
   const wko = i.werbungskosten + i.beratung;
   const einkuenfte = laufend + abf;
@@ -212,27 +212,35 @@ function gesamtsteuer(i, jahre){
 
 function compute(i){
   const laufend = i.fsMonate * i.fsGehalt + i.nMonate * i.nGehalt;
+  const laufend2 = i.folgeMonate * i.folgeGehalt;
   const abf2 = Math.round(i.abfindung * i.jahr2Pct / 100);
   const abf1 = i.abfindung - abf2;
 
   const jahreSplit = [ jahr(i, laufend, abf1) ];
-  if (abf2 > 0) jahreSplit.push(jahr(i, 0, abf2));
+  if (abf2 > 0) jahreSplit.push(jahr(i, laufend2, abf2));
   const tSplit = gesamtsteuer(i, jahreSplit);
 
-  const tOhneSplit = gesamtsteuer(i, [jahr(i, laufend, i.abfindung)]);
-  const brutto = laufend + i.abfindung;
+  const tOhneSplit = (() => {
+    const j1 = jahr(i, laufend, i.abfindung);
+    const j2 = abf2 > 0 ? jahr(i, laufend2, 0) : null;
+    const e1 = j1.estMit, e2 = j2 ? j2.estMit : 0;
+    const kSatz = i.kirche ? i.kircheSatz / 100 : 0;
+    return e1 + e2 + (e1 + e2) * kSatz + soli(e1) + (j2 ? soli(e2) : 0);
+  })();
+
+  const brutto = laufend + i.abfindung + (abf2 > 0 ? laufend2 : 0);
 
   return {
     laufend, brutto, jahre: jahreSplit, t: tSplit,
     netto: brutto - tSplit.steuer,
     ersparnisFuenftel: tSplit.steuerOhne - tSplit.steuer,
-    ersparnisSplit: tOhneSplit.steuer - tSplit.steuer,
-    steuerOhneSplit: tOhneSplit.steuer,
+    ersparnisSplit: tOhneSplit - tSplit.steuer,
+    steuerOhneSplit: tOhneSplit,
     effekt: brutto > 0 ? tSplit.steuer / brutto * 100 : 0
   };
 }
 
-const ids = ["abfindung","fsMonate","fsGehalt","nGehalt","nMonate","werbungskosten","jahr2Pct","vorsorge","kv","sonder","beratung"];
+const ids = ["abfindung","fsMonate","fsGehalt","nGehalt","nMonate","werbungskosten","jahr2Pct","vorsorge","kv","sonder","beratung","folgeGehalt","folgeMonate"];
 function bindInputs(){
   for (const id of ids){
     const el = document.getElementById(id);
@@ -289,7 +297,7 @@ function render(){
   let rows = [];
   r.jahre.forEach((j, idx) => {
     const jahrLabel = r.jahre.length > 1 ? " (Jahr " + (idx+1) + ")" : "";
-    rows.push(["__SEC__", "Steuerjahr " + (idx+1) + (idx===1 ? " (nur Abfindung)" : "")]);
+    rows.push(["__SEC__", "Steuerjahr " + (idx+1) + (idx===1 ? " (Folgejahr)" : "")]);
     rows.push(["Laufendes Gehalt" + jahrLabel, j.laufend]);
     rows.push(["Abfindungsanteil" + jahrLabel, j.abf]);
     rows.push(["Abzüge (Werbungs- + Sonderausgaben)" + jahrLabel, Math.max(0, j.laufend + j.abf - j.zveMitA)]);
