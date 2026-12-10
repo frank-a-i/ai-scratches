@@ -569,5 +569,310 @@
       "complexity": "Zeit O(amount · n) · Platz O(amount)",
       "code": "def coin_change(coins, amount):\n    dp = [0] + [amount + 1] * amount\n    for a in range(1, amount + 1):\n        for c in coins:\n            if c <= a:\n                dp[a] = min(dp[a], dp[a - c] + 1)\n    return dp[amount] if dp[amount] <= amount else -1\n"
     }
+  },
+  {
+    "id": "best-time-to-buy-and-sell-stock",
+    "title": "Bester Zeitpunkt für Aktienkauf und -verkauf",
+    "icon": "📈",
+    "date": "2026-12-10",
+    "diff": "Leicht",
+    "tags": [
+      "Array",
+      "Greedy"
+    ],
+    "fn": "max_profit",
+    "params": "prices",
+    "sig": "def max_profit(prices: list[int]) -> int",
+    "desc": "Gegeben ist ein Array <code>prices</code>, wobei <code>prices[i]</code> der Preis einer Aktie am Tag <code>i</code> ist. Du kaufst an einem Tag und verkaufst an einem späteren Tag. Gib den maximalen Gewinn zurück, den du erzielen kannst. Ist kein Gewinn möglich, gib <code>0</code> zurück.",
+    "examples": [
+      "max_profit([7, 1, 5, 3, 6, 4])  ->  5",
+      "max_profit([7, 6, 4, 3, 1])  ->  0",
+      "max_profit([2, 4, 1])  ->  2"
+    ],
+    "starter": "def max_profit(prices):\n    # Gib den maximalen Gewinn zurück\n    pass\n",
+    "tests": [
+      {
+        "input": [
+          [
+            7,
+            1,
+            5,
+            3,
+            6,
+            4
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          [
+            7,
+            6,
+            4,
+            3,
+            1
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            2,
+            4,
+            1
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            1
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            3,
+            3,
+            3
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            2,
+            1,
+            2,
+            1,
+            0,
+            5,
+            3
+          ]
+        ],
+        "expected": 5
+      }
+    ],
+    "sol": {
+      "approach": "Ein einziger Durchlauf: Merke dir den bisher niedrigsten Preis (lo). Bei jedem Preis prüfst du, ob der Verkauf jetzt den bisher besten Gewinn liefert (p - lo). Da der Tiefpunkt immer vor dem Verkauf liegt, genügt ein linearer Lauf statt der Brute-Force-Suche über alle Tagespaare mit O(n²).",
+      "complexity": "Zeit O(n) · Platz O(1)",
+      "code": "def max_profit(prices):\n    best = 0\n    lo = float(\"inf\")\n    for p in prices:\n        if p < lo:\n            lo = p\n        elif p - lo > best:\n            best = p - lo\n    return best\n"
+    }
+  },
+  {
+    "id": "container-with-most-water",
+    "title": "Behälter mit dem meisten Wasser",
+    "icon": "🪣",
+    "date": "2026-12-10",
+    "diff": "Mittel",
+    "tags": [
+      "Array",
+      "Zwei Zeiger"
+    ],
+    "fn": "max_area",
+    "params": "height",
+    "sig": "def max_area(height: list[int]) -> int",
+    "desc": "Gegeben ist ein Array <code>height</code> mit n nicht-negativen Zahlen. Jede Zahl ist die Höhe einer senkrechten Linie an der Position <code>i</code>. Wähle zwei Linien an den Positionen <code>i</code> und <code>j</code> (mit <code>i &lt; j</code>), die zusammen mit der x-Achse einen Behälter bilden. Der Behälter hält Wasser bis zur Höhe <code>min(height[i], height[j])</code> und hat die Breite <code>j - i</code>. Gib das maximale Wasservolumen zurück, das ein Behälter speichern kann.",
+    "examples": [
+      "max_area([1, 8, 6, 2, 5, 4, 8, 3, 7])  ->  49",
+      "max_area([1, 1])  ->  1",
+      "max_area([4, 3, 2, 1, 4])  ->  16"
+    ],
+    "starter": "def max_area(height):\n    # Gib das maximale Wasservolumen zurück\n    pass\n",
+    "tests": [
+      {
+        "input": [
+          [
+            1,
+            8,
+            6,
+            2,
+            5,
+            4,
+            8,
+            3,
+            7
+          ]
+        ],
+        "expected": 49
+      },
+      {
+        "input": [
+          [
+            1,
+            1
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            4,
+            3,
+            2,
+            1,
+            4
+          ]
+        ],
+        "expected": 16
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            1
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        ],
+        "expected": 9
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            4,
+            3
+          ]
+        ],
+        "expected": 4
+      }
+    ],
+    "sol": {
+      "approach": "Zwei Zeiger, einer links, einer rechts. Die Breite j - i ist am Anfang maximal und schrumpft bei jedem Schritt. Der Bereich kann sich nur noch verbessern, wenn die begrenzende (kleinere) Seite höher wird: Bewege deshalb immer den Zeiger auf der kleineren Seite nach innen. Keine bessere Lösung wird übersprungen, denn bei fixierter kleinerer Seite kann der Bereich nicht wachsen.",
+      "complexity": "Zeit O(n) · Platz O(1)",
+      "code": "def max_area(height):\n    l, r = 0, len(height) - 1\n    best = 0\n    while l < r:\n        h = min(height[l], height[r])\n        best = max(best, h * (r - l))\n        if height[l] < height[r]:\n            l += 1\n        else:\n            r -= 1\n    return best\n"
+    }
+  },
+  {
+    "id": "trapping-rain-water",
+    "title": "Regenwasser auffangen",
+    "icon": "💧",
+    "date": "2026-12-10",
+    "diff": "Schwer",
+    "tags": [
+      "Array",
+      "Zwei Zeiger",
+      "Präfix-Maximum"
+    ],
+    "fn": "trap",
+    "params": "height",
+    "sig": "def trap(height: list[int]) -> int",
+    "desc": "Gegeben ist ein Array <code>height</code> nicht-negativer Zahlen, das ein Höhenprofil darstellt. Die Breite jeder Säule ist 1. Nach einem Regen bleibt Wasser in den Vertiefungen des Profils stehen. Berechne, wie viele Wassereinheiten insgesamt über dem Profil gefangen werden, und gib diese Anzahl zurück.",
+    "examples": [
+      "trap([0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1])  ->  6",
+      "trap([4, 2, 0, 3, 2, 5])  ->  9",
+      "trap([3, 0, 2])  ->  2"
+    ],
+    "starter": "def trap(height):\n    # Gib die Menge des gefangenen Wassers zurück\n    pass\n",
+    "tests": [
+      {
+        "input": [
+          [
+            0,
+            1,
+            0,
+            2,
+            1,
+            0,
+            1,
+            3,
+            2,
+            1,
+            2,
+            1
+          ]
+        ],
+        "expected": 6
+      },
+      {
+        "input": [
+          [
+            4,
+            2,
+            0,
+            3,
+            2,
+            5
+          ]
+        ],
+        "expected": 9
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            5
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            3,
+            0,
+            2
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            2,
+            0,
+            2
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        "expected": 0
+      }
+    ],
+    "sol": {
+      "approach": "Zwei Zeiger von beiden Enden mit laufenden Maximums lm (links) und rm (rechts). Über einer Position steht min(lm, rm) - height[i] Wasser. Die Seite mit dem kleineren Maximum begrenzt das Wasser, deshalb arbeitet man bei jedem Schritt diese Seite um eine Position ab, aktualisiert ihr Maximum und summiert das Wasser direkt auf, ganz ohne zusätzliche Arrays für Präfix-Maxima.",
+      "complexity": "Zeit O(n) · Platz O(1)",
+      "code": "def trap(height):\n    if not height:\n        return 0\n    l, r = 0, len(height) - 1\n    lm, rm = height[l], height[r]\n    water = 0\n    while l < r:\n        if lm < rm:\n            l += 1\n            lm = max(lm, height[l])\n            water += lm - height[l]\n        else:\n            r -= 1\n            rm = max(rm, height[r])\n            water += rm - height[r]\n    return water\n"
+    }
   }
 ]
