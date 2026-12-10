@@ -2,30 +2,56 @@
 // Getrennt vom Haupt-Thread, damit Endlosschleifen per terminate() abgebrochen werden können.
 // Alle Ereignisse werden an den Haupt-Thread gemeldet (für das Debug-Fenster).
 
-var INDEX_URL = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
-
-var LOAD_FAILED = null;
-try {
-  importScripts(INDEX_URL + "pyodide.js");
-} catch (err) {
-  LOAD_FAILED = "importScripts fehlgeschlagen (" + INDEX_URL + "pyodide.js): " + err;
-}
+// CDN-Spiegel, die die volle Pyodide-Distribution ausliefern. Bei Netzwerk-,
+// Adblocker- oder DNS-Blockaden wird der nächste Spiegel probiert.
+// Hinweis: unpkg und die npm-Route führen die Full-Distribution nicht.
+var CDN_URLS = [
+  "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/",
+  "https://fastly.jsdelivr.net/pyodide/v314.0.8/full/",
+  "https://gcore.jsdelivr.net/pyodide/v314.0.8/full/",
+  "https://pyodide-cdn2.trafficmanager.net/pyodide/v314.0.8/full/"
+];
 
 var pyodidePromise = null;
+var loadedIndexURL = null;
 var currentToken = null;
 
-function ensurePyodide() {
-  if (LOAD_FAILED) return Promise.reject(new Error(LOAD_FAILED));
-  if (typeof loadPyodide === "undefined") {
-    return Promise.reject(new Error("loadPyodide ist nach dem Laden von pyodide.js nicht definiert (Version/CDN prüfen)."));
-  }
-  if (!pyodidePromise) {
-    var t0 = Date.now();
-    pyodidePromise = loadPyodide({ indexURL: INDEX_URL }).then(function (py) {
-      postMessage({ type: "ready", loadMs: Date.now() - t0, version: (py && py.version) || "unbekannt" });
-      return py;
-    });
-  }
+function post(obj) { postMessage(obj); }
+
+function hostOf(url) {
+  return url.replace(/^https?:\/\//, "").split("/")[0];
+}
+
+function tryLoad() {
+  if (pyodidePromise) return pyodidePromise;
+  pyodidePromise = (async function () {
+    var errors = [];
+    for (var i = 0; i < CDN_URLS.length; i++) {
+      var url = CDN_URLS[i];
+      post({ type: "status", text: "Lade Python (CDN " + (i + 1) + "/" + CDN_URLS.length + "): " + hostOf(url) });
+      try {
+        importScripts(url + "pyodide.js");
+      } catch (err) {
+        errors.push(hostOf(url) + ": importScripts fehlgeschlagen: " + ((err && err.message) || err));
+        continue;
+      }
+      if (typeof loadPyodide === "undefined") {
+        errors.push(hostOf(url) + ": loadPyodide nach dem Laden nicht definiert");
+        continue;
+      }
+      var t0 = Date.now();
+      try {
+        var py = await loadPyodide({ indexURL: url });
+        loadedIndexURL = url;
+        post({ type: "ready", loadMs: Date.now() - t0, version: (py && py.version) || "unbekannt", indexURL: url });
+        return py;
+      } catch (err) {
+        errors.push(hostOf(url) + ": loadPyodide fehlgeschlagen: " + ((err && err.message) || err));
+      }
+    }
+    pyodidePromise = null;
+    throw new Error("Kein CDN erreichbar. Versucht:\n" + errors.join("\n"));
+  })();
   return pyodidePromise;
 }
 
@@ -56,34 +82,34 @@ function buildSource(code, fnName, testsJson) {
 onmessage = function (e) {
   var msg = e.data;
   if (msg.type === "init") {
-    ensurePyodide().catch(function (err) {
-      postMessage({ type: "loadError", error: String(err && err.message || err) });
+    tryLoad().catch(function (err) {
+      post({ type: "loadError", error: String((err && err.message) || err) });
     });
     return;
   }
   if (msg.type !== "run") return;
 
   currentToken = msg.token;
-  ensurePyodide().then(function (py) {
+  tryLoad().then(function (py) {
     var collected = [];
     py.setStdout({ batched: function (s) {
       collected.push(s);
-      postMessage({ type: "stdout", text: s, token: currentToken });
+      post({ type: "stdout", text: s, token: currentToken });
     } });
     py.setStderr({ batched: function (s) {
       collected.push(s);
-      postMessage({ type: "stdout", text: s, token: currentToken });
+      post({ type: "stdout", text: s, token: currentToken });
     } });
     try {
       var src = buildSource(msg.code, msg.fnName, msg.testsJson);
       return py.runPythonAsync(src).then(function () {
-        postMessage({ type: "result", stdout: collected.join("\n"), token: msg.token });
+        post({ type: "result", stdout: collected.join("\n"), token: msg.token });
       });
     } catch (err) {
-      postMessage({ type: "error", error: String((err && err.message) || err), stdout: collected.join("\n"), token: msg.token });
+      post({ type: "error", error: String((err && err.message) || err), stdout: collected.join("\n"), token: msg.token });
       return null;
     }
   }).catch(function (err) {
-    postMessage({ type: "error", error: String((err && err.message) || err), token: msg.token });
+    post({ type: "error", error: String((err && err.message) || err), token: msg.token });
   });
 };

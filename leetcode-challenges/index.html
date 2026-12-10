@@ -119,7 +119,7 @@
 <body>
 <header>
   <h1>LeetCode <span>Challenges</span></h1>
-  <span class="version" id="version">v1.1.0</span>
+  <span class="version" id="version">v1.1.1</span>
   <p class="subtitle">Von AI generierte Coding-Challenges. Schreibe deine Lösung in Python, geprüft wird direkt im Browser.</p>
 </header>
 
@@ -134,7 +134,7 @@
 "use strict";
 
 // ================== Version ==================
-const APP_VERSION = "1.1.0";
+const APP_VERSION = "1.1.1";
 const PYODIDE_VERSION = "v314.0.8";
 const RUN_TIMEOUT_READY_MS = 15000;   // Zeitlimit pro Testlauf, wenn Python schon geladen ist
 const RUN_TIMEOUT_COLD_MS = 60000;   // inkl. erstem Pyodide-Download beim ersten Lauf
@@ -337,6 +337,7 @@ let lastTest = null;       // zuletzt gestarteter Testfall (für Timeout-Diagnos
 let runStart = 0;          // Date.now() beim Start des aktuellen Laufs
 let usedTimeoutMs = RUN_TIMEOUT_READY_MS; // tatsächlich gesetztes Zeitlimit des aktuellen Laufs
 let pyVersion = "unbekannt";
+let pyIndexURL = "kein";
 
 const $ = sel => document.querySelector(sel);
 
@@ -383,7 +384,7 @@ function renderDebug() {
 function debugInfo() {
   return [
     "App: LeetCode Challenges v" + APP_VERSION,
-    "Pyodide: " + PYODIDE_VERSION + " (geladen: " + pyVersion + ")",
+    "Pyodide: " + PYODIDE_VERSION + " (geladen: " + pyVersion + ", CDN: " + pyIndexURL + ")",
     "Worker: " + (worker === null ? "kein" : (workerReady ? "bereit" : "l\u00e4dt")) + (worker && worker.terminated ? " [terminiert]" : ""),
     "URL: " + location.href,
     "Online: " + navigator.onLine,
@@ -573,16 +574,27 @@ function ensureWorker() {
   };
   worker.onmessage = e => {
     const m = e.data;
-    if (m.type === "ready") {
+    if (m.type === "status") {
+      dbg("Pyodide: " + m.text);
+      if (!workerReady) setPyStatus("loading", "Python wird geladen \u2026 (" + m.text + ")");
+    } else if (m.type === "ready") {
       workerReady = true;
       pyVersion = m.version || "unbekannt";
-      dbg("Pyodide bereit nach " + ((m.loadMs || 0) / 1000).toFixed(1) + " s (Version: " + pyVersion + ")");
+      pyIndexURL = m.indexURL || "unbekannt";
+      const host = pyIndexURL.replace(/^https?:\/\//, "").split("/")[0];
+      dbg("Pyodide bereit nach " + ((m.loadMs || 0) / 1000).toFixed(1) + " s (Version: " + pyVersion + ", CDN: " + host + ")");
       setPyStatus("ready", "Python bereit (Pyodide " + pyVersion + ")");
+      updateDebugInfo();
       const btn = $("#runBtn"); if (btn) btn.disabled = false;
     } else if (m.type === "loadError") {
       workerReady = false;
-      dbg("FEHLER: Pyodide konnte nicht geladen werden: " + m.error);
+      dbg("FEHLER: Pyodide konnte von keinem CDN geladen werden: " + m.error);
       setPyStatus("err", "Python konnte nicht geladen werden, Details im Debug-Fenster");
+      updateDebugInfo();
+      const results = $("#results");
+      if (results) results.innerHTML = '<div class="errbox"><b>Python konnte nicht geladen werden.</b>' +
+        "\nAlle CDNs scheiterten (Details im Debug-Fenster). H\u00e4ufige Ursachen: Adblocker, Erweiterung oder DNS-Filter blockieren die CDN-Domains. " +
+        "Bitte cdn.jsdelivr.net, fastly.jsdelivr.net und gcore.jsdelivr.net erlauben oder den Adblocker testweise deaktivieren.</div>";
       openDebug();
     } else if (m.type === "stdout") {
       if (m.token === runToken) onLiveLine(m.text);

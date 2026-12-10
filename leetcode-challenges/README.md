@@ -14,8 +14,9 @@ WebApp mit von AI generierten LeetCode-Style-Challenges. Löse jede Challenge im
 
 ## Version
 
-Aktuelle Version: **1.1.0**
+Aktuelle Version: **1.1.1**
 
+- 1.1.1 – CDN-Fallback-Kette: worker.js probiert nacheinander cdn.jsdelivr.net, fastly.jsdelivr.net, gcore.jsdelivr.net und pyodide-cdn2.trafficmanager.net; jeder Versuch wird live im Debug-Fenster protokolliert, bei Totalausfall erscheint eine klare Fehlermeldung mit Ursachenhinweis (Adblocker/DNS-Filter blockieren die CDN-Domain)
 - 1.1.0 – Debug-Fenster mit Ereignis-Log; Live-Ausgabe pro Teststart; Timeout-Meldung nennt den hängenden Test und das tatsächliche Zeitlimit; Race-Behandlung: laufende Timer werden verworfen statt den Worker zu killen, veraltete Ergebnisse werden ignoriert; Fehler beim Worker-Start und CDN-Ausfall werden sichtbar
 - 1.0.0 – Initiale Version: 6 Challenges, Pyodide-Testlauf im Worker, Lösungsaufdeckung
 
@@ -57,7 +58,7 @@ Tests müssen JSON-kompatibel sein (Listen, Zahlen, Strings, true/false, null), 
 
 ## Technik
 
-- `worker.js` lädt Pyodide und führt den Benutzer-Code plus Test-Harness aus
+- `worker.js` lädt Pyodide über eine Fallback-Kette von CDN-Spiegeln und führt den Benutzer-Code plus Test-Harness aus; ein einzelner blockierter CDN (z. B. durch Adblocker) reicht nicht mehr aus, um die App lahmzulegen
 - Der Testlauf passiert im Worker; bei Timeout wird der Worker terminiert und neu gestartet, statt den Tab einzufrieren
 - Vor jedem Testfall druckt der Harness eine `__CHALLENGE_TEST__`-Marker-Zeile; das Frontend zeigt sie als Live-Fortschritt und weiß bei einem Timeout, welcher Test gehangen hat
 - Ergebnisse kommen als JSON über `postMessage` zurück, Pyodide-Stdout wird live durchgereicht
