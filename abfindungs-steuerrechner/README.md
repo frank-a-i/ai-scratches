@@ -1,6 +1,6 @@
 # Abfindungs-Steuerrechner
 
-**Version 1.9.1 (Stand 10.12.2026)**
+**Version 1.9.2 (Stand 10.12.2026)**
 
 Interaktiver Szenario-Rechner für die Steuerlast aus einer Abfindung (Deutschland, Tarif 2026).
 Läuft als statische Web-App direkt im Browser (`index.html`), keine Build-Schritte nötig.
@@ -38,6 +38,8 @@ Ursprünglich als Vibe-React-Canvas erstellt; `App.tsx` ist die React-Variante
 - Keine Rechts- oder Steuerberatung
 
 ## Changelog
+
+- **1.9.2** (2026-12-10): Bankzufluss-Kennzahl: Überwiesen auf Bankkonto (geschätzt) inkl. Sozialversicherungsschätzung auf laufende Gehälter (AN-Anteil 2026, Abfindung beitragsfrei); Frei verfügbar abzüglich SV
 
 - **1.9.1** (2026-12-10): Liquide verfügbares Einkommen ausgewiesen: Netto gesamt um Kennzahlen "Gezahlte Sonderausgaben" und "Frei verfügbar (nach Steuern und Zahlungen)" ergänzt, in KPI-Karte und Details
 

@@ -167,7 +167,7 @@
 
     <div class="card">
       <h2>Details</h2>
-      <p class="hint" style="margin:0 0 10px">Herleitung je Jahr: zvE = laufendes Gehalt + Abfindungsanteil − Werbungskosten − Sonderausgaben (Vorsorge, Kranken-/Pflege, Spenden, jeweils nach Höchstbeträgen) und bei Splitting zzgl. des zvE des Partners. Das zvE ist deshalb kleiner als die Summe aus Gehalt und Abfindung. Netto gesamt ist Brutto abzüglich Steuern; die tatsächlich geleisteten Vorsorgebeiträge, Spenden und Beratungskosten sind darin noch enthalten. Frei verfügbar ist erst der Rest nach Abzug dieser Zahlungen (der Steuervorteil ist über das reduzierte zvE bereits eingerechnet).</p>
+      <p class="hint" style="margin:0 0 10px">Herleitung je Jahr: zvE = laufendes Gehalt + Abfindungsanteil − Werbungskosten − Sonderausgaben (Vorsorge, Kranken-/Pflege, Spenden, jeweils nach Höchstbeträgen) und bei Splitting zzgl. des zvE des Partners. Das zvE ist deshalb kleiner als die Summe aus Gehalt und Abfindung. Netto gesamt ist Brutto abzüglich Steuern; die tatsächlich geleisteten Vorsorgebeiträge, Spenden und Beratungskosten sind darin noch enthalten. Frei verfügbar ist erst der Rest nach Abzug dieser Zahlungen (der Steuervorteil ist über das reduzierte zvE bereits eingerechnet). Die Bankzufluss-Schätzung zieht Sozialversicherungsbeiträge von den laufenden Gehältern ab (gesetzlich versichert, kinderlos, Ø-Zusatzbeitrag 2,9 %, Stand 2026); die Abfindung selbst ist sozialversicherungsfrei. Enthält der Vorsorge-Eingabewert bereits die einbehaltenen RV-Beiträge, sind diese in Zufluss und Zahlung doppelt erfasst.</p>
       <table id="details"></table>
     </div>
   </div>
@@ -197,7 +197,13 @@ function soli(tax, splitting){
 function tarif(zve, splitting){
   return splitting ? 2 * est(Math.floor(Math.max(0, zve) / 2)) : est(zve);
 }
-const APP_VERSION = "1.9.1";
+// Sozialversicherung (AN-Anteil) auf laufende Gehälter, Schätzung Stand 2026:
+// RV 9,3 % + ALV 1,3 % (BBG 101.400 €), KV 8,75 % (14,6/2 + Ø-Zusatzbeitrag 2,9 % hälftig) + PV 2,4 %
+// (1,8 % + 0,6 % Kinderlosenzuschlag; BBG 69.750 €). Abfindungen sind sozialversicherungsfrei.
+function svSchaetzung(entgelt){
+  return Math.min(entgelt, 101400) * 0.106 + Math.min(entgelt, 69750) * 0.1115;
+}
+const APP_VERSION = "1.9.2";
 const APP_STAND = "10.12.2026";
 const fmtEur = n => new Intl.NumberFormat("de-DE",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(n);
 const fmtPct = n => n.toFixed(1).replace(".", ",") + " %";
@@ -292,12 +298,15 @@ function compute(i){
   })();
 
   const brutto = laufend + i.abfindung + (abf2 > 0 ? laufend2 : 0);
+  const svAnteil = svSchaetzung(laufend + (abf2 > 0 ? laufend2 : 0));
 
   return {
     laufend, brutto, jahre: jahreSplit, t: tSplit,
     netto: brutto - tSplit.steuer,
     gezahlteSA: i.vorsorge + i.kv + i.sonder + i.beratung,
-    freiVerfuegbar: brutto - tSplit.steuer - (i.vorsorge + i.kv + i.sonder + i.beratung),
+    svAnteil: svAnteil,
+    bankZufluss: brutto - tSplit.steuer - svAnteil,
+    freiVerfuegbar: brutto - tSplit.steuer - svAnteil - (i.vorsorge + i.kv + i.sonder + i.beratung),
     ersparnisFuenftel: tSplit.steuerOhne - tSplit.steuer,
     ersparnisSplit: tOhneSplit - tSplit.steuer,
     steuerOhneSplit: tOhneSplit,
@@ -386,7 +395,7 @@ function syncInputs(){
 function render(){
   const r = compute(S);
   document.getElementById("kpiNetto").textContent = fmtEur(r.netto);
-  document.getElementById("kpiEffekt").textContent = "Effektive Steuerlast: " + fmtPct(r.effekt) + " · Frei verfügbar: " + fmtEur(r.freiVerfuegbar);
+  document.getElementById("kpiEffekt").textContent = "Effektive Steuerlast: " + fmtPct(r.effekt) + " · Überwiesen (geschätzt): " + fmtEur(r.bankZufluss) + " · Frei verfügbar: " + fmtEur(r.freiVerfuegbar);
   document.getElementById("kpiSteuer").textContent = fmtEur(r.t.steuer);
   document.getElementById("kpiSteuerOhne").textContent = "Ohne Fünftelregelung: " + fmtEur(r.t.steuerOhne);
   document.getElementById("kpiErsparnis").textContent = fmtEur(r.ersparnisFuenftel);
@@ -512,9 +521,11 @@ function render(){
   rows.push(["Steuer gesamt", r.t.steuer]);
   rows.push(["Steuer ohne Fünftelregelung", r.t.steuerOhne]);
   rows.push(["Steuer ohne Jahresverteilung", r.steuerOhneSplit]);
-  rows.push(["Netto gesamt (vor Sonderausgaben-Zahlungen)", r.netto]);
+  rows.push(["Netto gesamt (vor Sozialversicherung und Zahlungen)", r.netto]);
+  rows.push(["Sozialversicherung auf laufende Gehälter (geschätzt)", r.svAnteil]);
+  rows.push(["Überwiesen auf Bankkonto (geschätzt)", r.bankZufluss]);
   rows.push(["Gezahlte Sonderausgaben (Vorsorge, KV, Spenden, Beratung)", r.gezahlteSA]);
-  rows.push(["Frei verfügbar (nach Steuern und Zahlungen)", r.freiVerfuegbar]);
+  rows.push(["Frei verfügbar (nach Steuern, SV und Zahlungen)", r.freiVerfuegbar]);
   rows.push(["Effektive Steuerlast", null]);
 
   document.getElementById("details").innerHTML = rows.map(([rawLab, rawVal]) => {
