@@ -154,7 +154,7 @@
 
     <div class="card">
       <h2>Top 3 Konstellationen</h2>
-      <p class="hint" style="margin:0 0 10px">Durchgerechnete Kombinationen aus Jahresverteilung und Altersvorsorgebeitrag mit der höchsten Steuerersparnis gegenüber dem Szenario ohne Verschiebung und ohne Vorsorgeaufwand. Maßstab ist die voraussichtlich anwendbare Belastung (mit bzw. ohne Fünftelregelung, siehe Statusmeldung). Vorsorgebeiträge sind eigene Zahlungen: ausgewiesen ist die Steuerentlastung, nicht der Vermögensvorteil.</p>
+      <p class="hint" style="margin:0 0 10px">Durchgerechnete Kombinationen aus Jahresverteilung, Altersvorsorgebeitrag und Veranlagungsart (Grundtarif/Splitting) mit der höchsten Steuerersparnis gegenüber dem Szenario ohne Verschiebung und ohne Vorsorgeaufwand bei der gewählten Veranlagung. Maßstab ist die voraussichtlich anwendbare Belastung (mit bzw. ohne Fünftelregelung, siehe Statusmeldung). Vorsorgebeiträge sind eigene Zahlungen: ausgewiesen ist die Steuerentlastung, nicht der Vermögensvorteil.</p>
       <div id="top3"></div>
     </div>
 
@@ -166,6 +166,7 @@
 
     <div class="card">
       <h2>Details</h2>
+      <p class="hint" style="margin:0 0 10px">Herleitung je Jahr: zvE = laufendes Gehalt + Abfindungsanteil − Werbungskosten − Sonderausgaben (Vorsorge, Kranken-/Pflege, Spenden, jeweils nach Höchstbeträgen) und bei Splitting zzgl. des zvE des Partners. Das zvE ist deshalb kleiner als die Summe aus Gehalt und Abfindung.</p>
       <table id="details"></table>
     </div>
   </div>
@@ -246,7 +247,7 @@ function jahr(i, laufend, abf, fw, partnerZve){
   const estMit = (abf > 0 && fw)
     ? tarif(zveOhneA, i.splitting) + 5 * (tarif(zveOhneA + abf / 5, i.splitting) - tarif(zveOhneA, i.splitting))
     : estOhne;
-  return { zveOhneA, zveMitA, estOhne, estMit, sa, wko, laufend, abf };
+  return { zveOhneA, zveMitA, estOhne, estMit, sa: Math.max(0, sa), wko, laufend, abf, partnerZve: pz };
 }
 
 function gesamtsteuer(i, jahre){
@@ -305,11 +306,13 @@ function top3(i){
   const base = compute(Object.assign({}, i, {jahr2Pct: 0, vorsorge: 0})).t.steuer;
   const grid = [0,5000,10000,15000,20000,25000,30826];
   const out = [];
-  for (let pct=0; pct<=100; pct+=5){
-    for (const v of grid){
-      if (pct===0 && v===0) continue;
-      const st = compute(Object.assign({}, i, {jahr2Pct: pct, vorsorge: v})).t.steuer;
-      out.push({pct: pct, vorsorge: v, steuer: st, ersparnis: base - st});
+  for (const splitting of [false, true]){
+    for (let pct=0; pct<=100; pct+=5){
+      for (const v of grid){
+        if (pct===0 && v===0) continue;
+        const st = compute(Object.assign({}, i, {jahr2Pct: pct, vorsorge: v, splitting: splitting})).t.steuer;
+        out.push({pct: pct, vorsorge: v, splitting: splitting, steuer: st, ersparnis: base - st});
+      }
     }
   }
   return out.sort((a,b)=>b.ersparnis-a.ersparnis).slice(0,3);
@@ -347,7 +350,8 @@ function bindInputs(){
     const b = e.target.closest("[data-top]");
     if (!b || !TOP3[Number(b.dataset.top)]) return;
     const t = TOP3[Number(b.dataset.top)];
-    S.jahr2Pct = t.pct; S.vorsorge = t.vorsorge;
+    S.jahr2Pct = t.pct; S.vorsorge = t.vorsorge; S.splitting = t.splitting;
+    document.getElementById("splitting").checked = t.splitting;
     syncInputs(); render();
   });
 }
@@ -409,7 +413,7 @@ function render(){
       '<div style="display:flex;align-items:center;gap:10px">'+
         '<span class="rank">'+(idx+1)+'</span>'+
         '<div style="font-size:14px"><div>'+(t.pct>0 ? t.pct+' % der Abfindung ins Folgejahr' : 'keine Verschiebung')+'</div>'+
-        '<div class="hint" style="margin:0">'+(t.vorsorge>0 ? fmtEur(t.vorsorge)+' Altersvorsorge' : 'ohne zusätzliche Vorsorge')+' &middot; Steuer gesamt: '+fmtEur(t.steuer)+'</div></div>'+
+        '<div class="hint" style="margin:0">'+(t.vorsorge>0 ? fmtEur(t.vorsorge)+' Altersvorsorge' : 'ohne zusätzliche Vorsorge')+' &middot; '+(t.splitting ? 'Splitting' : 'Grundtarif')+' &middot; Steuer gesamt: '+fmtEur(t.steuer)+'</div></div>'+
       '</div>'+
       '<div style="display:flex;align-items:center;gap:10px">'+
         '<span style="font-weight:600;color:#1c7c33">&minus;'+fmtEur(t.ersparnis)+'</span>'+
@@ -450,9 +454,12 @@ function render(){
     const jahrLabel = r.jahre.length > 1 ? " (Jahr " + (idx+1) + ")" : "";
     rows.push(["__SEC__", "Steuerjahr " + (idx+1) + (idx===1 ? " (Folgejahr)" : "")]);
     rows.push(["Laufendes Gehalt" + jahrLabel, j.laufend]);
-    rows.push(["Abfindungsanteil" + jahrLabel, j.abf]);
-    rows.push(["Abzüge (Werbungs- + Sonderausgaben)" + jahrLabel, Math.max(0, j.laufend + j.abf - j.zveMitA)]);
-    rows.push(["Zu versteuerndes Einkommen" + jahrLabel, j.zveMitA]);
+    rows.push(["+ Abfindungsanteil" + jahrLabel, j.abf]);
+    rows.push(["__TEXT__= Einkünfte vor Abzügen" + jahrLabel, "__TEXT__" + fmtEur(j.laufend + j.abf)]);
+    rows.push(["__TEXT__− Werbungskosten (Pauschbetrag + Beratung)" + jahrLabel, j.wko]);
+    rows.push(["__TEXT__− Sonderausgaben (Vorsorge, KV, Spenden, nach Höchstbeträgen)" + jahrLabel, j.sa]);
+    if (j.partnerZve > 0) rows.push(["__TEXT__+ zvE Partner (Splitting)" + jahrLabel, j.partnerZve]);
+    rows.push(["__TEXT__= Zu versteuerndes Einkommen" + jahrLabel, j.zveMitA]);
     rows.push(["ESt" + jahrLabel, j.estMit]);
   });
   rows.push(["__SEC__", "Gesamt"]);
