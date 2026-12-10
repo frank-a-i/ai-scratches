@@ -22,6 +22,23 @@ function hostOf(url) {
   return url.replace(/^https?:\/\//, "").split("/")[0];
 }
 
+// Ladevariante 1: klassisch per importScripts (kann durch Erweiterungen
+// blockiert werden, die Skripte von Drittanbieter-Domains unterbinden).
+function loadViaImportScripts(url) {
+  importScripts(url + "pyodide.js");
+}
+
+// Ladevariante 2: per fetch + eval im globalen Worker-Scope. Umgeht
+// Blockaden, die nur das Nachladen von Skript-URLs verhindern.
+async function loadViaFetchEval(url) {
+  var resp = await fetch(url + "pyodide.js", { mode: "cors" });
+  if (!resp.ok) throw new Error("HTTP " + resp.status);
+  var text = await resp.text();
+  if (text.indexOf("loadPyodide") === -1) throw new Error("Antwort enthaelt kein loadPyodide");
+  (0, eval)(text);
+  if (typeof loadPyodide === "undefined") throw new Error("loadPyodide nach eval nicht definiert");
+}
+
 function tryLoad() {
   if (pyodidePromise) return pyodidePromise;
   pyodidePromise = (async function () {
@@ -30,23 +47,34 @@ function tryLoad() {
       var url = CDN_URLS[i];
       post({ type: "status", text: "Lade Python (CDN " + (i + 1) + "/" + CDN_URLS.length + "): " + hostOf(url) });
       try {
-        importScripts(url + "pyodide.js");
-      } catch (err) {
-        errors.push(hostOf(url) + ": importScripts fehlgeschlagen: " + ((err && err.message) || err));
-        continue;
-      }
-      if (typeof loadPyodide === "undefined") {
-        errors.push(hostOf(url) + ": loadPyodide nach dem Laden nicht definiert");
-        continue;
-      }
-      var t0 = Date.now();
-      try {
-        var py = await loadPyodide({ indexURL: url });
-        loadedIndexURL = url;
-        post({ type: "ready", loadMs: Date.now() - t0, version: (py && py.version) || "unbekannt", indexURL: url });
-        return py;
-      } catch (err) {
-        errors.push(hostOf(url) + ": loadPyodide fehlgeschlagen: " + ((err && err.message) || err));
+        try {
+          loadViaImportScripts(url);
+        } catch (errImport) {
+          errors.push(hostOf(url) + ": importScripts: " + ((errImport && errImport.message) || errImport));
+          // Zweiter Versuch: fetch + eval (umgeht reine Skript-Lade-Blockaden)
+          try {
+            await loadViaFetchEval(url);
+            post({ type: "status", text: hostOf(url) + " via fetch+eval geladen (importScripts blockiert)" });
+          } catch (errFetch) {
+            errors.push(hostOf(url) + ": fetch+eval: " + ((errFetch && errFetch.message) || errFetch));
+            continue;
+          }
+        }
+        if (typeof loadPyodide === "undefined") {
+          errors.push(hostOf(url) + ": loadPyodide nach dem Laden nicht definiert");
+          continue;
+        }
+        var t0 = Date.now();
+        try {
+          var py = await loadPyodide({ indexURL: url });
+          loadedIndexURL = url;
+          post({ type: "ready", loadMs: Date.now() - t0, version: (py && py.version) || "unbekannt", indexURL: url });
+          return py;
+        } catch (err) {
+          errors.push(hostOf(url) + ": loadPyodide fehlgeschlagen: " + ((err && err.message) || err));
+        }
+      } catch (outer) {
+        errors.push(hostOf(url) + ": " + ((outer && outer.message) || outer));
       }
     }
     pyodidePromise = null;

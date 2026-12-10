@@ -119,7 +119,7 @@
 <body>
 <header>
   <h1>LeetCode <span>Challenges</span></h1>
-  <span class="version" id="version">v1.1.2</span>
+  <span class="version" id="version">v1.1.3</span>
   <p class="subtitle">Von AI generierte Coding-Challenges. Schreibe deine Lösung in Python, geprüft wird direkt im Browser.</p>
 </header>
 
@@ -134,8 +134,8 @@
 "use strict";
 
 // ================== Version ==================
-const APP_VERSION = "1.1.2";
-const WORKER_REV = "2"; // bei Aenderungen an worker.js erhoehen (Cache-Busting)
+const APP_VERSION = "1.1.3";
+const WORKER_REV = "3"; // bei Aenderungen an worker.js erhoehen (Cache-Busting)
 const PYODIDE_VERSION = "v314.0.8";
 const RUN_TIMEOUT_READY_MS = 15000;   // Zeitlimit pro Testlauf, wenn Python schon geladen ist
 const RUN_TIMEOUT_COLD_MS = 60000;   // inkl. erstem Pyodide-Download beim ersten Lauf
@@ -593,6 +593,7 @@ function ensureWorker() {
       dbg("FEHLER: Pyodide konnte von keinem CDN geladen werden: " + m.error);
       setPyStatus("err", "Python konnte nicht geladen werden, Details im Debug-Fenster");
       updateDebugInfo();
+      diagnoseCDNs();
       const results = $("#results");
       if (results) results.innerHTML = '<div class="errbox"><b>Python konnte nicht geladen werden.</b>' +
         "\nAlle CDNs scheiterten (Details im Debug-Fenster). H\u00e4ufige Ursachen: Adblocker, Erweiterung oder DNS-Filter blockieren die CDN-Domains. " +
@@ -645,6 +646,36 @@ function appendConsole(text, isMeta) {
   if (isMeta) span.className = "tline";
   span.textContent = text;
   box.appendChild(span);
+}
+
+// ================== CDN-Diagnose ==================
+// Laeuft im Seitenkontext (nicht im Worker) und unterscheidet:
+// - fetch fehlgeschlagen -> Domain ist komplett blockiert (Adblocker/DNS-Filter)
+// - fetch ok, Worker scheitert trotzdem -> Erweiterung blockiert nur Skript-Laden
+const CDN_HOSTS = [
+  "cdn.jsdelivr.net",
+  "fastly.jsdelivr.net",
+  "gcore.jsdelivr.net",
+  "pyodide-cdn2.trafficmanager.net"
+];
+
+async function diagnoseCDNs() {
+  dbg("Diagnose: teste fetch aus dem Seitenkontext (pyodide.js, je CDN) \u2026");
+  let anyOk = false;
+  for (const host of CDN_HOSTS) {
+    try {
+      const r = await fetch("https://" + host + "/pyodide/v314.0.8/full/pyodide.js", { mode: "cors" });
+      dbg("Diagnose " + host + ": fetch ok (HTTP " + r.status + ") \u2192 Domain erreichbar, Blockade betrifft nur den Worker");
+      if (r.ok) anyOk = true;
+    } catch (e) {
+      dbg("Diagnose " + host + ": fetch fehlgeschlagen (" + (e.message || e) + ") \u2192 Domain blockiert (Adblocker, Erweiterung oder DNS-Filter)");
+    }
+  }
+  if (anyOk) {
+    dbg("Diagnose-Ergebnis: mindestens ein CDN ist per fetch erreichbar. Wenn der Worker trotzdem scheitert, blockiert eine Erweiterung das Skript-Laden im Worker (NoScript/uMatrix-artig). Der fetch+eval-Fallback umgeht das.");
+  } else {
+    dbg("Diagnose-Ergebnis: kein CDN per fetch erreichbar. Dann blockiert etwas netzwerkweit (Adblocker, DNS-Filter, Pi-hole o. \u00e4.). Die genannten Domains muessen erlaubt werden.");
+  }
 }
 
 function run() {
