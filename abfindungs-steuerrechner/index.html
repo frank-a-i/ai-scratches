@@ -156,6 +156,7 @@
       <h2>Top 3 Konstellationen</h2>
       <p class="hint" style="margin:0 0 10px">Durchgerechnete Kombinationen aus Jahresverteilung, Altersvorsorgebeitrag und Veranlagungsart (Grundtarif/Splitting) mit der höchsten Steuerersparnis gegenüber dem Szenario ohne Verschiebung und ohne Vorsorgeaufwand bei der gewählten Veranlagung. Maßstab ist die voraussichtlich anwendbare Belastung (mit bzw. ohne Fünftelregelung, siehe Statusmeldung). Vorsorgebeiträge sind eigene Zahlungen: ausgewiesen ist die Steuerentlastung, nicht der Vermögensvorteil.</p>
       <div id="top3"></div>
+      <div id="optimumVoll"></div>
     </div>
 
     <div class="card">
@@ -196,7 +197,7 @@ function soli(tax, splitting){
 function tarif(zve, splitting){
   return splitting ? 2 * est(Math.floor(Math.max(0, zve) / 2)) : est(zve);
 }
-const APP_VERSION = "1.7.1";
+const APP_VERSION = "1.8.0";
 const APP_STAND = "10.12.2026";
 const fmtEur = n => new Intl.NumberFormat("de-DE",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(n);
 const fmtPct = n => n.toFixed(1).replace(".", ",") + " %";
@@ -318,6 +319,19 @@ function top3(i){
   return out.sort((a,b)=>b.ersparnis-a.ersparnis).slice(0,3);
 }
 
+function optimumVoll(i){
+  const base = compute(Object.assign({}, i, {jahr2Pct: 0, vorsorge: 0})).t.steuer;
+  const grid = [0,5000,10000,15000,20000,25000,30826];
+  let best = null;
+  for (const splitting of [false, true]){
+    for (const v of grid){
+      const st = compute(Object.assign({}, i, {jahr2Pct: 0, vorsorge: v, splitting: splitting})).t.steuer;
+      if (!best || st < best.steuer) best = {vorsorge: v, splitting: splitting, steuer: st, ersparnis: base - st};
+    }
+  }
+  return best;
+}
+
 let TOP3 = [];
 const ids = ["abfindung","fsMonate","fsGehalt","nGehalt","nMonate","werbungskosten","jahr2Pct","vorsorge","kv","sonder","beratung","folgeGehalt","folgeMonate"];
 function bindInputs(){
@@ -346,6 +360,12 @@ function bindInputs(){
   document.querySelectorAll("[data-satz]").forEach(b => b.addEventListener("click", () => { S.kircheSatz = Number(b.dataset.satz); render(); }));
   document.querySelectorAll("[data-preset]").forEach(b => b.addEventListener("click", () => { Object.assign(S, PRESETS[b.dataset.preset]); syncInputs(); render(); }));
   document.querySelectorAll("[data-fuenftel]").forEach(b => b.addEventListener("click", () => { S.fuenftel = b.dataset.fuenftel; render(); }));
+  document.getElementById("btnOptVoll")?.addEventListener("click", () => {
+    const optV = optimumVoll(S);
+    S.jahr2Pct = 0; S.vorsorge = optV.vorsorge; S.splitting = optV.splitting;
+    document.getElementById("splitting").checked = optV.splitting;
+    syncInputs(); render();
+  });
   document.getElementById("top3").addEventListener("click", (e) => {
     const b = e.target.closest("[data-top]");
     if (!b || !TOP3[Number(b.dataset.top)]) return;
@@ -423,6 +443,26 @@ function render(){
   )).join("");
 
   const max = Math.max(...parts.map(p=>p[1]), 1);
+  const optVoll = optimumVoll(S);
+  document.getElementById("optimumVoll").innerHTML =
+    '<div style="border-top:1px solid #efe8dc; margin-top:10px; padding-top:10px">'+
+      '<p style="font-size:14px; font-weight:600; margin:0 0 4px">Optimum bei vollständiger Auszahlung</p>'+
+      '<p class="hint" style="margin:0 0 8px">Wenn der Arbeitgeber keine Aufteilung auf zwei Jahre zulässt und die Abfindung komplett in Jahr 1 fließt, bleibt als Optimierung nur der Vorsorgeaufwand und die Veranlagungsart. Ersparnis gegen das Szenario ohne Vorsorgeaufwand bei der aktuell gewählten Veranlagung.</p>'+
+      '<div class="toprow" style="background:#eef9f0; border-color:#cfe8d4">'+
+        '<div style="display:flex;align-items:center;gap:10px">'+
+          '<span class="rank" style="background:#1c7c33">★</span>'+
+          '<div style="font-size:14px">'+
+            '<div>'+(optVoll.vorsorge>0 ? fmtEur(optVoll.vorsorge)+' Altersvorsorge' : 'kein Vorsorgeaufwand')+' &middot; '+(optVoll.splitting ? 'Splitting' : 'Grundtarif')+'</div>'+
+            '<div class="hint" style="margin:0">Steuer gesamt: '+fmtEur(optVoll.steuer)+'</div>'+
+          '</div>'+
+        '</div>'+
+        '<div style="display:flex;align-items:center;gap:10px">'+
+          '<span style="font-weight:600;color:#1c7c33">&minus;'+fmtEur(optVoll.ersparnis)+'</span>'+
+          '<button class="btn" id="btnOptVoll">Übernehmen</button>'+
+        '</div>'+
+      '</div>'+
+    '</div>';
+
   document.getElementById("bars").innerHTML = parts.map(([name,val,color]) => (
     '<div class="barrow"><span>'+name+'</span>'+
     '<div class="bartrack"><div class="barfill" style="width:'+(val/max*100).toFixed(1)+'%;background:'+color+'"></div></div>'+
