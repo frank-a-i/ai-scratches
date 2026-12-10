@@ -112,7 +112,7 @@
       <div class="row"><label>Kranken-/Pflegeversicherung (Jahr)</label><span><input type="number" id="kv" min="0" step="100"> €</span></div>
       <div class="row"><label>Weitere Sonderausgaben (Spenden etc.)</label><span><input type="number" id="sonder" min="0" step="100"> €</span></div>
       <div class="row"><label>Beratungskosten (Anwalt/Steuerberater)</label><span><input type="number" id="beratung" min="0" step="100"> €</span></div>
-      <p class="hint">Verteilung auf zwei Jahre senkt die Progression in beiden Jahren; Gehalt im Folgejahr erhöht deren Progression und mindert den Effekt. Es wird berücksichtigt, sobald ein Abfindungsanteil dorthin verschoben wird. Vorsorge: Rentenbeiträge bis 27.566 € je Jahr voll abziehbar, Kranken-/Pflege-Basisschutz voll; Spenden bis 20 % der Einkünfte. Beratungskosten sind Werbungskosten.</p>
+      <p class="hint">Verteilung auf zwei Jahre senkt die Progression in beiden Jahren; Gehalt im Folgejahr erhöht deren Progression und mindert den Effekt. Es wird berücksichtigt, sobald ein Abfindungsanteil dorthin verschoben wird. Vorsorge: Rentenbeiträge bis 30.826 € je Jahr voll abziehbar (Höchstbetrag 2026), Kranken-/Pflege-Basisschutz voll; Spenden bis 20 % der Einkünfte. Beratungskosten sind Werbungskosten.</p>
     </div>
 
     <div class="panel">
@@ -197,12 +197,12 @@ const PRESETS = {
   ingenieur: { abfindung:422000, fsMonate:0, fsGehalt:0, nGehalt:0, nMonate:0, jahr2Pct:0, vorsorge:0, kv:0, sonder:0, beratung:0 },
   sachbearbeiter: { abfindung:253000, fsMonate:6, fsGehalt:4500, nGehalt:4000, nMonate:6, jahr2Pct:0, vorsorge:0, kv:0, sonder:0, beratung:0 },
   mittelwert: { abfindung:300000, fsMonate:3, fsGehalt:6500, nGehalt:5500, nMonate:7, jahr2Pct:0, vorsorge:0, kv:0, sonder:0, beratung:0 },
-  linderung: { abfindung:422000, fsMonate:0, fsGehalt:0, nGehalt:0, nMonate:0, jahr2Pct:50, vorsorge:27566, kv:9000, sonder:2000, beratung:3000 },
+  linderung: { abfindung:422000, fsMonate:0, fsGehalt:0, nGehalt:0, nMonate:0, jahr2Pct:50, vorsorge:30826, kv:9000, sonder:2000, beratung:3000 },
   reset: { abfindung:422000, fsMonate:6, fsGehalt:7000, nGehalt:6000, nMonate:4, jahr2Pct:0, vorsorge:0, kv:0, sonder:0, beratung:0, folgeGehalt:0, folgeMonate:0 }
 };
 
 function abzugSA(i, einkuenfte){
-  const vorsorge = Math.min(i.vorsorge, 27566);
+  const vorsorge = Math.min(i.vorsorge, 30826);
   const kv = i.kv;
   const sonder = Math.min(i.sonder, 0.2 * Math.max(0, einkuenfte));
   return vorsorge + kv + sonder;
@@ -288,7 +288,7 @@ function compute(i){
 
 function top3(i){
   const base = compute(Object.assign({}, i, {jahr2Pct: 0, vorsorge: 0})).t.steuer;
-  const grid = [0,5000,10000,15000,20000,27566];
+  const grid = [0,5000,10000,15000,20000,25000,30826];
   const out = [];
   for (let pct=0; pct<=100; pct+=5){
     for (const v of grid){
