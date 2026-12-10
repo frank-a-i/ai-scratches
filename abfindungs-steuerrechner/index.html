@@ -66,6 +66,7 @@
 <header>
   <h1>Abfindungs-<span style="color:var(--accent)">Steuerrechner</span></h1>
   <p class="subtitle">Szenariorechner für Abfindung, bezahlte Freistellung und Weiterbeschäftigung. §32a EStG (Tarif ab 2025), Fünftelregelung nach §34 EStG, inkl. steuerlastlindernder Maßnahmen.</p>
+  <p class="subtitle" style="font-size:11px">Version <span id="appVersion"></span> · Stand 10.12.2026</p>
 </header>
 <main>
 
@@ -175,7 +176,7 @@
   Sonderausgaben und Vorsorgeaufwendungen sind Näherungen (Höchstbeträge 2025); die Fünftelregelung bei Verteilung auf zwei Jahre (BFH IX R 46/14:
   grundsätzlich schädlich, Ausnahme geringfügige Nebenleistung bis 10 % der Hauptleistung)
   und die tatsächliche Zulässigkeit einer Zahlung im Folgejahr sind im Einzelfall steuerlich zu prüfen.
-  Keine Rechts- oder Steuerberatung. <a href="../">Zur Übersicht</a>
+  Keine Rechts- oder Steuerberatung. Version <span class="appversion"></span> · <a href="../">Zur Übersicht</a>
 </footer>
 <script>
 function est(zve){
@@ -194,6 +195,8 @@ function soli(tax, splitting){
 function tarif(zve, splitting){
   return splitting ? 2 * est(Math.floor(Math.max(0, zve) / 2)) : est(zve);
 }
+const APP_VERSION = "1.6.0";
+const APP_STAND = "10.12.2026";
 const fmtEur = n => new Intl.NumberFormat("de-DE",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(n);
 const fmtPct = n => n.toFixed(1).replace(".", ",") + " %";
 
@@ -447,6 +450,8 @@ function render(){
     ? '<tr class="sec"><td colspan="2">'+val+'</td></tr>'
     : "<tr><td>"+lab+"</td><td>"+(val===null ? fmtPct(r.effekt) : fmtEur(val))+"</td></tr>").join("");
 }
+document.getElementById("appVersion").textContent = APP_VERSION;
+document.querySelectorAll(".appversion").forEach(el => el.textContent = APP_VERSION);
 bindInputs();
 render();
 </script>

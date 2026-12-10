@@ -1,5 +1,7 @@
 # Abfindungs-Steuerrechner
 
+**Version 1.6.0 (Stand 10.12.2026)**
+
 Interaktiver Szenario-Rechner für die Steuerlast aus einer Abfindung (Deutschland, Tarif ab 2025).
 Läuft als statische Web-App direkt im Browser (`index.html`), keine Build-Schritte nötig.
 
@@ -34,3 +36,13 @@ Ursprünglich als Vibe-React-Canvas erstellt; `App.tsx` ist die React-Variante
 - Keine sonstigen Einkünfte, keine Günstigerprüfung
 - Die Zulässigkeit einer Abfindungszahlung im Folgejahr und die Fünftelregelung in beiden Jahren sind steuerlich im Einzelfall zu prüfen
 - Keine Rechts- oder Steuerberatung
+
+## Changelog
+
+- **1.6.0** (2026-12-10): Splittingverfahren (Zusammenveranlagung) mit Partner-Einkommen und verdoppelter Soli-Freigrenze; Versionsanzeige
+- **1.5.0**: Altersvorsorge-Höchstbetrag auf 30.826 € (2026) aktualisiert, Hinweis zu Arbeitgeberanteilen
+- **1.4.0**: Rechtsprechung zur Fünftelregelung bei Verteilung auf zwei Jahre (BFH IX R 46/14): schädlich ab 10 % Nebenanteil, sonst Gesamtbesteuerung im Hauptjahr
+- **1.3.0**: Fünftelregelung als Option (Automatik/Anwenden/Ohne) in Kernrechnung und Optimierung
+- **1.2.0**: Top-3-Optimierung aus Jahresverteilung und Vorsorgeaufwand
+- **1.1.0**: Steuerlastlindernde Maßnahmen (Jahresverteilung, Vorsorge, Sonderausgaben, Beratungskosten); Gehalt im Folgejahr
+- **1.0.0**: Grundversion: Abfindung, Freistellung, Weiterbeschäftigung, Fünftelregelung, Soli, Kirchensteuer
