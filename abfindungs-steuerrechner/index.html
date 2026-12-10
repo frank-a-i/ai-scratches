@@ -128,6 +128,12 @@
         <p class="hint">Automatik wendet sie an, wenn die Abfindung das indikative Jahresentgelt übersteigt.</p>
       </div>
       <div class="switch"><label>Kirchensteuer</label><input type="checkbox" id="kirche" style="width:18px;height:18px;accent-color:var(--accent)"></div>
+      <div class="switch"><label>Splitting (Zusammenveranlagung)</label><input type="checkbox" id="splitting" style="width:18px;height:18px;accent-color:var(--accent)"></div>
+      <div id="partnerRow" style="display:none">
+        <div class="row"><label>Gehalt Partner (Jahr 1)</label><span><input type="number" id="partner1" min="0" step="500"> €</span></div>
+        <div class="row"><label>Gehalt Partner (Folgejahr)</label><span><input type="number" id="partner2" min="0" step="500"> €</span></div>
+        <p class="hint">Splittingtarif: Steuer auf das halbe gemeinsame zvE, verdoppelt. Der Partner-zvE wird nur um den Werbungskosten-Pauschbetrag gekürzt; eigene Abzüge des Partners sind nicht erfasst. Vorsorgehöchstbetrag gilt unverändert je Person.</p>
+      </div>
       <div class="row" id="kircheSatzRow" style="display:none">
         <label>Satz</label>
         <span><button class="btn" data-satz="8">8 % (BY/BW)</button> <button class="btn" data-satz="9">9 % (übrige)</button></span>
@@ -165,7 +171,7 @@
 </div>
 </main>
 <footer>
-  Vereinfachte Berechnung (Grundtarif, kein Splitting, keine sonstigen Einkünfte, Günstigerprüfung nicht abgebildet).
+  Vereinfachte Berechnung (Grundtarif oder Splittingtarif; eigene Abzüge des Partners nur über den Werbungskosten-Pauschbetrag; keine sonstigen Einkünfte; Günstigerprüfung nicht abgebildet).
   Sonderausgaben und Vorsorgeaufwendungen sind Näherungen (Höchstbeträge 2025); die Fünftelregelung bei Verteilung auf zwei Jahre (BFH IX R 46/14:
   grundsätzlich schädlich, Ausnahme geringfügige Nebenleistung bis 10 % der Hauptleistung)
   und die tatsächliche Zulässigkeit einer Zahlung im Folgejahr sind im Einzelfall steuerlich zu prüfen.
@@ -180,10 +186,13 @@ function est(zve){
   if (z <= 277825) return Math.floor(0.42*z-10911.92);
   return Math.floor(0.45*z-19246.67);
 }
-function soli(tax){
-  const fg = 19900;
+function soli(tax, splitting){
+  const fg = splitting ? 39800 : 19900;
   if (tax <= fg) return 0;
   return Math.min(0.055*tax, 0.119*(tax-fg));
+}
+function tarif(zve, splitting){
+  return splitting ? 2 * est(Math.floor(Math.max(0, zve) / 2)) : est(zve);
 }
 const fmtEur = n => new Intl.NumberFormat("de-DE",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(n);
 const fmtPct = n => n.toFixed(1).replace(".", ",") + " %";
@@ -191,7 +200,7 @@ const fmtPct = n => n.toFixed(1).replace(".", ",") + " %";
 const S = {
   abfindung: 422000, fsMonate: 6, fsGehalt: 7000, nGehalt: 6000, nMonate: 4,
   kirche: false, kircheSatz: 9, werbungskosten: 1230,
-  jahr2Pct: 0, vorsorge: 0, kv: 0, sonder: 0, beratung: 0, folgeGehalt: 0, folgeMonate: 0, fuenftel: "auto"
+  jahr2Pct: 0, vorsorge: 0, kv: 0, sonder: 0, beratung: 0, folgeGehalt: 0, folgeMonate: 0, fuenftel: "auto", splitting: false, partner1: 0, partner2: 0
 };
 const PRESETS = {
   ingenieur: { abfindung:422000, fsMonate:0, fsGehalt:0, nGehalt:0, nMonate:0, jahr2Pct:0, vorsorge:0, kv:0, sonder:0, beratung:0 },
@@ -223,15 +232,16 @@ function fuenftelModus(i){
   return { art: "keine", hinweis: "verteilung-schaedlich" };
 }
 
-function jahr(i, laufend, abf, fw){
+function jahr(i, laufend, abf, fw, partnerZve){
   const wko = i.werbungskosten + i.beratung;
   const einkuenfte = laufend + abf;
   const sa = abzugSA(i, einkuenfte);
-  const zveOhneA = Math.max(0, laufend - wko - abzugSA(i, laufend));
-  const zveMitA = Math.max(0, einkuenfte - wko - sa);
-  const estOhne = est(zveMitA);
+  const pz = Math.max(0, partnerZve);
+  const zveOhneA = Math.max(0, laufend - wko - abzugSA(i, laufend)) + pz;
+  const zveMitA = Math.max(0, einkuenfte - wko - sa) + pz;
+  const estOhne = tarif(zveMitA, i.splitting);
   const estMit = (abf > 0 && fw)
-    ? est(zveOhneA) + 5 * (est(zveOhneA + abf / 5) - est(zveOhneA))
+    ? tarif(zveOhneA, i.splitting) + 5 * (tarif(zveOhneA + abf / 5, i.splitting) - tarif(zveOhneA, i.splitting))
     : estOhne;
   return { zveOhneA, zveMitA, estOhne, estMit, sa, wko, laufend, abf };
 }
@@ -242,9 +252,9 @@ function gesamtsteuer(i, jahre){
   for (const j of jahre){
     estF += j.estMit; estO += j.estOhne;
     kirche += j.estMit * kSatz;
-    sz += soli(j.estMit);
+    sz += soli(j.estMit, i.splitting);
   }
-  return { estF, estO, kirche, soli: sz, steuer: estF + kirche + sz, steuerOhne: estO * (1 + kSatz) + jahre.reduce((a,j)=>a+soli(j.estOhne),0) };
+  return { estF, estO, kirche, soli: sz, steuer: estF + kirche + sz, steuerOhne: estO * (1 + kSatz) + jahre.reduce((a,j)=>a+soli(j.estOhne, i.splitting),0) };
 }
 
 function compute(i){
@@ -252,26 +262,28 @@ function compute(i){
   const laufend2 = i.folgeMonate * i.folgeGehalt;
   const abf2 = Math.round(i.abfindung * i.jahr2Pct / 100);
   const abf1 = i.abfindung - abf2;
+  const partnerZve1 = Math.max(0, i.partner1 - 1230);
+  const partnerZve2 = Math.max(0, i.partner2 - 1230);
 
   const modus = fuenftelModus(i);
   const jahreSplit = [];
   if (modus.art === "gesamt"){
-    jahreSplit.push(jahr(i, laufend, i.abfindung, true));
-    if (laufend2 > 0) jahreSplit.push(jahr(i, laufend2, 0, true));
+    jahreSplit.push(jahr(i, laufend, i.abfindung, true, partnerZve1));
+    if (laufend2 > 0) jahreSplit.push(jahr(i, laufend2, 0, true, partnerZve2));
   } else {
     const fw = modus.art === "perYear";
-    jahreSplit.push(jahr(i, laufend, abf1, fw));
-    if (abf2 > 0) jahreSplit.push(jahr(i, laufend2, abf2, fw));
+    jahreSplit.push(jahr(i, laufend, abf1, fw, partnerZve1));
+    if (abf2 > 0) jahreSplit.push(jahr(i, laufend2, abf2, fw, partnerZve2));
   }
   const tSplit = gesamtsteuer(i, jahreSplit);
 
   const tOhneSplit = (() => {
     const fw = modus.art !== "keine";
-    const j1 = jahr(i, laufend, i.abfindung, fw);
-    const j2 = abf2 > 0 ? jahr(i, laufend2, 0, fw) : null;
+    const j1 = jahr(i, laufend, i.abfindung, fw, partnerZve1);
+    const j2 = abf2 > 0 ? jahr(i, laufend2, 0, fw, partnerZve2) : null;
     const e1 = j1.estMit, e2 = j2 ? j2.estMit : 0;
     const kSatz = i.kirche ? i.kircheSatz / 100 : 0;
-    return e1 + e2 + (e1 + e2) * kSatz + soli(e1) + (j2 ? soli(e2) : 0);
+    return e1 + e2 + (e1 + e2) * kSatz + soli(e1, i.splitting) + (j2 ? soli(e2, i.splitting) : 0);
   })();
 
   const brutto = laufend + i.abfindung + (abf2 > 0 ? laufend2 : 0);
@@ -317,6 +329,14 @@ function bindInputs(){
   const ch = document.getElementById("kirche");
   ch.checked = S.kirche;
   ch.addEventListener("change", () => { S.kirche = ch.checked; render(); });
+  const sp = document.getElementById("splitting");
+  sp.checked = S.splitting;
+  sp.addEventListener("change", () => { S.splitting = sp.checked; render(); });
+  for (const id of ["partner1", "partner2"]){
+    const el = document.getElementById(id);
+    el.value = S[id];
+    el.addEventListener("input", () => { S[id] = Math.max(0, Number(el.value)||0); render(); });
+  }
   document.querySelectorAll("[data-satz]").forEach(b => b.addEventListener("click", () => { S.kircheSatz = Number(b.dataset.satz); render(); }));
   document.querySelectorAll("[data-preset]").forEach(b => b.addEventListener("click", () => { Object.assign(S, PRESETS[b.dataset.preset]); syncInputs(); render(); }));
   document.querySelectorAll("[data-fuenftel]").forEach(b => b.addEventListener("click", () => { S.fuenftel = b.dataset.fuenftel; render(); }));
@@ -347,6 +367,7 @@ function render(){
     : "Abfindung ins Folgejahr verschieben";
 
   document.getElementById("kircheSatzRow").style.display = S.kirche ? "" : "none";
+  document.getElementById("partnerRow").style.display = S.splitting ? "" : "none";
   document.querySelectorAll("[data-satz]").forEach(b => b.classList.toggle("active", S.kirche && Number(b.dataset.satz)===S.kircheSatz));
 
   const parts = [
