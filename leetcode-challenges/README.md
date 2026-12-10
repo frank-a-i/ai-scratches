@@ -7,20 +7,23 @@ WebApp mit von AI generierten LeetCode-Style-Challenges. Löse jede Challenge im
 - 6 Challenges in drei Schwierigkeitsgraden (Leicht, Mittel, Schwer)
 - Editor akzeptiert nur den Funktionsrumpf oder die komplette Funktion, beides wird erkannt
 - "Prüfen": Tests laufen per Pyodide in einem Web Worker, mit Zeitlimit gegen Endlosschleifen
+- Live-Ausgabe: jeder Teststart und jede `print`-Ausgabe erscheint sofort, auch bei hängenden Läufen sieht man den letzten Test
 - "Lösung": zeigt die optimale Umsetzung mit Erklärung, Komplexität und Code
+- Debug-Fenster (aufklappbar unter dem Editor): Zeitstempel-Log aller Ereignisse (Worker-Start, Pyodide-Ladedauer, Läufe mit Modus und Dauer, Fehler, Timeouts), Umgebungsinfos, kopierbar; öffnet sich automatisch bei Fehlern und Timeouts
 - Gelöste Challenges und Codeentwürfe werden pro Browser über localStorage gespeichert
 
 ## Version
 
-Aktuelle Version: **1.0.0**
+Aktuelle Version: **1.1.0**
 
+- 1.1.0 – Debug-Fenster mit Ereignis-Log; Live-Ausgabe pro Teststart; Timeout-Meldung nennt den hängenden Test und das tatsächliche Zeitlimit; Race-Behandlung: laufende Timer werden verworfen statt den Worker zu killen, veraltete Ergebnisse werden ignoriert; Fehler beim Worker-Start und CDN-Ausfall werden sichtbar
 - 1.0.0 – Initiale Version: 6 Challenges, Pyodide-Testlauf im Worker, Lösungsaufdeckung
 
 Die Version steht in `index.html` in der Konstante `APP_VERSION` und wird im Header und Footer angezeigt.
 
 ## Lokal testen
 
-`index.html` im Browser öffnen. Pyodide wird per CDN geladen, also ist Internet nötig. Alternativ über GitHub Pages: <https://frank-a-i.github.io/ai-scratches/leetcode-challenges/>
+`index.html` im Browser öffnen. Wichtig: über einen HTTP-Server laufen lassen (`python -m http.server`), nicht per file://, weil Web Worker und fetch von file:// von Browsern blockiert werden. Pyodide wird per CDN geladen, also ist Internet nötig. Alternativ über GitHub Pages: <https://frank-a-i.github.io/ai-scratches/leetcode-challenges/>
 
 ## Challenge hinzufügen
 
@@ -55,5 +58,7 @@ Tests müssen JSON-kompatibel sein (Listen, Zahlen, Strings, true/false, null), 
 ## Technik
 
 - `worker.js` lädt Pyodide und führt den Benutzer-Code plus Test-Harness aus
-- Der Testlauf passiert im Worker; bei Timeout wird der Worker neu gestartet statt den Tab einzufrieren
-- Ergebnisse kommen als JSON über `postMessage` zurück, Pyodide-Stdout wird für `print`-Ausgaben durchgereicht
+- Der Testlauf passiert im Worker; bei Timeout wird der Worker terminiert und neu gestartet, statt den Tab einzufrieren
+- Vor jedem Testfall druckt der Harness eine `__CHALLENGE_TEST__`-Marker-Zeile; das Frontend zeigt sie als Live-Fortschritt und weiß bei einem Timeout, welcher Test gehangen hat
+- Ergebnisse kommen als JSON über `postMessage` zurück, Pyodide-Stdout wird live durchgereicht
+- Das Debug-Fenster loggt alle Ereignisse mit Zeitstempel; per "Alles kopieren" landen Umgebungsinfos und Log im Clipboard (z. B. für ein Bug-Report)

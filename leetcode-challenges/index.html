@@ -63,6 +63,7 @@
   button.btn:disabled{background:#d8cfc2; cursor:not-allowed}
   button.btn.ghost{background:#f1ebe1; color:var(--ink)}
   button.btn.ghost:hover{background:#e8dfd2}
+  button.btn.small{padding:7px 14px; font-size:13px}
   .pystatus{margin-left:auto; font-size:12px; color:var(--muted); display:flex; align-items:center; gap:6px}
   .dot{width:9px; height:9px; border-radius:50%; background:#d8cfc2; display:inline-block}
   .dot.loading{background:var(--amber); animation:pulse 1s infinite alternate}
@@ -86,8 +87,9 @@
   .overall.nopass{color:var(--red)}
   .errbox{background:#fff0ee; color:var(--red); border-radius:12px; padding:12px 14px; margin-top:12px; font-size:13px; white-space:pre-wrap}
   .consolebox{background:#f6f1e9; border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-top:12px;
-    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12.5px; white-space:pre-wrap}
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12.5px; white-space:pre-wrap; max-height:220px; overflow:auto}
   .consolebox h4{margin:0 0 6px; font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; font-family:inherit}
+  .consolebox .tline{color:var(--muted)}
 
   .solution{margin-top:18px; border-top:1px dashed var(--line); padding-top:16px}
   .solution h3{margin:0 0 8px; font-size:15px}
@@ -98,6 +100,18 @@
     font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:13px; overflow-x:auto; margin:0}
   .solution .copy{margin-top:8px}
 
+  .debugwrap{margin-top:16px; border-top:1px dashed var(--line); padding-top:12px}
+  .debugpanel{background:#26221c; color:#f4efe7; border-radius:12px; padding:14px; margin-top:10px}
+  .debugpanel h4{margin:0 0 8px; font-size:12px; text-transform:uppercase; letter-spacing:.4px; color:#b8ad9c}
+  .debugpanel .info{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:11.5px;
+    color:#b8ad9c; margin:0 0 8px; white-space:pre-wrap; overflow-wrap:anywhere}
+  .debugpanel pre{margin:0; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:11.5px;
+    white-space:pre-wrap; overflow-wrap:anywhere; max-height:280px; overflow:auto}
+  .debugpanel .row{display:flex; gap:8px; margin-top:10px}
+  .debugpanel .row button{background:#3a342c; color:#f4efe7; border:none; border-radius:8px;
+    padding:6px 12px; cursor:pointer; font:inherit; font-size:12px}
+  .debugpanel .row button:hover{background:#4a4238}
+
   footer{max-width:1080px; margin:0 auto; color:var(--muted); font-size:12px; padding:0 20px 32px; text-align:center}
   footer a{color:var(--muted)}
 </style>
@@ -105,7 +119,7 @@
 <body>
 <header>
   <h1>LeetCode <span>Challenges</span></h1>
-  <span class="version" id="version">v1.0.0</span>
+  <span class="version" id="version">v1.1.0</span>
   <p class="subtitle">Von AI generierte Coding-Challenges. Schreibe deine Lösung in Python, geprüft wird direkt im Browser.</p>
 </header>
 
@@ -120,7 +134,7 @@
 "use strict";
 
 // ================== Version ==================
-const APP_VERSION = "1.0.0";
+const APP_VERSION = "1.1.0";
 const PYODIDE_VERSION = "v314.0.8";
 const RUN_TIMEOUT_READY_MS = 15000;   // Zeitlimit pro Testlauf, wenn Python schon geladen ist
 const RUN_TIMEOUT_COLD_MS = 60000;   // inkl. erstem Pyodide-Download beim ersten Lauf
@@ -319,6 +333,10 @@ let worker = null;
 let workerReady = false;
 let runToken = 0;
 let timer = null;
+let lastTest = null;       // zuletzt gestarteter Testfall (für Timeout-Diagnose)
+let runStart = 0;          // Date.now() beim Start des aktuellen Laufs
+let usedTimeoutMs = RUN_TIMEOUT_READY_MS; // tatsächlich gesetztes Zeitlimit des aktuellen Laufs
+let pyVersion = "unbekannt";
 
 const $ = sel => document.querySelector(sel);
 
@@ -345,6 +363,55 @@ function isSolved(ch) { return localStorage.getItem(lsKey(ch.id, "solved")) === 
 let editorEl = null;
 function editorValue() { return editorEl ? editorEl.value : ""; }
 
+// ================== Debug-Log ==================
+const LOGS = [];
+const LOG_MAX = 400;
+
+function dbg(msg) {
+  const d = new Date();
+  const ts = d.toTimeString().slice(0, 8) + "." + String(d.getMilliseconds()).padStart(3, "0");
+  LOGS.push(ts + "  " + msg);
+  if (LOGS.length > LOG_MAX) LOGS.shift();
+  renderDebug();
+}
+
+function renderDebug() {
+  const pre = $("#debugLog");
+  if (pre) pre.textContent = LOGS.join("\n");
+}
+
+function debugInfo() {
+  return [
+    "App: LeetCode Challenges v" + APP_VERSION,
+    "Pyodide: " + PYODIDE_VERSION + " (geladen: " + pyVersion + ")",
+    "Worker: " + (worker === null ? "kein" : (workerReady ? "bereit" : "l\u00e4dt")) + (worker && worker.terminated ? " [terminiert]" : ""),
+    "URL: " + location.href,
+    "Online: " + navigator.onLine,
+    "Browser: " + navigator.userAgent
+  ].join("\n");
+}
+
+function openDebug() {
+  const panel = $("#debugPanel");
+  const btn = $("#debugBtn");
+  if (!panel || !btn) return;
+  panel.style.display = "";
+  btn.textContent = "Debug verbergen";
+  renderDebug();
+}
+
+function toggleDebug() {
+  const panel = $("#debugPanel");
+  const btn = $("#debugBtn");
+  if (!panel || !btn) return;
+  if (panel.style.display === "none") {
+    openDebug();
+  } else {
+    panel.style.display = "none";
+    btn.textContent = "Debug";
+  }
+}
+
 // ================== Sidebar ==================
 function renderList() {
   const list = $("#list");
@@ -364,7 +431,11 @@ function renderList() {
 // ================== Detail-Ansicht ==================
 function showChallenge(i) {
   if (editorEl) saveCode(current);
+  // Lauf im Hintergrund verwerfen, ohne den Worker zu killen
+  if (timer) { clearTimeout(timer); timer = null; }
+  runToken++;
   current = i;
+  lastTest = null;
   const ch = CHALLENGES[i];
   const solved = isSolved(ch);
   const d = $("#detail");
@@ -388,7 +459,19 @@ function showChallenge(i) {
       '<span class="pystatus"><span class="dot" id="pydot"></span><span id="pytext">Python wird geladen \u2026</span></span>' +
     "</div>" +
     '<div class="results" id="results"></div>' +
-    '<div class="solution" id="solution" style="display:none"></div>';
+    '<div class="solution" id="solution" style="display:none"></div>' +
+    '<div class="debugwrap">' +
+      '<button class="btn ghost small" id="debugBtn">Debug</button>' +
+      '<div class="debugpanel" id="debugPanel" style="display:none">' +
+        "<h4>Debug</h4>" +
+        '<p class="info" id="debugInfo"></p>' +
+        '<pre id="debugLog"></pre>' +
+        '<div class="row">' +
+          '<button id="debugCopy">Alles kopieren</button>' +
+          '<button id="debugClear">Leeren</button>' +
+        "</div>" +
+      "</div>" +
+    "</div>";
 
   editorEl = $("#editor");
   editorEl.value = loadCode(i);
@@ -405,8 +488,26 @@ function showChallenge(i) {
     $("#results").innerHTML = "";
   });
   $("#solBtn").addEventListener("click", toggleSolution);
-  setPyStatus(workerReady ? "ready" : "loading", workerReady ? "Python bereit (Pyodide " + PYODIDE_VERSION + ")" : "Python wird geladen \u2026");
+  $("#debugBtn").addEventListener("click", toggleDebug);
+  $("#debugCopy").addEventListener("click", () => {
+    navigator.clipboard.writeText(debugInfo() + "\n\n" + LOGS.join("\n")).then(() => {
+      $("#debugCopy").textContent = "Kopiert \u2713";
+      setTimeout(() => { const b = $("#debugCopy"); if (b) b.textContent = "Alles kopieren"; }, 1500);
+    });
+  });
+  $("#debugClear").addEventListener("click", () => {
+    LOGS.length = 0;
+    renderDebug();
+  });
+  setPyStatus(workerReady ? "ready" : "loading",
+    workerReady ? "Python bereit (Pyodide " + pyVersion + ")" : "Python wird geladen \u2026");
+  updateDebugInfo();
   renderList();
+}
+
+function updateDebugInfo() {
+  const info = $("#debugInfo");
+  if (info) info.textContent = debugInfo();
 }
 
 // ================== Lösung ein-/ausblenden ==================
@@ -439,9 +540,9 @@ function toggleSolution() {
 // Teilausschnitt (nur Funktionsrumpf) oder kompletter Codeblock: beides zulässig.
 function buildSource(src, ch) {
   if (!src.trim()) return null;
-  if (new RegExp("def\\s+" + ch.fn + "\\s*\\(").test(src)) return src;
+  if (new RegExp("def\\s+" + ch.fn + "\\s*\\(").test(src)) return { code: src, mode: "voll" };
   const body = src.split("\n").map(l => (l.trim() ? "    " + l : "")).join("\n");
-  return "def " + ch.fn + "(" + ch.params + "):\n" + body + "\n";
+  return { code: "def " + ch.fn + "(" + ch.params + "):\n" + body + "\n", mode: "rumpf" };
 }
 
 // ================== Pyodide-Worker ==================
@@ -455,49 +556,120 @@ function setPyStatus(state, text) {
 function ensureWorker() {
   if (worker) return;
   workerReady = false;
-  worker = new Worker("worker.js");
+  try {
+    worker = new Worker("worker.js");
+  } catch (err) {
+    worker = null;
+    dbg("FEHLER: Worker konnte nicht erstellt werden: " + err);
+    setPyStatus("err", "Worker nicht m\u00f6glich (Seite \u00fcber http(s) \u00f6ffnen, nicht file://)");
+    openDebug();
+    return;
+  }
+  worker.onerror = e => {
+    dbg("FEHLER im Worker-Skript: " + (e.message || "unbekannter Fehler") +
+      (e.filename ? " (" + e.filename + ":" + (e.lineno || "?") + ")" : ""));
+    setPyStatus("err", "Worker-Fehler, Details im Debug-Fenster");
+    openDebug();
+  };
   worker.onmessage = e => {
     const m = e.data;
     if (m.type === "ready") {
       workerReady = true;
-      setPyStatus("ready", "Python bereit (Pyodide " + PYODIDE_VERSION + ")");
+      pyVersion = m.version || "unbekannt";
+      dbg("Pyodide bereit nach " + ((m.loadMs || 0) / 1000).toFixed(1) + " s (Version: " + pyVersion + ")");
+      setPyStatus("ready", "Python bereit (Pyodide " + pyVersion + ")");
       const btn = $("#runBtn"); if (btn) btn.disabled = false;
     } else if (m.type === "loadError") {
       workerReady = false;
-      setPyStatus("err", "Python konnte nicht geladen werden (CDN erreichbar?)");
-    } else if (m.type === "result" && m.token === runToken) {
-      onRunResult(m);
-    } else if (m.type === "error" && m.token === runToken) {
-      onRunError(m);
+      dbg("FEHLER: Pyodide konnte nicht geladen werden: " + m.error);
+      setPyStatus("err", "Python konnte nicht geladen werden, Details im Debug-Fenster");
+      openDebug();
+    } else if (m.type === "stdout") {
+      if (m.token === runToken) onLiveLine(m.text);
+    } else if (m.type === "result") {
+      if (m.token === runToken) onRunResult(m);
+      else dbg("Ergebnis # " + m.token + " verworfen (veraltet)");
+    } else if (m.type === "error") {
+      if (m.token === runToken) onRunError(m);
+      else dbg("Fehler # " + m.token + " verworfen (veraltet)");
     }
   };
   worker.postMessage({ type: "init" });
+  dbg("Worker erstellt, init gesendet (Pyodide " + PYODIDE_VERSION + ")");
+}
+
+// Live-Ausgabe: jede Zeile aus Python, inkl. Test-Start-Marker
+function onLiveLine(text) {
+  (String(text).split("\n")).forEach(line => {
+    if (!line) return;
+    if (line.indexOf("__CHALLENGE_TEST__") === 0) {
+      try {
+        const info = JSON.parse(line.slice("__CHALLENGE_TEST__".length));
+        lastTest = info;
+        appendConsole("\u2192 Test " + (info.i + 1) + " startet: " + CHALLENGES[current].fn + "(" + info.args.map(fmt).join(", ") + ")", true);
+        dbg("Test " + (info.i + 1) + " startet: " + CHALLENGES[current].fn + "(" + info.args.map(fmt).join(", ") + ")");
+      } catch (e) { /* Marker ignorieren */ }
+      return;
+    }
+    if (line.indexOf("__CHALLENGE_RESULT__") === 0) return;
+    appendConsole(line, false);
+    dbg("Python-Ausgabe: " + line);
+  });
+}
+
+function appendConsole(text, isMeta) {
+  const results = $("#results");
+  if (!results) return;
+  let box = results.querySelector(".consolebox");
+  if (!box) {
+    box = document.createElement("div");
+    box.className = "consolebox";
+    box.innerHTML = "<h4>Ausgabe (live)</h4>";
+    results.appendChild(box);
+  }
+  const span = document.createElement("div");
+  if (isMeta) span.className = "tline";
+  span.textContent = text;
+  box.appendChild(span);
 }
 
 function run() {
   const ch = CHALLENGES[current];
-  const src = buildSource(editorValue(), ch);
+  const src = editorValue();
   const results = $("#results");
   results.innerHTML = "";
-  if (src === null) {
+  if (!src.trim()) {
     results.innerHTML = '<div class="errbox">Bitte zuerst Code eingeben.</div>';
     return;
   }
+  const built = buildSource(src, ch);
+  if (built === null) {
+    results.innerHTML = '<div class="errbox">Bitte zuerst Code eingeben.</div>';
+    return;
+  }
+  if (!worker) dbg("Pr\u00fcfen geklickt: Worker wird (neu) erstellt");
   ensureWorker();
+  if (!worker) return;
+  if (timer) { clearTimeout(timer); timer = null; } // altes Zeitlimit verwerfen
   runToken++;
   const token = runToken;
+  lastTest = null;
+  usedTimeoutMs = workerReady ? RUN_TIMEOUT_READY_MS : RUN_TIMEOUT_COLD_MS;
+  runStart = Date.now();
   const btn = $("#runBtn");
   btn.disabled = true;
   btn.textContent = "Pr\u00fcft \u2026";
   setPyStatus("busy", "Tests laufen \u2026");
-  const timeout = workerReady ? RUN_TIMEOUT_READY_MS : RUN_TIMEOUT_COLD_MS;
+  dbg("Lauf #" + token + ": " + ch.id + ", Modus: " + built.mode +
+    ", " + ch.tests.length + " Tests, Zeitlimit " + (usedTimeoutMs / 1000) + " s" +
+    (workerReady ? "" : " (inkl. Pyodide-Erstladung)"));
   timer = setTimeout(() => {
-    worker.terminate();
+    if (worker) { worker.terminate(); dbg("Worker nach Timeout terminiert, wird neu erstellt"); }
     worker = null;
     workerReady = false;
     onRunTimeout(token);
-  }, timeout);
-  worker.postMessage({ type: "run", code: src, fnName: ch.fn, testsJson: JSON.stringify(ch.tests), token: token });
+  }, usedTimeoutMs);
+  worker.postMessage({ type: "run", code: built.code, fnName: ch.fn, testsJson: JSON.stringify(ch.tests), token: token });
 }
 
 function finishRun() {
@@ -507,25 +679,27 @@ function finishRun() {
   btn.disabled = false;
   btn.textContent = "Pr\u00fcfen";
   setPyStatus(workerReady ? "ready" : "loading",
-    workerReady ? "Python bereit (Pyodide " + PYODIDE_VERSION + ")" : "Python wird neu geladen \u2026");
+    workerReady ? "Python bereit (Pyodide " + pyVersion + ")" : "Python wird neu geladen \u2026");
 }
 
 function onRunResult(m) {
+  const durationMs = Date.now() - runStart;
   finishRun();
   const ch = CHALLENGES[current];
   const results = $("#results");
   const lines = (m.stdout || "").split("\n");
   const marker = lines.find(l => l.indexOf("__CHALLENGE_RESULT__") === 0);
-  const consoleOut = lines.filter(l => l.indexOf("__CHALLENGE_RESULT__") !== 0 && l.trim() !== "").join("\n");
   if (!marker) {
     results.innerHTML = '<div class="errbox">Der Testlauf lieferte kein Ergebnis. Vermutlich fehlt ein return in deiner L\u00f6sung, oder der Code hat das Testergebnis \u00fcberschrieben.</div>' + (m.error ? '<div class="errbox">' + esc(m.error) + "</div>" : "");
-    showConsole(consoleOut);
+    dbg("FEHLER: kein Ergebnis-Marker in der Ausgabe (Lauf #" + m.token + ")");
+    openDebug();
     return;
   }
   const data = JSON.parse(marker.slice("__CHALLENGE_RESULT__".length));
   const rs = data.results || [];
   const passed = rs.filter(r => r.ok).length;
   const all = passed === rs.length && rs.length > 0;
+  dbg("Lauf #" + m.token + " fertig in " + (durationMs / 1000).toFixed(2) + " s: " + passed + "/" + rs.length + " bestanden");
   let html = '<h3>Testergebnis</h3><div class="overall ' + (all ? "pass" : "nopass") + '">' +
     passed + " / " + rs.length + " Tests bestanden" + (all ? " \u2014Challenge gel\u00f6st! \uD83C\uDF89" : "") + "</div>";
   rs.forEach((r, idx) => {
@@ -540,12 +714,13 @@ function onRunResult(m) {
       '<span class="mark">' + (r.ok ? "\u2713" : "\u2717") + "</span>" +
       '<span class="txt">Test ' + (idx + 1) + ": " + esc(line) + "</span></div>";
   });
+  const oldConsole = results.querySelector(".consolebox");
   results.innerHTML = html;
+  if (oldConsole) results.appendChild(oldConsole);
   if (all) {
     localStorage.setItem(lsKey(ch.id, "solved"), "1");
     renderList();
   }
-  showConsole(consoleOut);
 }
 
 function onRunError(m) {
@@ -554,7 +729,8 @@ function onRunError(m) {
   let msg = m.error || "Unbekannter Fehler";
   results.innerHTML = '<h3>Testergebnis</h3><div class="overall nopass">Fehler im Code</div>' +
     '<div class="errbox">' + esc(msg) + "</div>";
-  showConsole(m.stdout || "");
+  dbg("Lauf #" + m.token + " mit Python-Fehler beendet: " + msg.split("\n")[0]);
+  openDebug();
 }
 
 function onRunTimeout(token) {
@@ -563,17 +739,19 @@ function onRunTimeout(token) {
   btn.disabled = false;
   btn.textContent = "Pr\u00fcfen";
   setPyStatus("err", "Zeitlimit \u00fcberschritten \u2014 Python wurde neu gestartet");
-  $("#results").innerHTML = '<h3>Testergebnis</h3><div class="overall nopass">Zeitlimit \u00fcberschritten</div>' +
-    '<div class="errbox">Der Lauf wurde nach ' + (RUN_TIMEOUT_READY_MS / 1000) + ' Sekunden abgebrochen. H\u00e4ufigste Ursache: eine Endlosschleife. Python wurde im Hintergrund neu gestartet.</div>';
-}
-
-function showConsole(text) {
-  if (!text) return;
-  const results = $("#results");
-  const box = document.createElement("div");
-  box.className = "consolebox";
-  box.innerHTML = "<h4>Ausgabe (print)</h4>" + esc(text);
-  results.appendChild(box);
+  const ch = CHALLENGES[current];
+  let hint = "H\u00e4ufigste Ursache: eine Endlosschleife in deiner L\u00f6sung. ";
+  if (lastTest) {
+    hint += "Der Lauf hing beim Test " + (lastTest.i + 1) + " mit Eingabe " +
+      ch.fn + "(" + lastTest.args.map(fmt).join(", ") + "). H\u00e4ngt es dort wieder, liegt der Fehler bei dieser Eingabe. ";
+  }
+  hint += "Details im Debug-Fenster.";
+  $("#results").innerHTML = '<h3>Testergebnis</h3><div class="overall nopass">Zeitlimit \u00fcberschritten (' + (usedTimeoutMs / 1000) + ' s)</div>' +
+    '<div class="errbox">' + hint + "</div>";
+  dbg("TIMEOUT #" + token + " nach " + (usedTimeoutMs / 1000) + " s" +
+    (lastTest ? ", zuletzt am Start: Test " + (lastTest.i + 1) : ", kein Test erreicht"));
+  updateDebugInfo();
+  openDebug();
 }
 
 // ================== Start ==================
@@ -582,6 +760,7 @@ window.addEventListener("DOMContentLoaded", () => {
   $("#footer").innerHTML = "LeetCode Challenges v" + APP_VERSION +
     " \u00b7 Python im Browser via <a href=\"https://pyodide.org\">Pyodide</a> " + PYODIDE_VERSION +
     " \u00b7 <a href=\"https://github.com/frank-a-i/ai-scratches\">Quellcode</a>";
+  dbg("App-Start: v" + APP_VERSION + " \u00b7 " + location.protocol + " \u00b7 " + (navigator.onLine ? "online" : "offline"));
   ensureWorker();
   showChallenge(0);
   window.addEventListener("beforeunload", () => saveCode(current));
