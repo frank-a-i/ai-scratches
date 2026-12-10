@@ -166,7 +166,8 @@
 </main>
 <footer>
   Vereinfachte Berechnung (Grundtarif, kein Splitting, keine sonstigen Einkünfte, Günstigerprüfung nicht abgebildet).
-  Sonderausgaben und Vorsorgeaufwendungen sind Näherungen (Höchstbeträge 2025); die Fünftelregelung innerhalb beider Jahre
+  Sonderausgaben und Vorsorgeaufwendungen sind Näherungen (Höchstbeträge 2025); die Fünftelregelung bei Verteilung auf zwei Jahre (BFH IX R 46/14:
+  grundsätzlich schädlich, Ausnahme geringfügige Nebenleistung bis 10 % der Hauptleistung)
   und die tatsächliche Zulässigkeit einer Zahlung im Folgejahr sind im Einzelfall steuerlich zu prüfen.
   Keine Rechts- oder Steuerberatung. <a href="../">Zur Übersicht</a>
 </footer>
@@ -207,11 +208,19 @@ function abzugSA(i, einkuenfte){
   return vorsorge + kv + sonder;
 }
 
-function fuenftelWirksam(i){
-  if (i.fuenftel === "mit") return true;
-  if (i.fuenftel === "ohne") return false;
+function fuenftelModus(i){
+  if (i.fuenftel === "ohne") return { art: "keine", hinweis: "manuell-ohne" };
+  const abf2x = Math.round(i.abfindung * i.jahr2Pct / 100);
+  if (i.fuenftel === "mit") return { art: "perYear", hinweis: "manuell-mit" };
   const jahresentgelt = 12 * (i.fsGehalt > 0 ? i.fsGehalt : i.nGehalt);
-  return jahresentgelt === 0 ? true : i.abfindung > jahresentgelt;
+  const ueberJahresentgelt = jahresentgelt === 0 ? true : i.abfindung > jahresentgelt;
+  if (!ueberJahresentgelt) return { art: "keine", hinweis: "unter-jahresentgelt" };
+  if (abf2x === 0) return { art: "perYear", hinweis: "plausibel" };
+  const abf1x = i.abfindung - abf2x;
+  const minor = Math.min(abf1x, abf2x);
+  const major = Math.max(abf1x, abf2x);
+  if (minor <= 0.1 * major) return { art: "gesamt", hinweis: "geringfuegig" };
+  return { art: "keine", hinweis: "verteilung-schaedlich" };
 }
 
 function jahr(i, laufend, abf, fw){
@@ -244,12 +253,20 @@ function compute(i){
   const abf2 = Math.round(i.abfindung * i.jahr2Pct / 100);
   const abf1 = i.abfindung - abf2;
 
-  const fw = fuenftelWirksam(i);
-  const jahreSplit = [ jahr(i, laufend, abf1, fw) ];
-  if (abf2 > 0) jahreSplit.push(jahr(i, laufend2, abf2, fw));
+  const modus = fuenftelModus(i);
+  const jahreSplit = [];
+  if (modus.art === "gesamt"){
+    jahreSplit.push(jahr(i, laufend, i.abfindung, true));
+    if (laufend2 > 0) jahreSplit.push(jahr(i, laufend2, 0, true));
+  } else {
+    const fw = modus.art === "perYear";
+    jahreSplit.push(jahr(i, laufend, abf1, fw));
+    if (abf2 > 0) jahreSplit.push(jahr(i, laufend2, abf2, fw));
+  }
   const tSplit = gesamtsteuer(i, jahreSplit);
 
   const tOhneSplit = (() => {
+    const fw = modus.art !== "keine";
     const j1 = jahr(i, laufend, i.abfindung, fw);
     const j2 = abf2 > 0 ? jahr(i, laufend2, 0, fw) : null;
     const e1 = j1.estMit, e2 = j2 ? j2.estMit : 0;
@@ -273,7 +290,7 @@ function top3(i){
   const base = compute(Object.assign({}, i, {jahr2Pct: 0, vorsorge: 0})).t.steuer;
   const grid = [0,5000,10000,15000,20000,27566];
   const out = [];
-  for (let pct=0; pct<=100; pct+=10){
+  for (let pct=0; pct<=100; pct+=5){
     for (const v of grid){
       if (pct===0 && v===0) continue;
       const st = compute(Object.assign({}, i, {jahr2Pct: pct, vorsorge: v})).t.steuer;
@@ -340,16 +357,26 @@ function render(){
     ["Netto gesamt", r.netto, "#22c55e"]
   ];
   const jahresentgelt = 12 * (S.fsGehalt > 0 ? S.fsGehalt : S.nGehalt);
+  const modus = fuenftelModus(S);
+  const minorPct = Math.min(100 - S.jahr2Pct, S.jahr2Pct);
   const fi = document.getElementById("fuenftelInfo");
   document.querySelectorAll("[data-fuenftel]").forEach(b => b.classList.toggle("active", b.dataset.fuenftel === S.fuenftel));
-  if (S.fuenftel !== "auto"){
-    fi.innerHTML = '<div class="card" style="background:#f5f2ec;color:#5c554a;font-size:12px">Fünftelregelung manuell ' + (S.fuenftel === "mit" ? "erzwungen" : "ausgeschaltet") + ': Alle Ergebnisse, KPIs und die Top-3-Optimierung rechnen ' + (S.fuenftel === "mit" ? "mit Fünftelbegünstigung" : "mit voller Progression") + ', unabhängig von der Plausibilitätsprüfung.</div>';
-  } else if (S.abfindung > jahresentgelt && jahresentgelt > 0){
-    fi.innerHTML = '<div class="card" style="background:#eef9f0;border-color:#cfe8d4;color:#14602a;font-size:12px">Fünftelregelung voraussichtlich anwendbar: Die Abfindung ('+fmtEur(S.abfindung)+') übersteigt das indikative Jahresentgelt ('+fmtEur(jahresentgelt)+'), vergleicht also einen Verdienstausfall von mehr als einem Jahr. Indikativprüfung, keine Rechtsauffassung.</div>';
-  } else if (jahresentgelt > 0){
-    fi.innerHTML = '<div class="card" style="background:#fdf5e8;border-color:#efdcb8;color:#8a5a00;font-size:12px">Achtung: Die Abfindung ('+fmtEur(S.abfindung)+') übersteigt das indikative Jahresentgelt ('+fmtEur(jahresentgelt)+') nicht. Die Fünftelregelung setzt voraus, dass die Abfindung den Verdienstausfall für mehr als ein Jahr abgiltet; sie ist hier voraussichtlich nicht anwendbar. Die Rechnung rechnet deshalb bereits mit voller Progression; die angezeigte Steuer entspricht der realistischen Belastung.</div>';
+  if (modus.hinweis === "manuell-ohne"){
+    fi.innerHTML = '<div class="card" style="background:#f5f2ec;color:#5c554a;font-size:12px">Fünftelregelung manuell ausgeschaltet: Alle Ergebnisse, KPIs und die Top-3-Optimierung rechnen mit voller Progression, unabhängig von der Plausibilitätsprüfung.</div>';
+  } else if (modus.hinweis === "manuell-mit"){
+    let t = 'Fünftelregelung manuell erzwungen: Alle Ergebnisse rechnen je Jahr mit Fünftelbegünstigung.';
+    if (S.jahr2Pct > 9 && S.jahr2Pct < 91){
+      t += ' Achtung: Nach der Rechtsprechung (BFH IX R 46/14) entfällt die Fünftelregelung bei Verteilung auf zwei Jahre grundsätzlich, außer der kleinere Teilbetrag ist geringfügig (höchstens 10 % der Hauptleistung). Dieses manuelle Ergebnis ist steuerlich voraussichtlich nicht haltbar.';
+    }
+    fi.innerHTML = '<div class="card" style="background:#f5f2ec;color:#5c554a;font-size:12px">'+t+'</div>';
+  } else if (modus.hinweis === "geringfuegig"){
+    fi.innerHTML = '<div class="card" style="background:#eef9f0;border-color:#cfe8d4;color:#14602a;font-size:12px">Fünftelregelung anwendbar trotz Verteilung: Der kleinere Teilbetrag ('+minorPct+' % der Abfindung) ist geringfügig (höchstens 10 % der Hauptleistung). Die Gesamtsumme wird im Jahr der Hauptleistung begünstigt besteuert (BFH IX R 46/14). Ein zusätzlicher Steuervorteil durch die Verschiebung entsteht dabei nicht; die Ersparnis der Jahresverteilung beträgt 0 €.</div>';
+  } else if (modus.hinweis === "verteilung-schaedlich"){
+    fi.innerHTML = '<div class="card" style="background:#fdf5e8;border-color:#efdcb8;color:#8a5a00;font-size:12px">Verteilung schädlich: Der kleinere Teilbetrag ('+minorPct+' % der Abfindung) übersteigt 10 % der Hauptleistung. Nach BFH IX R 46/14 entfällt die Fünftelregelung vollständig; beide Teilbeträge werden mit voller Progression besteuert. Die Rechnung rechnet bereits entsprechend. Abhilfe: Verschiebung auf maximal 9 % der Abfindung reduzieren oder ganz auf die Verteilung verzichten.</div>';
+  } else if (modus.hinweis === "plausibel"){
+    fi.innerHTML = '<div class="card" style="background:#eef9f0;border-color:#cfe8d4;color:#14602a;font-size:12px">Fünftelregelung voraussichtlich anwendbar: Die Abfindung ('+fmtEur(S.abfindung)+')'+(jahresentgelt > 0 ? ' übersteigt das indikative Jahresentgelt ('+fmtEur(jahresentgelt)+')' : '')+', vergleicht also einen Verdienstausfall von mehr als einem Jahr, und fließt zusammengeballt in einem Veranlagungszeitraum. Indikativprüfung, keine Rechtsauffassung.</div>';
   } else {
-    fi.innerHTML = '<div class="card" style="background:#fdf5e8;border-color:#efdcb8;color:#8a5a00;font-size:12px">Kein Jahresentgelt hinterlegt. Die Fünftelregelung gilt nur, wenn die Abfindung den Verdienstausfall für mehr als ein Jahr abgiltet, also regelmäßig höher als ein Jahresgehalt ist. Trage ein Gehalt ein, um das zu prüfen.</div>';
+    fi.innerHTML = '<div class="card" style="background:#fdf5e8;border-color:#efdcb8;color:#8a5a00;font-size:12px">Achtung: Die Abfindung ('+fmtEur(S.abfindung)+')'+(jahresentgelt > 0 ? ' übersteigt das indikative Jahresentgelt ('+fmtEur(jahresentgelt)+') nicht' : '')+'. Die Fünftelregelung setzt voraus, dass die Abfindung den Verdienstausfall für mehr als ein Jahr abgiltet; sie ist hier voraussichtlich nicht anwendbar. Die Rechnung rechnet bereits mit voller Progression.</div>';
   }
 
   TOP3 = top3(S);
