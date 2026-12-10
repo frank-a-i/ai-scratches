@@ -167,7 +167,7 @@
 
     <div class="card">
       <h2>Details</h2>
-      <p class="hint" style="margin:0 0 10px">Herleitung je Jahr: zvE = laufendes Gehalt + Abfindungsanteil − Werbungskosten − Sonderausgaben (Vorsorge, Kranken-/Pflege, Spenden, jeweils nach Höchstbeträgen) und bei Splitting zzgl. des zvE des Partners. Das zvE ist deshalb kleiner als die Summe aus Gehalt und Abfindung.</p>
+      <p class="hint" style="margin:0 0 10px">Herleitung je Jahr: zvE = laufendes Gehalt + Abfindungsanteil − Werbungskosten − Sonderausgaben (Vorsorge, Kranken-/Pflege, Spenden, jeweils nach Höchstbeträgen) und bei Splitting zzgl. des zvE des Partners. Das zvE ist deshalb kleiner als die Summe aus Gehalt und Abfindung. Netto gesamt ist Brutto abzüglich Steuern; die tatsächlich geleisteten Vorsorgebeiträge, Spenden und Beratungskosten sind darin noch enthalten. Frei verfügbar ist erst der Rest nach Abzug dieser Zahlungen (der Steuervorteil ist über das reduzierte zvE bereits eingerechnet).</p>
       <table id="details"></table>
     </div>
   </div>
@@ -197,7 +197,7 @@ function soli(tax, splitting){
 function tarif(zve, splitting){
   return splitting ? 2 * est(Math.floor(Math.max(0, zve) / 2)) : est(zve);
 }
-const APP_VERSION = "1.9.0";
+const APP_VERSION = "1.9.1";
 const APP_STAND = "10.12.2026";
 const fmtEur = n => new Intl.NumberFormat("de-DE",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(n);
 const fmtPct = n => n.toFixed(1).replace(".", ",") + " %";
@@ -296,6 +296,8 @@ function compute(i){
   return {
     laufend, brutto, jahre: jahreSplit, t: tSplit,
     netto: brutto - tSplit.steuer,
+    gezahlteSA: i.vorsorge + i.kv + i.sonder + i.beratung,
+    freiVerfuegbar: brutto - tSplit.steuer - (i.vorsorge + i.kv + i.sonder + i.beratung),
     ersparnisFuenftel: tSplit.steuerOhne - tSplit.steuer,
     ersparnisSplit: tOhneSplit - tSplit.steuer,
     steuerOhneSplit: tOhneSplit,
@@ -384,7 +386,7 @@ function syncInputs(){
 function render(){
   const r = compute(S);
   document.getElementById("kpiNetto").textContent = fmtEur(r.netto);
-  document.getElementById("kpiEffekt").textContent = "Effektive Steuerlast: " + fmtPct(r.effekt);
+  document.getElementById("kpiEffekt").textContent = "Effektive Steuerlast: " + fmtPct(r.effekt) + " · Frei verfügbar: " + fmtEur(r.freiVerfuegbar);
   document.getElementById("kpiSteuer").textContent = fmtEur(r.t.steuer);
   document.getElementById("kpiSteuerOhne").textContent = "Ohne Fünftelregelung: " + fmtEur(r.t.steuerOhne);
   document.getElementById("kpiErsparnis").textContent = fmtEur(r.ersparnisFuenftel);
@@ -510,7 +512,9 @@ function render(){
   rows.push(["Steuer gesamt", r.t.steuer]);
   rows.push(["Steuer ohne Fünftelregelung", r.t.steuerOhne]);
   rows.push(["Steuer ohne Jahresverteilung", r.steuerOhneSplit]);
-  rows.push(["Netto gesamt", r.netto]);
+  rows.push(["Netto gesamt (vor Sonderausgaben-Zahlungen)", r.netto]);
+  rows.push(["Gezahlte Sonderausgaben (Vorsorge, KV, Spenden, Beratung)", r.gezahlteSA]);
+  rows.push(["Frei verfügbar (nach Steuern und Zahlungen)", r.freiVerfuegbar]);
   rows.push(["Effektive Steuerlast", null]);
 
   document.getElementById("details").innerHTML = rows.map(([rawLab, rawVal]) => {
