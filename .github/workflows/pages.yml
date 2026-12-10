@@ -7,6 +7,7 @@ on:
       - "index.html"
       - "adventskalender-tracker/**"
       - "essen-fassen/**"
+      - "abfindungs-steuerrechner/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -34,10 +35,11 @@ jobs:
           npm run build
       - name: Assemble Pages site
         run: |
-          mkdir -p site/adventskalender-tracker site/essen-fassen
+          mkdir -p site/adventskalender-tracker site/essen-fassen site/abfindungs-steuerrechner
           cp index.html site/index.html
           cp -r adventskalender-tracker/dist/* site/adventskalender-tracker/
           cp -r essen-fassen/* site/essen-fassen/
+          cp -r abfindungs-steuerrechner/* site/abfindungs-steuerrechner/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: "site"

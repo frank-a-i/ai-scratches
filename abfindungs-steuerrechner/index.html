@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Abfindungs-Steuerrechner</title>
+<style>
+  :root{ --bg:#faf6f0; --card:#ffffff; --ink:#26221c; --muted:#8a8175; --accent:#e8590c; --radius:18px; }
+  *{box-sizing:border-box}
+  body{margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background:var(--bg); color:var(--ink); min-height:100vh; display:flex; flex-direction:column; align-items:center}
+  header{width:100%; max-width:920px; padding:36px 20px 8px; text-align:center}
+  h1{font-size:30px; margin:0; letter-spacing:-.5px}
+  .subtitle{color:var(--muted); font-size:14px; margin:6px 0 0}
+  main{width:100%; max-width:920px; padding:20px 20px 48px; display:flex; flex-direction:column; gap:18px}
+  .grid{display:grid; grid-template-columns:340px 1fr; gap:18px; align-items:start}
+  @media (max-width:820px){ .grid{grid-template-columns:1fr} }
+  .card{background:var(--card); border:1px solid #efe8dc; border-radius:var(--radius);
+    box-shadow:0 6px 24px rgba(38,34,28,.08); padding:20px 22px}
+  .card h2{margin:0 0 14px; font-size:18px}
+  .panel{border:1px solid #efe8dc; border-radius:12px; padding:12px 14px; margin-bottom:14px; background:#fcfaf6}
+  .panel h3{margin:0 0 10px; font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted)}
+  .row{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px}
+  .row label{color:#5c554a; font-size:14px}
+  .row input[type=number]{width:120px; padding:6px 8px; border:1px solid #ddd2c2; border-radius:8px;
+    text-align:right; font:inherit; background:#fff}
+  .row input[type=range]{flex:1; max-width:180px; accent-color:var(--accent)}
+  .hint{color:var(--muted); font-size:12px; margin:6px 0 0}
+  .switch{display:flex; justify-content:space-between; align-items:center; margin-top:10px}
+  .switch label{font-size:14px; color:#5c554a}
+  .btn{border:1px solid #ddd2c2; background:#fff; color:var(--ink); border-radius:10px;
+    padding:8px 12px; font:inherit; font-size:13px; cursor:pointer}
+  .btn:hover{border-color:var(--accent); color:var(--accent)}
+  .btn.active{background:var(--accent); border-color:var(--accent); color:#fff}
+  .presets{display:flex; flex-wrap:wrap; gap:8px}
+  .kpis{display:grid; grid-template-columns:repeat(3,1fr); gap:14px}
+  @media (max-width:700px){ .kpis{grid-template-columns:1fr} }
+  .kpi{border-radius:var(--radius); border:1px solid #efe8dc; background:var(--card); padding:18px 20px;
+    box-shadow:0 6px 24px rgba(38,34,28,.08)}
+  .kpi .lab{font-size:12px; font-weight:600}
+  .kpi .val{font-size:26px; font-weight:700; margin-top:2px}
+  .kpi .sub{font-size:12px; margin-top:4px}
+  .kpi.netto{background:#eef9f0; border-color:#cfe8d4} .kpi.netto .lab{color:#1c7c33} .kpi.netto .val{color:#14602a} .kpi.netto .sub{color:#3d8b4f}
+  .kpi.steuer .val{color:#c92a2a}
+  .kpi.saving{background:#edf3fb; border-color:#d3e0f2} .kpi.saving .lab{color:#1c4f9c} .kpi.saving .val{color:#153e7d} .kpi.saving .sub{color:#4f74a8}
+  .barwrap{margin:10px 0}
+  .barrow{display:grid; grid-template-columns:190px 1fr auto; gap:10px; align-items:center; margin-bottom:8px; font-size:13px}
+  .bartrack{background:#f0eae0; border-radius:8px; height:20px; overflow:hidden}
+  .barfill{height:100%; border-radius:8px; min-width:2px}
+  .barval{text-align:right; white-space:nowrap; color:#5c554a}
+  table{width:100%; border-collapse:collapse; font-size:14px}
+  td{padding:7px 4px; border-bottom:1px solid #f0eae0}
+  td:last-child{text-align:right; font-weight:600; font-variant-numeric:tabular-nums}
+  .legend{font-size:12px; color:var(--muted); margin-top:10px}
+  footer{color:var(--muted); font-size:12px; padding:0 20px 32px; text-align:center; max-width:920px}
+  footer a{color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Abfindungs-<span style="color:var(--accent)">Steuerrechner</span></h1>
+  <p class="subtitle">Szenariorechner für Abfindung, bezahlte Freistellung und Weiterbeschäftigung. §32a EStG (Tarif ab 2025), Fünftelregelung nach §34 EStG.</p>
+</header>
+<main>
+
+<div class="presets card" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center">
+  <button class="btn" data-preset="ingenieur">Preset: Mercedes Ingenieur (422.000 €)</button>
+  <button class="btn" data-preset="sachbearbeiter">Preset: Sachbearbeiter (253.000 €)</button>
+  <button class="btn" data-preset="mittelwert">Preset: Mittelwert Runde 1 (300.000 €)</button>
+  <button class="btn" data-preset="reset">Zurücksetzen</button>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h2>Szenario</h2>
+
+    <div class="panel">
+      <h3>Einmalzahlung (Abfindung)</h3>
+      <div class="row"><label>Abfindung brutto</label><input type="number" id="abfindung" min="0" step="1000"> €</div>
+      <input type="range" id="abfindungSlider" min="0" max="600000" step="5000" style="width:100%">
+    </div>
+
+    <div class="panel">
+      <h3>Bezahlte Freistellung</h3>
+      <div class="row"><label>Monate</label><input type="number" id="fsMonate" min="0" max="12" step="1"></div>
+      <input type="range" id="fsMonateSlider" min="0" max="12" step="1" style="width:100%">
+      <div class="row"><label>Monatsgehalt brutto</label><input type="number" id="fsGehalt" min="0" step="100"> €</div>
+      <p class="hint">Freistellungsgehalt wird als laufender Arbeitslohn besteuert (progressiv, keine Fünftelregelung).</p>
+    </div>
+
+    <div class="panel">
+      <h3>Weiterbeschäftigung (neuer Arbeitgeber)</h3>
+      <div class="row"><label>Monatsgehalt brutto</label><input type="number" id="nGehalt" min="0" step="100"> €</div>
+      <div class="row"><label>Monate im selben Steuerjahr</label><input type="number" id="nMonate" min="0" max="12" step="1"></div>
+      <p class="hint">Weiteres Gehalt erhöht das reguläre Einkommen und damit auch die Steuer auf die Abfindung.</p>
+    </div>
+
+    <div class="panel">
+      <h3>Weitere Parameter</h3>
+      <div class="row"><label>Werbungskosten-Pauschbetrag</label><input type="number" id="werbungskosten" min="0" step="10"> €</div>
+      <div class="switch"><label>Kirchensteuer</label><input type="checkbox" id="kirche" style="width:18px;height:18px;accent-color:var(--accent)"></div>
+      <div class="row" id="kircheSatzRow" style="display:none">
+        <label>Satz</label>
+        <span><button class="btn" data-satz="8">8 % (BY/BW)</button> <button class="btn" data-satz="9">9 % (übrige)</button></span>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex; flex-direction:column; gap:18px">
+    <div class="kpis">
+      <div class="kpi netto"><div class="lab">Netto (mit Fünftelregelung)</div><div class="val" id="kpiNetto">–</div><div class="sub" id="kpiEffekt">–</div></div>
+      <div class="kpi steuer"><div class="lab">Steuer gesamt</div><div class="val" id="kpiSteuer">–</div><div class="sub" id="kpiSteuerOhne">–</div></div>
+      <div class="kpi saving"><div class="lab">Ersparnis durch §34 EStG</div><div class="val" id="kpiErsparnis">–</div><div class="sub">Fünftelregelung vs. volle Progression</div></div>
+    </div>
+
+    <div class="card">
+      <h2>Vom Brutto zum Netto</h2>
+      <div id="bars"></div>
+      <p class="legend">Einstufung mit Fünftelregelung. Die Fünftelregelung wirkt wie eine Steuerrechnung, als wäre ein Fünftel der Abfindung zum regulären Einkommen hinzugekommen; das Ergebnis wird mal fünf genommen.</p>
+    </div>
+
+    <div class="card">
+      <h2>Details</h2>
+      <table id="details"></table>
+    </div>
+  </div>
+</div>
+</main>
+<footer>
+  Vereinfachte Berechnung (Grundtarif, kein Splitting, keine Sonderausgaben/Vorsorgeaufwendungen).
+  Abfindungen sind sozialabgabenfrei; die Fünftelregelung muss seit 2025 in der Einkommensteuererklärung beantragt werden.
+  Keine Rechts- oder Steuerberatung. <a href="../">Zur Übersicht</a>
+</footer>
+<script>
+function est(zve){
+  const z = Math.max(0, Math.floor(zve));
+  if (z <= 12096) return 0;
+  if (z <= 17443){ const y=(z-12096)/10000; return Math.floor((932.3*y+1527)*y); }
+  if (z <= 68480){ const z1=(z-17443)/10000; return Math.floor((176.64*z1+2397)*z1+1015.13); }
+  if (z <= 277825) return Math.floor(0.42*z-10911.92);
+  return Math.floor(0.45*z-19246.67);
+}
+function soli(tax){
+  const fg = 19900;
+  if (tax <= fg) return 0;
+  return Math.min(0.055*tax, 0.119*(tax-fg));
+}
+const fmtEur = n => new Intl.NumberFormat("de-DE",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(n);
+const fmtPct = n => n.toFixed(1).replace(".", ",") + " %";
+
+const S = {
+  abfindung: 422000, fsMonate: 6, fsGehalt: 7000, nGehalt: 6000, nMonate: 4,
+  kirche: false, kircheSatz: 9, werbungskosten: 1230
+};
+const PRESETS = {
+  ingenieur: { abfindung:422000, fsMonate:0, fsGehalt:0, nGehalt:0, nMonate:0 },
+  sachbearbeiter: { abfindung:253000, fsMonate:6, fsGehalt:4500, nGehalt:4000, nMonate:6 },
+  mittelwert: { abfindung:300000, fsMonate:3, fsGehalt:6500, nGehalt:5500, nMonate:7 },
+  reset: { abfindung:422000, fsMonate:6, fsGehalt:7000, nGehalt:6000, nMonate:4 }
+};
+
+function compute(i){
+  const laufend = i.fsMonate*i.fsGehalt + i.nMonate*i.nGehalt;
+  const zveOrd = Math.max(0, laufend - i.werbungskosten);
+  const estLaufend = est(zveOrd);
+  const estOhne = est(zveOrd + i.abfindung);
+  const estMit = est(zveOrd + i.abfindung/5);
+  const estFuenftel = estLaufend + 5*(estMit - estLaufend);
+  const kSatz = i.kirche ? i.kircheSatz/100 : 0;
+  const steuerOhne = estOhne*(1+kSatz) + soli(estOhne);
+  const steuerFuenftel = estFuenftel*(1+kSatz) + soli(estFuenftel);
+  const brutto = laufend + i.abfindung;
+  return {
+    laufend, zveOrd, brutto, estLaufend, estOhne, estFuenftel,
+    kircheFuenftel: estFuenftel*kSatz, soliFuenftel: soli(estFuenftel),
+    steuerOhne, steuerFuenftel,
+    nettoOhne: brutto - steuerOhne, nettoFuenftel: brutto - steuerFuenftel,
+    ersparnis: steuerOhne - steuerFuenftel,
+    effekt: brutto>0 ? steuerFuenftel/brutto*100 : 0,
+    zuschlag: estFuenftel - estLaufend
+  };
+}
+
+const ids = ["abfindung","fsMonate","fsGehalt","nGehalt","nMonate","werbungskosten"];
+function bindInputs(){
+  for (const id of ids){
+    const el = document.getElementById(id);
+    el.value = S[id];
+    el.addEventListener("input", () => { S[id] = Math.max(0, Number(el.value)||0); render(); });
+  }
+  const sl = document.getElementById("abfindungSlider");
+  sl.value = S.abfindung;
+  sl.addEventListener("input", () => { S.abfindung = Number(sl.value); document.getElementById("abfindung").value = S.abfindung; render(); });
+  const slM = document.getElementById("fsMonateSlider");
+  slM.value = S.fsMonate;
+  slM.addEventListener("input", () => { S.fsMonate = Number(slM.value); document.getElementById("fsMonate").value = S.fsMonate; render(); });
+  const ch = document.getElementById("kirche");
+  ch.checked = S.kirche;
+  ch.addEventListener("change", () => { S.kirche = ch.checked; render(); });
+  document.querySelectorAll("[data-satz]").forEach(b => b.addEventListener("click", () => { S.kircheSatz = Number(b.dataset.satz); render(); }));
+  document.querySelectorAll("[data-preset]").forEach(b => b.addEventListener("click", () => { Object.assign(S, PRESETS[b.dataset.preset]); syncInputs(); render(); }));
+}
+function syncInputs(){ for (const id of ids) document.getElementById(id).value = S[id];
+  document.getElementById("abfindungSlider").value = S.abfindung;
+  document.getElementById("fsMonateSlider").value = S.fsMonate; }
+
+function render(){
+  const r = compute(S);
+  document.getElementById("kpiNetto").textContent = fmtEur(r.nettoFuenftel);
+  document.getElementById("kpiEffekt").textContent = "Effektive Steuerlast: " + fmtPct(r.effekt);
+  document.getElementById("kpiSteuer").textContent = fmtEur(r.steuerFuenftel);
+  document.getElementById("kpiSteuerOhne").textContent = "Ohne Fünftelregelung: " + fmtEur(r.steuerOhne);
+  document.getElementById("kpiErsparnis").textContent = fmtEur(r.ersparnis);
+
+  document.getElementById("kircheSatzRow").style.display = S.kirche ? "" : "none";
+  document.querySelectorAll("[data-satz]").forEach(b => b.classList.toggle("active", S.kirche && Number(b.dataset.satz)===S.kircheSatz));
+
+  const parts = [
+    ["Brutto gesamt", r.brutto, "#a8a29a"],
+    ["Einkommensteuer", r.estFuenftel, "#ef4444"],
+    ["Kirchensteuer", r.kircheFuenftel, "#f97316"],
+    ["Solidaritätszuschlag", r.soliFuenftel, "#eab308"],
+    ["Netto (Fünftelregelung)", r.nettoFuenftel, "#22c55e"],
+    ["Netto ohne Fünftelregelung", r.nettoOhne, "#86b98f"]
+  ];
+  const max = Math.max(...parts.map(p=>p[1]), 1);
+  document.getElementById("bars").innerHTML = parts.map(([name,val,color]) => (
+    '<div class="barrow"><span>'+name+'</span>'+
+    '<div class="bartrack"><div class="barfill" style="width:'+(val/max*100).toFixed(1)+'%;background:'+color+'"></div></div>'+
+    '<span class="barval">'+fmtEur(val)+'</span></div>'
+  )).join("");
+
+  const rows = [
+    ["Abfindung (brutto)", S.abfindung],
+    ["Laufendes Gehalt im Steuerjahr (brutto)", r.laufend],
+    ["Brutto gesamt", r.brutto],
+    ["Zu versteuerndes Einkommen (ohne Abfindung)", r.zveOrd],
+    ["ESt auf laufendes Einkommen", r.estLaufend],
+    ["Zusätzliche ESt durch Abfindung (Fünftelregelung)", r.zuschlag],
+    ["ESt gesamt (mit Fünftelregelung)", r.estFuenftel],
+    ["ESt gesamt (ohne Fünftelregelung)", r.estOhne],
+    ["Kirchensteuer (mit Fünftelregelung)", r.kircheFuenftel],
+    ["Solidaritätszuschlag (mit Fünftelregelung)", r.soliFuenftel],
+    ["Gesamtsteuer (mit Fünftelregelung)", r.steuerFuenftel],
+    ["Netto (mit Fünftelregelung)", r.nettoFuenftel],
+    ["Effektive Steuerlast (mit Fünftelregelung)", null]
+  ];
+  document.getElementById("details").innerHTML = rows.map(([lab, val]) =>
+    "<tr><td>"+lab+"</td><td>"+(val===null ? fmtPct(r.effekt) : fmtEur(val))+"</td></tr>").join("");
+}
+bindInputs();
+render();
+</script>
+</body>
+</html>
