@@ -476,8 +476,8 @@ function render(){
   document.getElementById("details").innerHTML = rows.map(([rawLab, rawVal]) => {
     if (rawLab === "__SEC__") return '<tr class="sec"><td colspan="2">'+rawVal+'</td></tr>';
     const lab = String(rawLab).replace("__TEXT__", "");
-    const isText = typeof rawVal === "string" && rawVal.indexOf("__TEXT__") === 0;
-    const shown = isText ? rawVal.slice(8) : (rawVal === null ? fmtPct(r.effekt) : fmtEur(rawVal));
+    const isText = typeof rawVal === "string";
+    const shown = isText ? String(rawVal).replace("__TEXT__", "") : (rawVal === null ? fmtPct(r.effekt) : fmtEur(rawVal));
     return "<tr><td>"+lab+"</td><td>"+shown+"</td></tr>";
   }).join("");
 }
