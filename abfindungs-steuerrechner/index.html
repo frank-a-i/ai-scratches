@@ -426,6 +426,26 @@ function render(){
   )).join("");
 
   let rows = [];
+  const fuenftelLabel = S.fuenftel === "auto" ? "Automatik (Plausibilitätsprüfung)" : (S.fuenftel === "mit" ? "Manuell: anwenden" : "Manuell: ohne");
+  rows.push(["__SEC__", "Berechnungsoptionen"]);
+  rows.push(["Abfindung brutto", S.abfindung]);
+  rows.push(["Abfindung ins Folgejahr verschoben", S.jahr2Pct + " %"]);
+  rows.push(["Bezahlte Freistellung", S.fsMonate + " Monate × " + fmtEur(S.fsGehalt)]);
+  rows.push(["Neue Stelle (Jahr 1)", S.nMonate + " Monate × " + fmtEur(S.nGehalt)]);
+  rows.push(["Gehalt im Folgejahr", S.folgeMonate + " Monate × " + fmtEur(S.folgeGehalt)]);
+  rows.push(["Fünftelregelung", "__TEXT__" + fuenftelLabel]);
+  rows.push(["Altersvorsorge (Jahresbeitrag)", S.vorsorge]);
+  rows.push(["Kranken-/Pflegeversicherung (Jahr)", S.kv]);
+  rows.push(["Weitere Sonderausgaben", S.sonder]);
+  rows.push(["Beratungskosten (Werbungskosten)", S.beratung]);
+  rows.push(["Werbungskosten-Pauschbetrag", S.werbungskosten]);
+  rows.push(["Kirchensteuer", S.kirche ? "__TEXT__" + S.kircheSatz + " %" : "__TEXT__nein"]);
+  rows.push(["Veranlagung", "__TEXT__" + (S.splitting ? "Splitting (Zusammenveranlagung)" : "Grundtarif")]);
+  if (S.splitting){
+    rows.push(["Gehalt Partner (Jahr 1)", S.partner1]);
+    rows.push(["Gehalt Partner (Folgejahr)", S.partner2]);
+  }
+  rows.push(["App-Version", "__TEXT__" + APP_VERSION + " (Stand " + APP_STAND + ")"]);
   r.jahre.forEach((j, idx) => {
     const jahrLabel = r.jahre.length > 1 ? " (Jahr " + (idx+1) + ")" : "";
     rows.push(["__SEC__", "Steuerjahr " + (idx+1) + (idx===1 ? " (Folgejahr)" : "")]);
@@ -446,9 +466,12 @@ function render(){
   rows.push(["Netto gesamt", r.netto]);
   rows.push(["Effektive Steuerlast", null]);
 
-  document.getElementById("details").innerHTML = rows.map(([lab, val]) => lab === "__SEC__"
-    ? '<tr class="sec"><td colspan="2">'+val+'</td></tr>'
-    : "<tr><td>"+lab+"</td><td>"+(val===null ? fmtPct(r.effekt) : fmtEur(val))+"</td></tr>").join("");
+  document.getElementById("details").innerHTML = rows.map(([lab, val]) => {
+    if (lab === "__SEC__") return '<tr class="sec"><td colspan="2">'+val+'</td></tr>';
+    const isText = typeof val === "string" && val.indexOf("__TEXT__") === 0;
+    const shown = isText ? val.slice(8) : (val === null ? fmtPct(r.effekt) : fmtEur(val));
+    return "<tr><td>"+lab+"</td><td>"+shown+"</td></tr>";
+  }).join("");
 }
 document.getElementById("appVersion").textContent = APP_VERSION;
 document.querySelectorAll(".appversion").forEach(el => el.textContent = APP_VERSION);
