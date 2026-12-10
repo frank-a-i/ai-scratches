@@ -138,7 +138,7 @@
 
     <div class="card">
       <h2>Top 3 Konstellationen</h2>
-      <p class="hint" style="margin:0 0 10px">Durchgerechnete Kombinationen aus Jahresverteilung und Altersvorsorgebeitrag mit der höchsten Steuerersparnis gegenüber dem Szenario ohne Verschiebung und ohne Vorsorgeaufwand. Vorsorgebeiträge sind eigene Zahlungen: ausgewiesen ist die Steuerentlastung, nicht der Vermögensvorteil.</p>
+      <p class="hint" style="margin:0 0 10px">Durchgerechnete Kombinationen aus Jahresverteilung und Altersvorsorgebeitrag mit der höchsten Steuerersparnis gegenüber dem Szenario ohne Verschiebung und ohne Vorsorgeaufwand. Maßstab ist die voraussichtlich anwendbare Belastung (mit bzw. ohne Fünftelregelung, siehe Statusmeldung). Vorsorgebeiträge sind eigene Zahlungen: ausgewiesen ist die Steuerentlastung, nicht der Vermögensvorteil.</p>
       <div id="top3"></div>
     </div>
 
@@ -253,13 +253,16 @@ function compute(i){
 }
 
 function top3(i){
-  const base = compute(Object.assign({}, i, {jahr2Pct: 0, vorsorge: 0})).t.steuer;
+  const jahresentgelt = 12 * (i.fsGehalt > 0 ? i.fsGehalt : i.nGehalt);
+  const fuenftelAnwendbar = jahresentgelt === 0 ? true : i.abfindung > jahresentgelt;
+  const metric = (x) => fuenftelAnwendbar ? x.t.steuer : x.t.steuerOhne;
+  const base = metric(compute(Object.assign({}, i, {jahr2Pct: 0, vorsorge: 0})));
   const grid = [0,5000,10000,15000,20000,27566];
   const out = [];
   for (let pct=0; pct<=100; pct+=10){
     for (const v of grid){
       if (pct===0 && v===0) continue;
-      const st = compute(Object.assign({}, i, {jahr2Pct: pct, vorsorge: v})).t.steuer;
+      const st = metric(compute(Object.assign({}, i, {jahr2Pct: pct, vorsorge: v})));
       out.push({pct: pct, vorsorge: v, steuer: st, ersparnis: base - st});
     }
   }
