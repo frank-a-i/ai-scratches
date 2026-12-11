@@ -874,5 +874,294 @@
       "complexity": "Zeit O(n) · Platz O(1)",
       "code": "def trap(height):\n    if not height:\n        return 0\n    l, r = 0, len(height) - 1\n    lm, rm = height[l], height[r]\n    water = 0\n    while l < r:\n        if lm < rm:\n            l += 1\n            lm = max(lm, height[l])\n            water += lm - height[l]\n        else:\n            r -= 1\n            rm = max(rm, height[r])\n            water += rm - height[r]\n    return water\n"
     }
+  },
+  {
+    "id": "palindrome-number",
+    "title": "Zahlen-Palindrom",
+    "icon": "🪞",
+    "date": "2026-12-11",
+    "diff": "Leicht",
+    "tags": [
+      "Mathematik",
+      "Zahlen"
+    ],
+    "fn": "is_palindrome",
+    "params": "x",
+    "sig": "def is_palindrome(x: int) -> bool",
+    "desc": "Gegeben ist eine ganze Zahl <code>x</code>. Gib <code>True</code> zurück, wenn <code>x</code> ein Palindrom ist, andernfalls <code>False</code>. Ein Palindrom liest sich vorwärts und rückwärts gleich. Negative Zahlen sind keine Palindrome, weil sich das Minuszeichen nicht mitdreht.",
+    "examples": [
+      "is_palindrome(121)   ->  True",
+      "is_palindrome(-121)  ->  False",
+      "is_palindrome(10)    ->  False"
+    ],
+    "starter": "def is_palindrome(x):\n    # Gib True oder False zurück\n    pass\n",
+    "tests": [
+      {
+        "input": [
+          121
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          -121
+        ],
+        "expected": false
+      },
+      {
+        "input": [
+          10
+        ],
+        "expected": false
+      },
+      {
+        "input": [
+          0
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          12321
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          1221
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          123421
+        ],
+        "expected": false
+      },
+      {
+        "input": [
+          1
+        ],
+        "expected": true
+      }
+    ],
+    "sol": {
+      "approach": "Kehre nur die hintere Hälfte der Zahl um: Solange rev < x ist, wird die letzte Ziffer von x abgetrennt und an rev angehängt (rev = rev * 10 + x % 10; x //= 10). Danach enthält rev die umgekehrte hintere Hälfte und x die vordere. Bei einer geraden Ziffernzahl vergleicht man beide Hälften direkt (x == rev); bei einer ungeraden Ziffernzahl fällt die mittlere Ziffer beim Vergleich weg (x == rev // 10). Negative Zahlen sowie Zahlen, die auf 0 enden (außer der 0 selbst), sind nie Palindrome. Ganz ohne String-Umwandlung.",
+      "complexity": "Zeit O(log10 x) · Platz O(1)",
+      "code": "def is_palindrome(x):\n    if x < 0 or (x % 10 == 0 and x != 0):\n        return False\n    rev = 0\n    while x > rev:\n        rev = rev * 10 + x % 10\n        x //= 10\n    return x == rev or x == rev // 10\n"
+    }
+  },
+  {
+    "id": "search-in-rotated-sorted-array",
+    "title": "Suche in rotiertem sortiertem Array",
+    "icon": "🔄",
+    "date": "2026-12-11",
+    "diff": "Mittel",
+    "tags": [
+      "Array",
+      "Binäre Suche"
+    ],
+    "fn": "search",
+    "params": "nums, target",
+    "sig": "def search(nums: list[int], target: int) -> int",
+    "desc": "Gegeben ist ein Array <code>nums</code>, das ursprünglich aufsteigend sortiert war und dann an einer unbekannten Stelle rotiert wurde. Beispiel: <code>[0, 1, 2, 4, 5, 6, 7]</code> wird durch Rotation zu <code>[4, 5, 6, 7, 0, 1, 2]</code>. Alle Werte sind eindeutig. Gib den Index von <code>target</code> zurück, oder <code>-1</code>, wenn <code>target</code> nicht vorkommt. Der Algorithmus muss in <code>O(log n)</code> laufen.",
+    "examples": [
+      "search([4, 5, 6, 7, 0, 1, 2], 0)  ->  4",
+      "search([4, 5, 6, 7, 0, 1, 2], 3)  ->  -1",
+      "search([1], 0)                    ->  -1"
+    ],
+    "starter": "def search(nums, target):\n    # Gib den Index von target zurück, oder -1\n    pass\n",
+    "tests": [
+      {
+        "input": [
+          [
+            4,
+            5,
+            6,
+            7,
+            0,
+            1,
+            2
+          ],
+          0
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            4,
+            5,
+            6,
+            7,
+            0,
+            1,
+            2
+          ],
+          3
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          [
+            1
+          ],
+          1
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            1
+          ],
+          0
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          [
+            5,
+            1,
+            3
+          ],
+          5
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            6,
+            7,
+            0,
+            1,
+            2,
+            4,
+            5
+          ],
+          6
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            3,
+            1
+          ],
+          1
+        ],
+        "expected": 1
+      }
+    ],
+    "sol": {
+      "approach": "Modifizierte binäre Suche: Um die Mitte m herum ist mindestens eine Hälfte immer sortiert. Prüfe mit nums[l] <= nums[m], ob die linke Hälfte sortiert ist. Ist sie sortiert und liegt target in ihrem Wertebereich (nums[l] <= target < nums[m]), suche links weiter, sonst rechts. Ist die linke Hälfte nicht sortiert, muss die rechte sortiert sein: liegt target dort (nums[m] < target <= nums[r]), suche rechts, sonst links. Der Suchraum halbiert sich in jedem Schritt.",
+      "complexity": "Zeit O(log n) · Platz O(1)",
+      "code": "def search(nums, target):\n    l, r = 0, len(nums) - 1\n    while l <= r:\n        m = (l + r) // 2\n        if nums[m] == target:\n            return m\n        if nums[l] <= nums[m]:\n            if nums[l] <= target < nums[m]:\n                r = m - 1\n            else:\n                l = m + 1\n        else:\n            if nums[m] < target <= nums[r]:\n                l = m + 1\n            else:\n                r = m - 1\n    return -1\n"
+    }
+  },
+  {
+    "id": "first-missing-positive",
+    "title": "Kleinste fehlende positive Zahl",
+    "icon": "🔍",
+    "date": "2026-12-11",
+    "diff": "Schwer",
+    "tags": [
+      "Array",
+      "In-Place"
+    ],
+    "fn": "first_missing_positive",
+    "params": "nums",
+    "sig": "def first_missing_positive(nums: list[int]) -> int",
+    "desc": "Gegeben ist ein unsortiertes Array <code>nums</code> mit ganzen Zahlen (negativ, 0 und positiv). Gib die kleinste positive ganze Zahl zurück, die in <code>nums</code> nicht vorkommt. Der Algorithmus soll in <code>O(n)</code> Zeit und <code>O(1)</code> zusätzlichem Platz laufen; das Eingabe-Array darf dabei verändert werden.",
+    "examples": [
+      "first_missing_positive([1, 2, 0])          ->  3",
+      "first_missing_positive([3, 4, -1, 1])       ->  2",
+      "first_missing_positive([7, 8, 9, 11, 12])  ->  1"
+    ],
+    "starter": "def first_missing_positive(nums):\n    # Gib die kleinste fehlende positive Zahl zurück\n    pass\n",
+    "tests": [
+      {
+        "input": [
+          [
+            1,
+            2,
+            0
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            3,
+            4,
+            -1,
+            1
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            7,
+            8,
+            9,
+            11,
+            12
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            1
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            2,
+            1
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            -5
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            1,
+            1
+          ]
+        ],
+        "expected": 2
+      }
+    ],
+    "sol": {
+      "approach": "Cyclic Sort (Index-Platzierung): Die Antwort liegt garantiert zwischen 1 und n + 1. Schiebe in einem Durchlauf jede Zahl v mit 1 <= v <= n auf den Index v - 1, indem du sie mit dem dort liegenden Element tauschst; wiederhole das pro Position, bis das Ziel sitzt. Duplikate und Werte außerhalb 1..n bleiben einfach liegen. Danach ist der erste Index i mit nums[i] != i + 1 die Antwort i + 1; sitzt jede Zahl richtig, ist die Antwort n + 1. Jedes Element wird höchstens konstant oft verschoben, der Zusatzplatz bleibt konstant.",
+      "complexity": "Zeit O(n) · Platz O(1)",
+      "code": "def first_missing_positive(nums):\n    n = len(nums)\n    for i in range(n):\n        while 1 <= nums[i] <= n and nums[nums[i] - 1] != nums[i]:\n            j = nums[i] - 1\n            nums[i], nums[j] = nums[j], nums[i]\n    for i in range(n):\n        if nums[i] != i + 1:\n            return i + 1\n    return n + 1\n"
+    }
   }
 ]
