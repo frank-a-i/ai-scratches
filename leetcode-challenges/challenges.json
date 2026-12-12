@@ -1163,5 +1163,299 @@
       "complexity": "Zeit O(n) · Platz O(1)",
       "code": "def first_missing_positive(nums):\n    n = len(nums)\n    for i in range(n):\n        while 1 <= nums[i] <= n and nums[nums[i] - 1] != nums[i]:\n            j = nums[i] - 1\n            nums[i], nums[j] = nums[j], nums[i]\n    for i in range(n):\n        if nums[i] != i + 1:\n            return i + 1\n    return n + 1\n"
     }
+  },
+  {
+    "id": "roman-to-integer",
+    "title": "Römische Zahl in Ganzzahl",
+    "icon": "🏛",
+    "date": "2026-12-12",
+    "diff": "Leicht",
+    "tags": [
+      "String",
+      "Mathematik",
+      "Hash-Map"
+    ],
+    "fn": "roman_to_int",
+    "params": "s",
+    "sig": "def roman_to_int(s: str) -> int",
+    "desc": "Gegeben ist ein String <code>s</code>, der eine römische Zahl enthält. Die Zeichen und Werte: <code>I = 1</code>, <code>V = 5</code>, <code>X = 10</code>, <code>L = 50</code>, <code>C = 100</code>, <code>D = 500</code>, <code>M = 1000</code>. Normalerweise werden die Werte addiert. Ausnahme: Steht ein kleineres Zeichen vor einem größeren, wird sein Wert abgezogen (<code>IV = 4</code>, <code>IX = 9</code>, <code>XL = 40</code>, <code>XC = 90</code>, <code>CD = 400</code>, <code>CM = 900</code>). Gib den ganzzahligen Wert der römischen Zahl zurück.",
+    "examples": [
+      "roman_to_int('III')     ->  3",
+      "roman_to_int('LVIII')   ->  58",
+      "roman_to_int('MCMXCIV') ->  1994"
+    ],
+    "starter": "def roman_to_int(s):\n    # Gib den Wert der roemischen Zahl zurueck\n    pass\n",
+    "tests": [
+      {
+        "input": [
+          "III"
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          "LVIII"
+        ],
+        "expected": 58
+      },
+      {
+        "input": [
+          "MCMXCIV"
+        ],
+        "expected": 1994
+      },
+      {
+        "input": [
+          "IX"
+        ],
+        "expected": 9
+      },
+      {
+        "input": [
+          "XL"
+        ],
+        "expected": 40
+      },
+      {
+        "input": [
+          "MMXXVI"
+        ],
+        "expected": 2026
+      }
+    ],
+    "sol": {
+      "approach": "Ein Durchlauf mit einer Wertetabelle: Addiere den Wert jedes Zeichens. Steht das Zeichen aber vor einem Zeichen mit größerem Wert (z. B. I vor V), wird sein Wert subtrahiert statt addiert. So werden alle sechs Subtraktionsfälle (IV, IX, XL, XC, CD, CM) korrekt behandelt, ohne sie einzeln aufzuzählen.",
+      "complexity": "Zeit O(n) · Platz O(1)",
+      "code": "def roman_to_int(s):\n    vals = {\"I\": 1, \"V\": 5, \"X\": 10, \"L\": 50, \"C\": 100, \"D\": 500, \"M\": 1000}\n    total = 0\n    for i, c in enumerate(s):\n        if i + 1 < len(s) and vals[c] < vals[s[i + 1]]:\n            total -= vals[c]\n        else:\n            total += vals[c]\n    return total\n"
+    }
+  },
+  {
+    "id": "number-of-islands",
+    "title": "Anzahl der Inseln",
+    "icon": "🏝",
+    "date": "2026-12-12",
+    "diff": "Mittel",
+    "tags": [
+      "Matrix",
+      "DFS",
+      "Graph"
+    ],
+    "fn": "num_islands",
+    "params": "grid",
+    "sig": "def num_islands(grid: list[list[str]]) -> int",
+    "desc": "Gegeben ist eine 2D-Map <code>grid</code> aus <code>'1'</code> (Land) und <code>'0'</code> (Wasser). Eine Insel ist eine Gruppe von Landfeldern, die horizontal oder vertikal verbunden sind (diagonal zählt nicht). Gib die Anzahl der Inseln in der Map zurück.",
+    "examples": [
+      "num_islands([['1','1','0','0'],['1','1','0','0'],['0','0','1','0'],['0','0','0','1']])  ->  3",
+      "num_islands([['1','0','1'],['0','0','0'],['1','0','1']])  ->  4",
+      "num_islands([['0']])  ->  0"
+    ],
+    "starter": "def num_islands(grid):\n    # Gib die Anzahl der Inseln zurueck\n    pass\n",
+    "tests": [
+      {
+        "input": [
+          [
+            [
+              "1",
+              "1",
+              "0",
+              "0"
+            ],
+            [
+              "1",
+              "1",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "1",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "1"
+            ]
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            [
+              "1",
+              "0",
+              "1"
+            ],
+            [
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "1",
+              "0",
+              "1"
+            ]
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            [
+              "1",
+              "1",
+              "0"
+            ],
+            [
+              "0",
+              "1",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "1"
+            ]
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            [
+              "1"
+            ]
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            [
+              "0"
+            ]
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": 0
+      }
+    ],
+    "sol": {
+      "approach": "Flood Fill mit Tiefensuche: Laufe über alle Felder. Jedes noch unbesuchte Landfeld ('1') gehört zu einer neuen Insel, erhöht den Zähler um 1 und startet eine Tiefensuche, die die gesamte verbundene Landmasse versenkt, indem jedes besuchte Feld auf '0' gesetzt wird. So wird jede Insel genau einmal gezählt. Die Suche läuft iterativ mit einem Stack, damit auch große Maps keine Rekursionsgrenze sprengen.",
+      "complexity": "Zeit O(m · n) · Platz O(m · n) im Worst Case",
+      "code": "def num_islands(grid):\n    if not grid:\n        return 0\n    rows, cols = len(grid), len(grid[0])\n    count = 0\n    for r in range(rows):\n        for c in range(cols):\n            if grid[r][c] == \"1\":\n                count += 1\n                grid[r][c] = \"0\"\n                stack = [(r, c)]\n                while stack:\n                    x, y = stack.pop()\n                    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):\n                        nx, ny = x + dx, y + dy\n                        if 0 <= nx < rows and 0 <= ny < cols and grid[nx][ny] == \"1\":\n                            grid[nx][ny] = \"0\"\n                            stack.append((nx, ny))\n    return count\n"
+    }
+  },
+  {
+    "id": "median-of-two-sorted-arrays",
+    "title": "Median zweier sortierter Arrays",
+    "icon": "📐",
+    "date": "2026-12-12",
+    "diff": "Schwer",
+    "tags": [
+      "Array",
+      "Binäre Suche"
+    ],
+    "fn": "find_median_sorted_arrays",
+    "params": "a, b",
+    "sig": "def find_median_sorted_arrays(a: list[int], b: list[int]) -> float",
+    "desc": "Gegeben sind zwei aufsteigend sortierte Arrays <code>a</code> (Größe m) und <code>b</code> (Größe n). Gib den Median aller m + n Elemente zurück. Bei gerader Gesamtzahl ist der Median der Durchschnitt der beiden mittleren Elemente. Der Algorithmus soll in <code>O(log(m + n))</code> laufen. Eines der Arrays darf leer sein, beide leer sind es nie.",
+    "examples": [
+      "find_median_sorted_arrays([1, 3], [2])      ->  2.0",
+      "find_median_sorted_arrays([1, 2], [3, 4])  ->  2.5",
+      "find_median_sorted_arrays([], [1])          ->  1.0"
+    ],
+    "starter": "def find_median_sorted_arrays(a, b):\n    # Gib den Median beider Arrays zurueck\n    pass\n",
+    "tests": [
+      {
+        "input": [
+          [
+            1,
+            3
+          ],
+          [
+            2
+          ]
+        ],
+        "expected": 2.0
+      },
+      {
+        "input": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        "expected": 2.5
+      },
+      {
+        "input": [
+          [],
+          [
+            1
+          ]
+        ],
+        "expected": 1.0
+      },
+      {
+        "input": [
+          [
+            2
+          ],
+          []
+        ],
+        "expected": 2.0
+      },
+      {
+        "input": [
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            7
+          ]
+        ],
+        "expected": 2.5
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          [
+            6
+          ]
+        ],
+        "expected": 3.5
+      }
+    ],
+    "sol": {
+      "approach": "Binäre Suche auf der Partition des kürzeren Arrays: Teile a so, dass i Elemente links liegen; b muss dann automatisch j = (m + n) // 2 - i Elemente links beisteuern, damit die linke Seite die halbe Gesamtmenge enthält. Die Partition ist korrekt, wenn das größte linke Element kleiner gleich dem kleinsten rechten Element ist (Randelemente als +/-unendlich). Ist a links zu groß, verschiebe i nach links, sonst nach rechts. Bei gerader Gesamtzahl ist der Median (max der Linken + min der Rechten) / 2, sonst min der Rechten. Die Binäre Suche läuft nur über das kürzere Array.",
+      "complexity": "Zeit O(log(min(m, n))) · Platz O(1)",
+      "code": "def find_median_sorted_arrays(a, b):\n    if len(a) > len(b):\n        a, b = b, a\n    m, n = len(a), len(b)\n    total = m + n\n    half = total // 2\n    lo, hi = 0, m\n    while lo <= hi:\n        i = (lo + hi) // 2\n        j = half - i\n        a_left = a[i - 1] if i > 0 else float(\"-inf\")\n        a_right = a[i] if i < m else float(\"inf\")\n        b_left = b[j - 1] if j > 0 else float(\"-inf\")\n        b_right = b[j] if j < n else float(\"inf\")\n        if a_left <= b_right and b_left <= a_right:\n            if total % 2:\n                return float(min(a_right, b_right))\n            return (max(a_left, b_left) + min(a_right, b_right)) / 2\n        if a_left > b_right:\n            hi = i - 1\n        else:\n            lo = i + 1\n"
+    }
   }
 ]
