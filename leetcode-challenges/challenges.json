@@ -1390,7 +1390,7 @@
             2
           ]
         ],
-        "expected": 2.0
+        "expected": 2
       },
       {
         "input": [
@@ -1412,7 +1412,7 @@
             1
           ]
         ],
-        "expected": 1.0
+        "expected": 1
       },
       {
         "input": [
@@ -1421,7 +1421,7 @@
           ],
           []
         ],
-        "expected": 2.0
+        "expected": 2
       },
       {
         "input": [
@@ -1456,6 +1456,342 @@
       "approach": "Binäre Suche auf der Partition des kürzeren Arrays: Teile a so, dass i Elemente links liegen; b muss dann automatisch j = (m + n) // 2 - i Elemente links beisteuern, damit die linke Seite die halbe Gesamtmenge enthält. Die Partition ist korrekt, wenn das größte linke Element kleiner gleich dem kleinsten rechten Element ist (Randelemente als +/-unendlich). Ist a links zu groß, verschiebe i nach links, sonst nach rechts. Bei gerader Gesamtzahl ist der Median (max der Linken + min der Rechten) / 2, sonst min der Rechten. Die Binäre Suche läuft nur über das kürzere Array.",
       "complexity": "Zeit O(log(min(m, n))) · Platz O(1)",
       "code": "def find_median_sorted_arrays(a, b):\n    if len(a) > len(b):\n        a, b = b, a\n    m, n = len(a), len(b)\n    total = m + n\n    half = total // 2\n    lo, hi = 0, m\n    while lo <= hi:\n        i = (lo + hi) // 2\n        j = half - i\n        a_left = a[i - 1] if i > 0 else float(\"-inf\")\n        a_right = a[i] if i < m else float(\"inf\")\n        b_left = b[j - 1] if j > 0 else float(\"-inf\")\n        b_right = b[j] if j < n else float(\"inf\")\n        if a_left <= b_right and b_left <= a_right:\n            if total % 2:\n                return float(min(a_right, b_right))\n            return (max(a_left, b_left) + min(a_right, b_right)) / 2\n        if a_left > b_right:\n            hi = i - 1\n        else:\n            lo = i + 1\n"
+    }
+  },
+  {
+    "id": "contains-duplicate",
+    "title": "Enthält Duplikat",
+    "icon": "🃏",
+    "date": "2026-12-13",
+    "diff": "Leicht",
+    "tags": [
+      "Array",
+      "Hash-Set"
+    ],
+    "fn": "contains_duplicate",
+    "params": "nums",
+    "sig": "def contains_duplicate(nums: list[int]) -> bool",
+    "desc": "Gegeben ist ein Array ganzer Zahlen <code>nums</code>. Gib <code>True</code> zurück, wenn irgendein Wert mindestens zweimal vorkommt, andernfalls <code>False</code>.",
+    "examples": [
+      "contains_duplicate([1, 2, 3, 1])        ->  True",
+      "contains_duplicate([1, 2, 3, 4])        ->  False",
+      "contains_duplicate([1, 1, 1, 3, 3, 4])  ->  True"
+    ],
+    "starter": "def contains_duplicate(nums):\n    # Gib True zurueck, wenn ein Wert doppelt vorkommt\n    pass\n",
+    "tests": [
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            1
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "input": [
+          [
+            1,
+            1,
+            1,
+            3,
+            3,
+            4,
+            2,
+            4,
+            2
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": false
+      },
+      {
+        "input": [
+          [
+            7
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "input": [
+          [
+            -100,
+            5,
+            -100
+          ]
+        ],
+        "expected": true
+      }
+    ],
+    "sol": {
+      "approach": "Hash-Set: Laufe einmal durch das Array und lege jede Zahl in ein Set. Kommt eine Zahl vor, die schon im Set liegt, gibt es ein Duplikat. Alternativ genügt der Einzeiler len(set(nums)) != len(nums): Ein Set streicht Duplikate, eine kürzere Menge bedeutet also, dass Werte doppelt vorkamen. Brute Force mit zwei Schleifen bräuchte O(n²).",
+      "complexity": "Zeit O(n) · Platz O(n)",
+      "code": "def contains_duplicate(nums):\n    return len(nums) != len(set(nums))\n"
+    }
+  },
+  {
+    "id": "jump-game",
+    "title": "Sprungspiel",
+    "icon": "🦘",
+    "date": "2026-12-13",
+    "diff": "Mittel",
+    "tags": [
+      "Array",
+      "Greedy"
+    ],
+    "fn": "can_jump",
+    "params": "nums",
+    "sig": "def can_jump(nums: list[int]) -> bool",
+    "desc": "Gegeben ist ein Array nicht-negativer Zahlen <code>nums</code>. Du startest am Index <code>0</code>. Von Index <code>i</code> kannst du bis zu <code>nums[i]</code> Schritte nach rechts springen. Gib <code>True</code> zurück, wenn du den letzten Index erreichen kannst, sonst <code>False</code>.",
+    "examples": [
+      "can_jump([2, 3, 1, 1, 4])  ->  True",
+      "can_jump([3, 2, 1, 0, 4])  ->  False",
+      "can_jump([0])              ->  True"
+    ],
+    "starter": "def can_jump(nums):\n    # Gib True zurueck, wenn der letzte Index erreichbar ist\n    pass\n",
+    "tests": [
+      {
+        "input": [
+          [
+            2,
+            3,
+            1,
+            1,
+            4
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          [
+            3,
+            2,
+            1,
+            0,
+            4
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "input": [
+          [
+            0
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          [
+            2,
+            0,
+            0
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          [
+            1,
+            0,
+            1
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "input": [
+          [
+            0,
+            2,
+            0
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "input": [
+          [
+            5,
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected": true
+      }
+    ],
+    "sol": {
+      "approach": "Greedy auf die maximale Reichweite: Halte in reach die am weitesten erreichbare Position. Bei jedem Index i gilt: Ist i > reach, ist die Position unerreichbar und die Antwort False. Sonst wird reach = max(reach, i + nums[i]). Läuft die Schleife durch, ist der letzte Index erreichbar und die Antwort True. Ein einzelner Durchlauf ersetzt die exponentielle Suche über alle Sprungkombinationen.",
+      "complexity": "Zeit O(n) · Platz O(1)",
+      "code": "def can_jump(nums):\n    reach = 0\n    for i, n in enumerate(nums):\n        if i > reach:\n            return False\n        reach = max(reach, i + n)\n    return True\n"
+    }
+  },
+  {
+    "id": "sliding-window-maximum",
+    "title": "Maximum im gleitenden Fenster",
+    "icon": "🪟",
+    "date": "2026-12-13",
+    "diff": "Schwer",
+    "tags": [
+      "Array",
+      "Deque",
+      "Sliding Window"
+    ],
+    "fn": "max_sliding_window",
+    "params": "nums, k",
+    "sig": "def max_sliding_window(nums: list[int], k: int) -> list[int]",
+    "desc": "Gegeben ist ein Array <code>nums</code> und eine Fenstergröße <code>k</code> (1 &lt;= k &lt;= len(nums)). Verschiebe ein Fenster der Größe <code>k</code> von links nach rechts, genau einmal pro Startposition, und gib eine Liste mit dem Maximum jedes Fensters zurück. Ein naiver Ansatz mit O(n · k) ist zu langsam für große Eingaben: Der Algorithmus soll in <code>O(n)</code> laufen.",
+    "examples": [
+      "max_sliding_window([1, 3, -1, -3, 5, 3, 6, 7], 3)  ->  [3, 3, 5, 5, 6, 7]",
+      "max_sliding_window([1], 1)                          ->  [1]",
+      "max_sliding_window([1, 3, 1, 2, 0, 5], 3)          ->  [3, 3, 2, 5]"
+    ],
+    "starter": "def max_sliding_window(nums, k):\n    # Gib die Maxima aller Fenster der Groesse k zurueck\n    pass\n",
+    "tests": [
+      {
+        "input": [
+          [
+            1,
+            3,
+            -1,
+            -3,
+            5,
+            3,
+            6,
+            7
+          ],
+          3
+        ],
+        "expected": [
+          3,
+          3,
+          5,
+          5,
+          6,
+          7
+        ]
+      },
+      {
+        "input": [
+          [
+            1
+          ],
+          1
+        ],
+        "expected": [
+          1
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            -1
+          ],
+          1
+        ],
+        "expected": [
+          1,
+          -1
+        ]
+      },
+      {
+        "input": [
+          [
+            9,
+            10,
+            9,
+            -7,
+            -4,
+            -8,
+            2,
+            -9
+          ],
+          3
+        ],
+        "expected": [
+          10,
+          10,
+          9,
+          -4,
+          2,
+          2
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            3,
+            1,
+            2,
+            0,
+            5
+          ],
+          3
+        ],
+        "expected": [
+          3,
+          3,
+          2,
+          5
+        ]
+      },
+      {
+        "input": [
+          [
+            -5,
+            -2,
+            -9
+          ],
+          2
+        ],
+        "expected": [
+          -2,
+          -2
+        ]
+      },
+      {
+        "input": [
+          [
+            4,
+            4,
+            4
+          ],
+          3
+        ],
+        "expected": [
+          4
+        ]
+      }
+    ],
+    "sol": {
+      "approach": "Monotone Deque (Double-Ended Queue) mit Indizes: Halte in der Deque die Indizes der Kandidaten für das Maximum, von vorn (größtes) nach hinten (kleinstes) fallend sortiert. Für jedes neue Element n: Entferne von hinten alle Indizes, deren Wert <= n ist, denn sie können für künftige Fenster nie wieder Maximum sein. Dann hänge i an. Entferne von vorn Indizes, die aus dem Fenster gefallen sind (Index <= i - k). Sobald das erste volle Fenster erreicht ist (i >= k - 1), ist nums[dq[0]] das Maximum des aktuellen Fensters. Jeder Index wird höchstens einmal angehängt und einmal entfernt, deshalb O(n) statt O(n · k).",
+      "complexity": "Zeit O(n) · Platz O(k)",
+      "code": "def max_sliding_window(nums, k):\n    from collections import deque\n    dq = deque()\n    out = []\n    for i, n in enumerate(nums):\n        while dq and nums[dq[-1]] <= n:\n            dq.pop()\n        dq.append(i)\n        if dq[0] <= i - k:\n            dq.popleft()\n        if i >= k - 1:\n            out.append(nums[dq[0]])\n    return out\n"
     }
   }
 ]
