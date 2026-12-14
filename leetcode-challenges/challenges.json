@@ -1793,5 +1793,237 @@
       "complexity": "Zeit O(n) · Platz O(k)",
       "code": "def max_sliding_window(nums, k):\n    from collections import deque\n    dq = deque()\n    out = []\n    for i, n in enumerate(nums):\n        while dq and nums[dq[-1]] <= n:\n            dq.pop()\n        dq.append(i)\n        if dq[0] <= i - k:\n            dq.popleft()\n        if i >= k - 1:\n            out.append(nums[dq[0]])\n    return out\n"
     }
+  },
+  {
+    "id": "binary-search",
+    "title": "Binäre Suche",
+    "icon": "🔍",
+    "date": "2026-12-14",
+    "diff": "Leicht",
+    "tags": [
+      "Array",
+      "Binärsuche",
+      "Two Pointers"
+    ],
+    "fn": "binary_search",
+    "params": "nums, target",
+    "sig": "def binary_search(nums: list[int], target: int) -> int",
+    "desc": "Gegeben ist ein aufsteigend sortiertes Array <code>nums</code> mit eindeutigen Zahlen und eine Zielzahl <code>target</code>. Gib den Index zurück, an dem <code>target</code> im Array steht. Kommt die Zahl nicht vor, gib <code>-1</code> zurück. Ein linearer Scan ist verboten – die Lösung muss in <code>O(log n)</code> laufen, also per binärer Suche: halbiere den Suchbereich in jedem Schritt.",
+    "examples": [
+      "binary_search([1, 3, 5, 7, 9, 11], 7) -> 3",
+      "binary_search([1, 3, 5, 7, 9, 11], 1) -> 0",
+      "binary_search([1, 3, 5, 7, 9, 11], 12) -> -1"
+    ],
+    "starter": "def binary_search(nums, target):\n    pass\n",
+    "tests": [
+      {
+        "input": [
+          [
+            1,
+            3,
+            5,
+            7,
+            9,
+            11
+          ],
+          7
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            1,
+            3,
+            5,
+            7,
+            9,
+            11
+          ],
+          1
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            1,
+            3,
+            5,
+            7,
+            9,
+            11
+          ],
+          12
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          [],
+          5
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          [
+            42
+          ],
+          42
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            42
+          ],
+          7
+        ],
+        "expected": -1
+      }
+    ],
+    "sol": {
+      "approach": "Klassische binäre Suche mit zwei Zeigern: lo markiert den Anfang, hi das Ende des Suchbereichs. Solange lo <= hi ist, prüfe das mittlere Element. Stimmt es mit target überein, ist der Index gefunden. Ist das Element kleiner, liegt target rechts (lo = mid + 1), sonst links (hi = mid - 1). Wird der Bereich leer, kommt target nicht vor und es wird -1 zurückgegeben. Der Suchbereich halbiert sich pro Schritt, deshalb ist die Laufzeit logarithmisch.",
+      "complexity": "Zeit O(log n) · Platz O(1)",
+      "code": "def binary_search(nums, target):\n    lo, hi = 0, len(nums) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if nums[mid] == target:\n            return mid\n        elif nums[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1\n"
+    }
+  },
+  {
+    "id": "longest-palindromic-substring",
+    "title": "Längstes palindromisches Teilwort",
+    "icon": "🔮",
+    "date": "2026-12-14",
+    "diff": "Mittel",
+    "tags": [
+      "String",
+      "Palindrom",
+      "Expandieren um Zentrum"
+    ],
+    "fn": "longest_palindrome",
+    "params": "s",
+    "sig": "def longest_palindrome(s: str) -> str",
+    "desc": "Gegeben ist ein String <code>s</code>. Gib das längste Teilwort zurück, das ein Palindrom ist (vorwärts wie rückwärts gleich gelesen). Gibt es mehrere equally lange Kandidaten, gib das am weitesten links liegende zurück. Für den leeren String gib den leeren String zurück. Erwartete Laufzeit: besser als <code>O(n³)</code> – expandiere um jedes mögliche Zentrum.",
+    "examples": [
+      "longest_palindrome('babad') -> 'bab'",
+      "longest_palindrome('cbbd') -> 'bb'",
+      "longest_palindrome('forgeeksskeegfor') -> 'geeksskeeg'"
+    ],
+    "starter": "def longest_palindrome(s):\n    pass\n",
+    "tests": [
+      {
+        "input": [
+          "babad"
+        ],
+        "expected": "bab"
+      },
+      {
+        "input": [
+          "cbbd"
+        ],
+        "expected": "bb"
+      },
+      {
+        "input": [
+          "a"
+        ],
+        "expected": "a"
+      },
+      {
+        "input": [
+          "ac"
+        ],
+        "expected": "a"
+      },
+      {
+        "input": [
+          "forgeeksskeegfor"
+        ],
+        "expected": "geeksskeeg"
+      },
+      {
+        "input": [
+          ""
+        ],
+        "expected": ""
+      }
+    ],
+    "sol": {
+      "approach": "Expandieren um Zentren: Jedes Palindrom hat ein Zentrum – entweder ein einzelner Buchstabe (ungerade Länge) oder die Lücke zwischen zwei Buchstaben (gerade Länge). Iteriere über alle Positionen i und expandiere von dort nach links und rechts, solange die Zeichen gleich sind. Merke das längste gefundene Palindrom. Da nur aktualisiert wird, wenn das Ergebnis echt länger ist, bleibt bei Gleichstand automatisch das linkeste. Es gibt 2n-1 Zentren, jedes kostet maximal O(n).",
+      "complexity": "Zeit O(n²) · Platz O(1)",
+      "code": "def longest_palindrome(s):\n    if not s:\n        return \"\"\n    start, end = 0, 0\n    def expand(l, r):\n        while l >= 0 and r < len(s) and s[l] == s[r]:\n            l -= 1\n            r += 1\n        return l + 1, r - 1\n    for i in range(len(s)):\n        l1, r1 = expand(i, i)\n        if r1 - l1 > end - start:\n            start, end = l1, r1\n        l2, r2 = expand(i, i + 1)\n        if r2 - l2 > end - start:\n            start, end = l2, r2\n    return s[start:end + 1]\n"
+    }
+  },
+  {
+    "id": "edit-distance",
+    "title": "Bearbeitungsdistanz (Levenshtein)",
+    "icon": "🧬",
+    "date": "2026-12-14",
+    "diff": "Schwer",
+    "tags": [
+      "String",
+      "Dynamische Programmierung",
+      "2D-DP"
+    ],
+    "fn": "min_edit_distance",
+    "params": "word1, word2",
+    "sig": "def min_edit_distance(word1: str, word2: str) -> int",
+    "desc": "Gegeben sind zwei Wörter <code>word1</code> und <code>word2</code>. Berechne die minimale Anzahl von Operationen, um <code>word1</code> in <code>word2</code> zu überführen. Erlaubt sind drei Operationen: ein Zeichen einfügen, ein Zeichen löschen, ein Zeichen ersetzen. Klassische DP-Aufgabe: <code>dp[i][j]</code> = minimale Distanz zwischen den ersten i Zeichen von word1 und den ersten j Zeichen von word2.",
+    "examples": [
+      "min_edit_distance('horse', 'ros') -> 3",
+      "min_edit_distance('intention', 'execution') -> 5",
+      "min_edit_distance('kitten', 'sitting') -> 3"
+    ],
+    "starter": "def min_edit_distance(word1, word2):\n    pass\n",
+    "tests": [
+      {
+        "input": [
+          "horse",
+          "ros"
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          "intention",
+          "execution"
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          "",
+          "abc"
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          "abc",
+          ""
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          "abc",
+          "abc"
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          "kitten",
+          "sitting"
+        ],
+        "expected": 3
+      }
+    ],
+    "sol": {
+      "approach": "Dynamische Programmierung mit einer Zeile: dp[i][j] ist die minimale Anzahl Operationen, um die ersten i Zeichen von word1 in die ersten j Zeichen von word2 umzuwandeln. Basisfälle: dp[0][j] = j (j Einfügungen) und dp[i][0] = i (i Löschungen). Stimmen die aktuellen Zeichen überein, wird dp[i][j] = dp[i-1][j-1], sonst 1 + das Minimum aus Ersetzen (dp[i-1][j-1]), Einfügen (dp[i][j-1]) und Löschen (dp[i-1][j]). Da jede Zeile nur von der vorherigen abhängt, reichen zwei rollierende Arrays. Das Ergebnis steht in dp[m][n].",
+      "complexity": "Zeit O(m·n) · Platz O(n)",
+      "code": "def min_edit_distance(word1, word2):\n    m, n = len(word1), len(word2)\n    prev = list(range(n + 1))\n    for i in range(1, m + 1):\n        curr = [i] + [0] * n\n        for j in range(1, n + 1):\n            if word1[i - 1] == word2[j - 1]:\n                curr[j] = prev[j - 1]\n            else:\n                curr[j] = 1 + min(prev[j - 1], prev[j], curr[j - 1])\n        prev = curr\n    return prev[n]\n"
+    }
   }
 ]
