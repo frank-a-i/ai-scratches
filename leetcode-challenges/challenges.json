@@ -1,2029 +1,2241 @@
 [
-  {
-    "id": "two-sum",
-    "title": "Two Sum",
-    "icon": "🎯",
-    "date": "2026-12-10",
-    "diff": "Leicht",
-    "tags": [
-      "Array",
-      "Hash-Map"
-    ],
-    "fn": "two_sum",
-    "params": "nums, target",
-    "sig": "def two_sum(nums: list[int], target: int) -> list[int]",
-    "desc": "Gegeben sind ein Array ganzer Zahlen <code>nums</code> und eine ganze Zahl <code>target</code>. Gib die Indizes der beiden Zahlen zurück, deren Summe <code>target</code> ergibt. Es gibt genau eine Lösung, dasselbe Element darf nicht zweimal verwendet werden.",
-    "examples": [
-      "two_sum([2, 7, 11, 15], 9)  ->  [0, 1]",
-      "two_sum([3, 2, 4], 6)       ->  [1, 2]",
-      "two_sum([3, 3], 6)          ->  [0, 1]"
-    ],
-    "starter": "def two_sum(nums, target):\n    # Gib die Indizes [i, j] zurück\n    pass\n",
-    "tests": [
-      {
-        "input": [
-          [
-            2,
-            7,
-            11,
-            15
-          ],
-          9
+    {
+        "id": "two-sum",
+        "title": "Two Sum",
+        "icon": "🎯",
+        "date": "2026-12-10",
+        "diff": "Leicht",
+        "tags": [
+            "Array",
+            "Hash-Map"
         ],
-        "expected": [
-          0,
-          1
-        ]
-      },
-      {
-        "input": [
-          [
-            3,
-            2,
-            4
-          ],
-          6
+        "fn": "two_sum",
+        "params": "nums, target",
+        "sig": "def two_sum(nums: list[int], target: int) -> list[int]",
+        "desc": "Gegeben sind ein Array ganzer Zahlen <code>nums</code> und eine ganze Zahl <code>target</code>. Gib die Indizes der beiden Zahlen zurück, deren Summe <code>target</code> ergibt. Es gibt genau eine Lösung, dasselbe Element darf nicht zweimal verwendet werden.",
+        "examples": [
+            "two_sum([2, 7, 11, 15], 9)  ->  [0, 1]",
+            "two_sum([3, 2, 4], 6)       ->  [1, 2]",
+            "two_sum([3, 3], 6)          ->  [0, 1]"
         ],
-        "expected": [
-          1,
-          2
-        ]
-      },
-      {
-        "input": [
-          [
-            3,
-            3
-          ],
-          6
+        "starter": "def two_sum(nums, target):\n    # Gib die Indizes [i, j] zurück\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    [
+                        2,
+                        7,
+                        11,
+                        15
+                    ],
+                    9
+                ],
+                "expected": [
+                    0,
+                    1
+                ]
+            },
+            {
+                "input": [
+                    [
+                        3,
+                        2,
+                        4
+                    ],
+                    6
+                ],
+                "expected": [
+                    1,
+                    2
+                ]
+            },
+            {
+                "input": [
+                    [
+                        3,
+                        3
+                    ],
+                    6
+                ],
+                "expected": [
+                    0,
+                    1
+                ]
+            },
+            {
+                "input": [
+                    [
+                        1,
+                        5,
+                        3,
+                        7,
+                        2
+                    ],
+                    9
+                ],
+                "expected": [
+                    3,
+                    4
+                ]
+            },
+            {
+                "input": [
+                    [
+                        -3,
+                        4,
+                        3,
+                        90
+                    ],
+                    0
+                ],
+                "expected": [
+                    0,
+                    2
+                ]
+            },
+            {
+                "input": [
+                    [
+                        100,
+                        2,
+                        34,
+                        5,
+                        9,
+                        15
+                    ],
+                    17
+                ],
+                "expected": [
+                    1,
+                    5
+                ]
+            }
         ],
-        "expected": [
-          0,
-          1
-        ]
-      },
-      {
-        "input": [
-          [
-            1,
-            5,
-            3,
-            7,
-            2
-          ],
-          9
+        "sol": {
+            "approach": "Ein Durchlauf mit einer Hash-Map: Merke zu jeder gesehenen Zahl ihren Index. Prüfe bei jeder Zahl, ob der Partner (target - n) schon gesehen wurde. Sobald ja, gib beide Indizes zurück. Aus Brute Force O(n²) wird so ein linearer Lauf.",
+            "complexity": "Zeit O(n) · Platz O(n)",
+            "code": "def two_sum(nums, target):\n    seen = {}\n    for i, n in enumerate(nums):\n        if target - n in seen:\n            return [seen[target - n], i]\n        seen[n] = i\n    return []\n"
+        }
+    },
+    {
+        "id": "valid-parentheses",
+        "title": "Valid Parentheses",
+        "icon": "⚖",
+        "date": "2026-12-10",
+        "diff": "Leicht",
+        "tags": [
+            "String",
+            "Stack"
         ],
-        "expected": [
-          3,
-          4
-        ]
-      },
-      {
-        "input": [
-          [
-            -3,
-            4,
-            3,
-            90
-          ],
-          0
+        "fn": "is_valid",
+        "params": "s",
+        "sig": "def is_valid(s: str) -> bool",
+        "desc": "Gegeben ist ein String <code>s</code>, der nur die Zeichen <code>()[]{}</code> enthält. Prüfe, ob der String gültig ist: Klammern müssen in der richtigen Reihenfolge geschlossen werden, und jede öffnende Klammer wird von einer Klammer desselben Typs geschlossen. Gib <code>True</code> oder <code>False</code> zurück.",
+        "examples": [
+            "is_valid('()')       ->  True",
+            "is_valid('()[]{}')   ->  True",
+            "is_valid('(]')       ->  False"
         ],
-        "expected": [
-          0,
-          2
-        ]
-      },
-      {
-        "input": [
-          [
-            100,
-            2,
-            34,
-            5,
-            9,
-            15
-          ],
-          17
+        "starter": "def is_valid(s):\n    # Gib True oder False zurück\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    "()"
+                ],
+                "expected": true
+            },
+            {
+                "input": [
+                    "()[]{}"
+                ],
+                "expected": true
+            },
+            {
+                "input": [
+                    "(]"
+                ],
+                "expected": false
+            },
+            {
+                "input": [
+                    "([)]"
+                ],
+                "expected": false
+            },
+            {
+                "input": [
+                    "{[]}"
+                ],
+                "expected": true
+            },
+            {
+                "input": [
+                    ""
+                ],
+                "expected": true
+            },
+            {
+                "input": [
+                    "]"
+                ],
+                "expected": false
+            },
+            {
+                "input": [
+                    "([{}])"
+                ],
+                "expected": true
+            }
         ],
-        "expected": [
-          1,
-          5
-        ]
-      }
-    ],
-    "sol": {
-      "approach": "Ein Durchlauf mit einer Hash-Map: Merke zu jeder gesehenen Zahl ihren Index. Prüfe bei jeder Zahl, ob der Partner (target - n) schon gesehen wurde. Sobald ja, gib beide Indizes zurück. Aus Brute Force O(n²) wird so ein linearer Lauf.",
-      "complexity": "Zeit O(n) · Platz O(n)",
-      "code": "def two_sum(nums, target):\n    seen = {}\n    for i, n in enumerate(nums):\n        if target - n in seen:\n            return [seen[target - n], i]\n        seen[n] = i\n    return []\n"
+        "sol": {
+            "approach": "Stack: Lege jede öffnende Klammer auf den Stack. Bei einer schließenden Klammer muss das oberste Element die passende öffnende Klammer sein (pop), sonst ist der String ungültig. Ein leerer Stack am Ende bedeutet gültig.",
+            "complexity": "Zeit O(n) · Platz O(n)",
+            "code": "def is_valid(s):\n    pairs = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\n    stack = []\n    for c in s:\n        if c in \"([{\":\n            stack.append(c)\n        elif c in pairs:\n            if not stack or stack.pop() != pairs[c]:\n                return False\n    return not stack\n"
+        }
+    },
+    {
+        "id": "maximum-subarray",
+        "title": "Maximum Subarray",
+        "icon": "📊",
+        "date": "2026-12-10",
+        "diff": "Mittel",
+        "tags": [
+            "Array",
+            "Dynamische Programmierung"
+        ],
+        "fn": "max_sub_array",
+        "params": "nums",
+        "sig": "def max_sub_array(nums: list[int]) -> int",
+        "desc": "Gegeben ist ein Array ganzer Zahlen <code>nums</code>. Finde den zusammenhängenden Teilarray mit der größten Summe und gib diese Summe zurück. Ein Teilarray besteht aus mindestens einem Element.",
+        "examples": [
+            "max_sub_array([-2, 1, -3, 4, -1, 2, 1, -5, 4])  ->  6",
+            "max_sub_array([1])                              ->  1",
+            "max_sub_array([5, 4, -1, 7, 8])                 ->  23"
+        ],
+        "starter": "def max_sub_array(nums):\n    # Gib die groesste Teilsumme zurück\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    [
+                        -2,
+                        1,
+                        -3,
+                        4,
+                        -1,
+                        2,
+                        1,
+                        -5,
+                        4
+                    ]
+                ],
+                "expected": 6
+            },
+            {
+                "input": [
+                    [
+                        1
+                    ]
+                ],
+                "expected": 1
+            },
+            {
+                "input": [
+                    [
+                        5,
+                        4,
+                        -1,
+                        7,
+                        8
+                    ]
+                ],
+                "expected": 23
+            },
+            {
+                "input": [
+                    [
+                        -1
+                    ]
+                ],
+                "expected": -1
+            },
+            {
+                "input": [
+                    [
+                        -2,
+                        -1
+                    ]
+                ],
+                "expected": -1
+            },
+            {
+                "input": [
+                    [
+                        -5,
+                        -2,
+                        -8,
+                        -1
+                    ]
+                ],
+                "expected": -1
+            },
+            {
+                "input": [
+                    [
+                        0,
+                        0,
+                        0
+                    ]
+                ],
+                "expected": 0
+            }
+        ],
+        "sol": {
+            "approach": "Kadanes Algorithmus: Laufe einmal durch und halte die beste Summe eines Teilarrays, das am aktuellen Element endet (cur = max(n, cur + n)). Ein negativer Präfix lohnt sich nie, man wirft ihn weg. Das Maximum über alle cur ist die Antwort.",
+            "complexity": "Zeit O(n) · Platz O(1)",
+            "code": "def max_sub_array(nums):\n    best = cur = nums[0]\n    for n in nums[1:]:\n        cur = max(n, cur + n)\n        best = max(best, cur)\n    return best\n"
+        }
+    },
+    {
+        "id": "longest-substring",
+        "title": "Längster Teilstring ohne Wiederholung",
+        "icon": "🔤",
+        "date": "2026-12-10",
+        "diff": "Mittel",
+        "tags": [
+            "String",
+            "Sliding Window"
+        ],
+        "fn": "length_of_longest_substring",
+        "params": "s",
+        "sig": "def length_of_longest_substring(s: str) -> int",
+        "desc": "Gegeben ist ein String <code>s</code>. Gib die Länge des längsten Teilstrings ohne wiederholte Zeichen zurück.",
+        "examples": [
+            "length_of_longest_substring('abcabcbb')  ->  3",
+            "length_of_longest_substring('bbbbb')     ->  1",
+            "length_of_longest_substring('pwwkew')   ->  3"
+        ],
+        "starter": "def length_of_longest_substring(s):\n    # Gib die Laenge des laengsten Teilstrings ohne Wiederholung zurück\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    "abcabcbb"
+                ],
+                "expected": 3
+            },
+            {
+                "input": [
+                    "bbbbb"
+                ],
+                "expected": 1
+            },
+            {
+                "input": [
+                    "pwwkew"
+                ],
+                "expected": 3
+            },
+            {
+                "input": [
+                    ""
+                ],
+                "expected": 0
+            },
+            {
+                "input": [
+                    "au"
+                ],
+                "expected": 2
+            },
+            {
+                "input": [
+                    "dvdf"
+                ],
+                "expected": 3
+            },
+            {
+                "input": [
+                    "tmmzuxt"
+                ],
+                "expected": 5
+            }
+        ],
+        "sol": {
+            "approach": "Sliding Window mit einer Map der letzten Positionen: Merke für jedes Zeichen seinen zuletzt gesehenen Index. Liegt ein wiederholtes Zeichen innerhalb des aktuellen Fensters, springe der Fensterstart direkt hinter das alte Vorkommen. Die maximale Fensterlänge ist die Antwort.",
+            "complexity": "Zeit O(n) · Platz O(k), k = Alphabetgröße",
+            "code": "def length_of_longest_substring(s):\n    last = {}\n    start = best = 0\n    for i, c in enumerate(s):\n        if c in last and last[c] >= start:\n            start = last[c] + 1\n        last[c] = i\n        best = max(best, i - start + 1)\n    return best\n"
+        }
+    },
+    {
+        "id": "product-except-self",
+        "title": "Product of Array Except Self",
+        "icon": "✖",
+        "date": "2026-12-10",
+        "diff": "Mittel",
+        "tags": [
+            "Array",
+            "Präfix/Suffix"
+        ],
+        "fn": "product_except_self",
+        "params": "nums",
+        "sig": "def product_except_self(nums: list[int]) -> list[int]",
+        "desc": "Gegeben ist ein Array <code>nums</code>. Gib ein Array <code>answer</code> zurück, in dem <code>answer[i]</code> das Produkt aller Elemente von <code>nums</code> außer <code>nums[i]</code> ist. Löse es ohne Division und in O(n).",
+        "examples": [
+            "product_except_self([1, 2, 3, 4])        ->  [24, 12, 8, 6]",
+            "product_except_self([-1, 1, 0, -3, 3])  ->  [0, 0, 9, 0, 0]"
+        ],
+        "starter": "def product_except_self(nums):\n    # Gib das Produkt-Array zurück, ohne Division\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    [
+                        1,
+                        2,
+                        3,
+                        4
+                    ]
+                ],
+                "expected": [
+                    24,
+                    12,
+                    8,
+                    6
+                ]
+            },
+            {
+                "input": [
+                    [
+                        -1,
+                        1,
+                        0,
+                        -3,
+                        3
+                    ]
+                ],
+                "expected": [
+                    0,
+                    0,
+                    9,
+                    0,
+                    0
+                ]
+            },
+            {
+                "input": [
+                    [
+                        2,
+                        3
+                    ]
+                ],
+                "expected": [
+                    3,
+                    2
+                ]
+            },
+            {
+                "input": [
+                    [
+                        1,
+                        1,
+                        1,
+                        1
+                    ]
+                ],
+                "expected": [
+                    1,
+                    1,
+                    1,
+                    1
+                ]
+            },
+            {
+                "input": [
+                    [
+                        0,
+                        0
+                    ]
+                ],
+                "expected": [
+                    0,
+                    0
+                ]
+            },
+            {
+                "input": [
+                    [
+                        -2,
+                        4,
+                        -5
+                    ]
+                ],
+                "expected": [
+                    -20,
+                    10,
+                    -8
+                ]
+            }
+        ],
+        "sol": {
+            "approach": "Zwei Durchläufe ohne Division: Erst vorwärts die Präfix-Produkte (Produkt aller Elemente links von i) ins Ergebnis-Array schreiben, dann rückwärts mit einem laufenden Suffix-Produkt (alles rechts von i) multiplizieren.",
+            "complexity": "Zeit O(n) · Platz O(1) (außer Ausgabe)",
+            "code": "def product_except_self(nums):\n    n = len(nums)\n    answer = [1] * n\n    pref = 1\n    for i in range(n):\n        answer[i] = pref\n        pref *= nums[i]\n    suf = 1\n    for i in range(n - 1, -1, -1):\n        answer[i] *= suf\n        suf *= nums[i]\n    return answer\n"
+        }
+    },
+    {
+        "id": "coin-change",
+        "title": "Coin Change",
+        "icon": "🪙",
+        "date": "2026-12-10",
+        "diff": "Schwer",
+        "tags": [
+            "Dynamische Programmierung",
+            "Array"
+        ],
+        "fn": "coin_change",
+        "params": "coins, amount",
+        "sig": "def coin_change(coins: list[int], amount: int) -> int",
+        "desc": "Gegeben sind Nennwerte <code>coins</code> und ein Betrag <code>amount</code>. Du hast unendlich viele Münzen jedes Nennwerts. Gib die kleinste Anzahl Münzen zurück, die den Betrag exakt ergibt, oder <code>-1</code>, wenn es unmöglich ist.",
+        "examples": [
+            "coin_change([1, 2, 5], 11)  ->  3  (5 + 5 + 1)",
+            "coin_change([2], 3)         ->  -1",
+            "coin_change([1], 0)         ->  0"
+        ],
+        "starter": "def coin_change(coins, amount):\n    # Gib die minimale Muenzzahl oder -1 zurück\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    [
+                        1,
+                        2,
+                        5
+                    ],
+                    11
+                ],
+                "expected": 3
+            },
+            {
+                "input": [
+                    [
+                        2
+                    ],
+                    3
+                ],
+                "expected": -1
+            },
+            {
+                "input": [
+                    [
+                        1
+                    ],
+                    0
+                ],
+                "expected": 0
+            },
+            {
+                "input": [
+                    [
+                        1,
+                        3,
+                        4
+                    ],
+                    6
+                ],
+                "expected": 2
+            },
+            {
+                "input": [
+                    [
+                        5,
+                        7
+                    ],
+                    11
+                ],
+                "expected": -1
+            },
+            {
+                "input": [
+                    [
+                        186,
+                        419,
+                        83,
+                        408
+                    ],
+                    6249
+                ],
+                "expected": 20
+            }
+        ],
+        "sol": {
+            "approach": "Bottom-up-DP über die Beträge: dp[a] = minimale Münzzahl für Betrag a. Initialisiere dp[0] = 0 und alles andere mit amount + 1 als 'unendlich'. Für jeden Betrag und jede Münze c gilt dp[a] = min(dp[a], dp[a - c] + 1). Bleibt dp[amount] größer als amount, ist der Betrag nicht darstellbar → -1.",
+            "complexity": "Zeit O(amount · n) · Platz O(amount)",
+            "code": "def coin_change(coins, amount):\n    dp = [0] + [amount + 1] * amount\n    for a in range(1, amount + 1):\n        for c in coins:\n            if c <= a:\n                dp[a] = min(dp[a], dp[a - c] + 1)\n    return dp[amount] if dp[amount] <= amount else -1\n"
+        }
+    },
+    {
+        "id": "best-time-to-buy-and-sell-stock",
+        "title": "Bester Zeitpunkt für Aktienkauf und -verkauf",
+        "icon": "📈",
+        "date": "2026-12-10",
+        "diff": "Leicht",
+        "tags": [
+            "Array",
+            "Greedy"
+        ],
+        "fn": "max_profit",
+        "params": "prices",
+        "sig": "def max_profit(prices: list[int]) -> int",
+        "desc": "Gegeben ist ein Array <code>prices</code>, wobei <code>prices[i]</code> der Preis einer Aktie am Tag <code>i</code> ist. Du kaufst an einem Tag und verkaufst an einem späteren Tag. Gib den maximalen Gewinn zurück, den du erzielen kannst. Ist kein Gewinn möglich, gib <code>0</code> zurück.",
+        "examples": [
+            "max_profit([7, 1, 5, 3, 6, 4])  ->  5",
+            "max_profit([7, 6, 4, 3, 1])  ->  0",
+            "max_profit([2, 4, 1])  ->  2"
+        ],
+        "starter": "def max_profit(prices):\n    # Gib den maximalen Gewinn zurück\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    [
+                        7,
+                        1,
+                        5,
+                        3,
+                        6,
+                        4
+                    ]
+                ],
+                "expected": 5
+            },
+            {
+                "input": [
+                    [
+                        7,
+                        6,
+                        4,
+                        3,
+                        1
+                    ]
+                ],
+                "expected": 0
+            },
+            {
+                "input": [
+                    [
+                        2,
+                        4,
+                        1
+                    ]
+                ],
+                "expected": 2
+            },
+            {
+                "input": [
+                    [
+                        1
+                    ]
+                ],
+                "expected": 0
+            },
+            {
+                "input": [
+                    []
+                ],
+                "expected": 0
+            },
+            {
+                "input": [
+                    [
+                        3,
+                        3,
+                        3
+                    ]
+                ],
+                "expected": 0
+            },
+            {
+                "input": [
+                    [
+                        2,
+                        1,
+                        2,
+                        1,
+                        0,
+                        5,
+                        3
+                    ]
+                ],
+                "expected": 5
+            }
+        ],
+        "sol": {
+            "approach": "Ein einziger Durchlauf: Merke dir den bisher niedrigsten Preis (lo). Bei jedem Preis prüfst du, ob der Verkauf jetzt den bisher besten Gewinn liefert (p - lo). Da der Tiefpunkt immer vor dem Verkauf liegt, genügt ein linearer Lauf statt der Brute-Force-Suche über alle Tagespaare mit O(n²).",
+            "complexity": "Zeit O(n) · Platz O(1)",
+            "code": "def max_profit(prices):\n    best = 0\n    lo = float(\"inf\")\n    for p in prices:\n        if p < lo:\n            lo = p\n        elif p - lo > best:\n            best = p - lo\n    return best\n"
+        }
+    },
+    {
+        "id": "container-with-most-water",
+        "title": "Behälter mit dem meisten Wasser",
+        "icon": "🪣",
+        "date": "2026-12-10",
+        "diff": "Mittel",
+        "tags": [
+            "Array",
+            "Zwei Zeiger"
+        ],
+        "fn": "max_area",
+        "params": "height",
+        "sig": "def max_area(height: list[int]) -> int",
+        "desc": "Gegeben ist ein Array <code>height</code> mit n nicht-negativen Zahlen. Jede Zahl ist die Höhe einer senkrechten Linie an der Position <code>i</code>. Wähle zwei Linien an den Positionen <code>i</code> und <code>j</code> (mit <code>i &lt; j</code>), die zusammen mit der x-Achse einen Behälter bilden. Der Behälter hält Wasser bis zur Höhe <code>min(height[i], height[j])</code> und hat die Breite <code>j - i</code>. Gib das maximale Wasservolumen zurück, das ein Behälter speichern kann.",
+        "examples": [
+            "max_area([1, 8, 6, 2, 5, 4, 8, 3, 7])  ->  49",
+            "max_area([1, 1])  ->  1",
+            "max_area([4, 3, 2, 1, 4])  ->  16"
+        ],
+        "starter": "def max_area(height):\n    # Gib das maximale Wasservolumen zurück\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    [
+                        1,
+                        8,
+                        6,
+                        2,
+                        5,
+                        4,
+                        8,
+                        3,
+                        7
+                    ]
+                ],
+                "expected": 49
+            },
+            {
+                "input": [
+                    [
+                        1,
+                        1
+                    ]
+                ],
+                "expected": 1
+            },
+            {
+                "input": [
+                    [
+                        4,
+                        3,
+                        2,
+                        1,
+                        4
+                    ]
+                ],
+                "expected": 16
+            },
+            {
+                "input": [
+                    [
+                        1,
+                        2,
+                        1
+                    ]
+                ],
+                "expected": 2
+            },
+            {
+                "input": [
+                    [
+                        2,
+                        3,
+                        4,
+                        5,
+                        6
+                    ]
+                ],
+                "expected": 9
+            },
+            {
+                "input": [
+                    [
+                        1,
+                        2,
+                        4,
+                        3
+                    ]
+                ],
+                "expected": 4
+            }
+        ],
+        "sol": {
+            "approach": "Zwei Zeiger, einer links, einer rechts. Die Breite j - i ist am Anfang maximal und schrumpft bei jedem Schritt. Der Bereich kann sich nur noch verbessern, wenn die begrenzende (kleinere) Seite höher wird: Bewege deshalb immer den Zeiger auf der kleineren Seite nach innen. Keine bessere Lösung wird übersprungen, denn bei fixierter kleinerer Seite kann der Bereich nicht wachsen.",
+            "complexity": "Zeit O(n) · Platz O(1)",
+            "code": "def max_area(height):\n    l, r = 0, len(height) - 1\n    best = 0\n    while l < r:\n        h = min(height[l], height[r])\n        best = max(best, h * (r - l))\n        if height[l] < height[r]:\n            l += 1\n        else:\n            r -= 1\n    return best\n"
+        }
+    },
+    {
+        "id": "trapping-rain-water",
+        "title": "Regenwasser auffangen",
+        "icon": "💧",
+        "date": "2026-12-10",
+        "diff": "Schwer",
+        "tags": [
+            "Array",
+            "Zwei Zeiger",
+            "Präfix-Maximum"
+        ],
+        "fn": "trap",
+        "params": "height",
+        "sig": "def trap(height: list[int]) -> int",
+        "desc": "Gegeben ist ein Array <code>height</code> nicht-negativer Zahlen, das ein Höhenprofil darstellt. Die Breite jeder Säule ist 1. Nach einem Regen bleibt Wasser in den Vertiefungen des Profils stehen. Berechne, wie viele Wassereinheiten insgesamt über dem Profil gefangen werden, und gib diese Anzahl zurück.",
+        "examples": [
+            "trap([0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1])  ->  6",
+            "trap([4, 2, 0, 3, 2, 5])  ->  9",
+            "trap([3, 0, 2])  ->  2"
+        ],
+        "starter": "def trap(height):\n    # Gib die Menge des gefangenen Wassers zurück\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    [
+                        0,
+                        1,
+                        0,
+                        2,
+                        1,
+                        0,
+                        1,
+                        3,
+                        2,
+                        1,
+                        2,
+                        1
+                    ]
+                ],
+                "expected": 6
+            },
+            {
+                "input": [
+                    [
+                        4,
+                        2,
+                        0,
+                        3,
+                        2,
+                        5
+                    ]
+                ],
+                "expected": 9
+            },
+            {
+                "input": [
+                    []
+                ],
+                "expected": 0
+            },
+            {
+                "input": [
+                    [
+                        5
+                    ]
+                ],
+                "expected": 0
+            },
+            {
+                "input": [
+                    [
+                        3,
+                        0,
+                        2
+                    ]
+                ],
+                "expected": 2
+            },
+            {
+                "input": [
+                    [
+                        2,
+                        0,
+                        2
+                    ]
+                ],
+                "expected": 2
+            },
+            {
+                "input": [
+                    [
+                        1,
+                        2,
+                        3,
+                        4
+                    ]
+                ],
+                "expected": 0
+            }
+        ],
+        "sol": {
+            "approach": "Zwei Zeiger von beiden Enden mit laufenden Maximums lm (links) und rm (rechts). Über einer Position steht min(lm, rm) - height[i] Wasser. Die Seite mit dem kleineren Maximum begrenzt das Wasser, deshalb arbeitet man bei jedem Schritt diese Seite um eine Position ab, aktualisiert ihr Maximum und summiert das Wasser direkt auf, ganz ohne zusätzliche Arrays für Präfix-Maxima.",
+            "complexity": "Zeit O(n) · Platz O(1)",
+            "code": "def trap(height):\n    if not height:\n        return 0\n    l, r = 0, len(height) - 1\n    lm, rm = height[l], height[r]\n    water = 0\n    while l < r:\n        if lm < rm:\n            l += 1\n            lm = max(lm, height[l])\n            water += lm - height[l]\n        else:\n            r -= 1\n            rm = max(rm, height[r])\n            water += rm - height[r]\n    return water\n"
+        }
+    },
+    {
+        "id": "palindrome-number",
+        "title": "Zahlen-Palindrom",
+        "icon": "🪞",
+        "date": "2026-12-11",
+        "diff": "Leicht",
+        "tags": [
+            "Mathematik",
+            "Zahlen"
+        ],
+        "fn": "is_palindrome",
+        "params": "x",
+        "sig": "def is_palindrome(x: int) -> bool",
+        "desc": "Gegeben ist eine ganze Zahl <code>x</code>. Gib <code>True</code> zurück, wenn <code>x</code> ein Palindrom ist, andernfalls <code>False</code>. Ein Palindrom liest sich vorwärts und rückwärts gleich. Negative Zahlen sind keine Palindrome, weil sich das Minuszeichen nicht mitdreht.",
+        "examples": [
+            "is_palindrome(121)   ->  True",
+            "is_palindrome(-121)  ->  False",
+            "is_palindrome(10)    ->  False"
+        ],
+        "starter": "def is_palindrome(x):\n    # Gib True oder False zurück\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    121
+                ],
+                "expected": true
+            },
+            {
+                "input": [
+                    -121
+                ],
+                "expected": false
+            },
+            {
+                "input": [
+                    10
+                ],
+                "expected": false
+            },
+            {
+                "input": [
+                    0
+                ],
+                "expected": true
+            },
+            {
+                "input": [
+                    12321
+                ],
+                "expected": true
+            },
+            {
+                "input": [
+                    1221
+                ],
+                "expected": true
+            },
+            {
+                "input": [
+                    123421
+                ],
+                "expected": false
+            },
+            {
+                "input": [
+                    1
+                ],
+                "expected": true
+            }
+        ],
+        "sol": {
+            "approach": "Kehre nur die hintere Hälfte der Zahl um: Solange rev < x ist, wird die letzte Ziffer von x abgetrennt und an rev angehängt (rev = rev * 10 + x % 10; x //= 10). Danach enthält rev die umgekehrte hintere Hälfte und x die vordere. Bei einer geraden Ziffernzahl vergleicht man beide Hälften direkt (x == rev); bei einer ungeraden Ziffernzahl fällt die mittlere Ziffer beim Vergleich weg (x == rev // 10). Negative Zahlen sowie Zahlen, die auf 0 enden (außer der 0 selbst), sind nie Palindrome. Ganz ohne String-Umwandlung.",
+            "complexity": "Zeit O(log10 x) · Platz O(1)",
+            "code": "def is_palindrome(x):\n    if x < 0 or (x % 10 == 0 and x != 0):\n        return False\n    rev = 0\n    while x > rev:\n        rev = rev * 10 + x % 10\n        x //= 10\n    return x == rev or x == rev // 10\n"
+        }
+    },
+    {
+        "id": "search-in-rotated-sorted-array",
+        "title": "Suche in rotiertem sortiertem Array",
+        "icon": "🔄",
+        "date": "2026-12-11",
+        "diff": "Mittel",
+        "tags": [
+            "Array",
+            "Binäre Suche"
+        ],
+        "fn": "search",
+        "params": "nums, target",
+        "sig": "def search(nums: list[int], target: int) -> int",
+        "desc": "Gegeben ist ein Array <code>nums</code>, das ursprünglich aufsteigend sortiert war und dann an einer unbekannten Stelle rotiert wurde. Beispiel: <code>[0, 1, 2, 4, 5, 6, 7]</code> wird durch Rotation zu <code>[4, 5, 6, 7, 0, 1, 2]</code>. Alle Werte sind eindeutig. Gib den Index von <code>target</code> zurück, oder <code>-1</code>, wenn <code>target</code> nicht vorkommt. Der Algorithmus muss in <code>O(log n)</code> laufen.",
+        "examples": [
+            "search([4, 5, 6, 7, 0, 1, 2], 0)  ->  4",
+            "search([4, 5, 6, 7, 0, 1, 2], 3)  ->  -1",
+            "search([1], 0)                    ->  -1"
+        ],
+        "starter": "def search(nums, target):\n    # Gib den Index von target zurück, oder -1\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    [
+                        4,
+                        5,
+                        6,
+                        7,
+                        0,
+                        1,
+                        2
+                    ],
+                    0
+                ],
+                "expected": 4
+            },
+            {
+                "input": [
+                    [
+                        4,
+                        5,
+                        6,
+                        7,
+                        0,
+                        1,
+                        2
+                    ],
+                    3
+                ],
+                "expected": -1
+            },
+            {
+                "input": [
+                    [
+                        1
+                    ],
+                    1
+                ],
+                "expected": 0
+            },
+            {
+                "input": [
+                    [
+                        1
+                    ],
+                    0
+                ],
+                "expected": -1
+            },
+            {
+                "input": [
+                    [
+                        5,
+                        1,
+                        3
+                    ],
+                    5
+                ],
+                "expected": 0
+            },
+            {
+                "input": [
+                    [
+                        6,
+                        7,
+                        0,
+                        1,
+                        2,
+                        4,
+                        5
+                    ],
+                    6
+                ],
+                "expected": 0
+            },
+            {
+                "input": [
+                    [
+                        3,
+                        1
+                    ],
+                    1
+                ],
+                "expected": 1
+            }
+        ],
+        "sol": {
+            "approach": "Modifizierte binäre Suche: Um die Mitte m herum ist mindestens eine Hälfte immer sortiert. Prüfe mit nums[l] <= nums[m], ob die linke Hälfte sortiert ist. Ist sie sortiert und liegt target in ihrem Wertebereich (nums[l] <= target < nums[m]), suche links weiter, sonst rechts. Ist die linke Hälfte nicht sortiert, muss die rechte sortiert sein: liegt target dort (nums[m] < target <= nums[r]), suche rechts, sonst links. Der Suchraum halbiert sich in jedem Schritt.",
+            "complexity": "Zeit O(log n) · Platz O(1)",
+            "code": "def search(nums, target):\n    l, r = 0, len(nums) - 1\n    while l <= r:\n        m = (l + r) // 2\n        if nums[m] == target:\n            return m\n        if nums[l] <= nums[m]:\n            if nums[l] <= target < nums[m]:\n                r = m - 1\n            else:\n                l = m + 1\n        else:\n            if nums[m] < target <= nums[r]:\n                l = m + 1\n            else:\n                r = m - 1\n    return -1\n"
+        }
+    },
+    {
+        "id": "first-missing-positive",
+        "title": "Kleinste fehlende positive Zahl",
+        "icon": "🔍",
+        "date": "2026-12-11",
+        "diff": "Schwer",
+        "tags": [
+            "Array",
+            "In-Place"
+        ],
+        "fn": "first_missing_positive",
+        "params": "nums",
+        "sig": "def first_missing_positive(nums: list[int]) -> int",
+        "desc": "Gegeben ist ein unsortiertes Array <code>nums</code> mit ganzen Zahlen (negativ, 0 und positiv). Gib die kleinste positive ganze Zahl zurück, die in <code>nums</code> nicht vorkommt. Der Algorithmus soll in <code>O(n)</code> Zeit und <code>O(1)</code> zusätzlichem Platz laufen; das Eingabe-Array darf dabei verändert werden.",
+        "examples": [
+            "first_missing_positive([1, 2, 0])          ->  3",
+            "first_missing_positive([3, 4, -1, 1])       ->  2",
+            "first_missing_positive([7, 8, 9, 11, 12])  ->  1"
+        ],
+        "starter": "def first_missing_positive(nums):\n    # Gib die kleinste fehlende positive Zahl zurück\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    [
+                        1,
+                        2,
+                        0
+                    ]
+                ],
+                "expected": 3
+            },
+            {
+                "input": [
+                    [
+                        3,
+                        4,
+                        -1,
+                        1
+                    ]
+                ],
+                "expected": 2
+            },
+            {
+                "input": [
+                    [
+                        7,
+                        8,
+                        9,
+                        11,
+                        12
+                    ]
+                ],
+                "expected": 1
+            },
+            {
+                "input": [
+                    []
+                ],
+                "expected": 1
+            },
+            {
+                "input": [
+                    [
+                        1
+                    ]
+                ],
+                "expected": 2
+            },
+            {
+                "input": [
+                    [
+                        2,
+                        1
+                    ]
+                ],
+                "expected": 3
+            },
+            {
+                "input": [
+                    [
+                        -5
+                    ]
+                ],
+                "expected": 1
+            },
+            {
+                "input": [
+                    [
+                        1,
+                        1
+                    ]
+                ],
+                "expected": 2
+            }
+        ],
+        "sol": {
+            "approach": "Cyclic Sort (Index-Platzierung): Die Antwort liegt garantiert zwischen 1 und n + 1. Schiebe in einem Durchlauf jede Zahl v mit 1 <= v <= n auf den Index v - 1, indem du sie mit dem dort liegenden Element tauschst; wiederhole das pro Position, bis das Ziel sitzt. Duplikate und Werte außerhalb 1..n bleiben einfach liegen. Danach ist der erste Index i mit nums[i] != i + 1 die Antwort i + 1; sitzt jede Zahl richtig, ist die Antwort n + 1. Jedes Element wird höchstens konstant oft verschoben, der Zusatzplatz bleibt konstant.",
+            "complexity": "Zeit O(n) · Platz O(1)",
+            "code": "def first_missing_positive(nums):\n    n = len(nums)\n    for i in range(n):\n        while 1 <= nums[i] <= n and nums[nums[i] - 1] != nums[i]:\n            j = nums[i] - 1\n            nums[i], nums[j] = nums[j], nums[i]\n    for i in range(n):\n        if nums[i] != i + 1:\n            return i + 1\n    return n + 1\n"
+        }
+    },
+    {
+        "id": "roman-to-integer",
+        "title": "Römische Zahl in Ganzzahl",
+        "icon": "🏛",
+        "date": "2026-12-12",
+        "diff": "Leicht",
+        "tags": [
+            "String",
+            "Mathematik",
+            "Hash-Map"
+        ],
+        "fn": "roman_to_int",
+        "params": "s",
+        "sig": "def roman_to_int(s: str) -> int",
+        "desc": "Gegeben ist ein String <code>s</code>, der eine römische Zahl enthält. Die Zeichen und Werte: <code>I = 1</code>, <code>V = 5</code>, <code>X = 10</code>, <code>L = 50</code>, <code>C = 100</code>, <code>D = 500</code>, <code>M = 1000</code>. Normalerweise werden die Werte addiert. Ausnahme: Steht ein kleineres Zeichen vor einem größeren, wird sein Wert abgezogen (<code>IV = 4</code>, <code>IX = 9</code>, <code>XL = 40</code>, <code>XC = 90</code>, <code>CD = 400</code>, <code>CM = 900</code>). Gib den ganzzahligen Wert der römischen Zahl zurück.",
+        "examples": [
+            "roman_to_int('III')     ->  3",
+            "roman_to_int('LVIII')   ->  58",
+            "roman_to_int('MCMXCIV') ->  1994"
+        ],
+        "starter": "def roman_to_int(s):\n    # Gib den Wert der roemischen Zahl zurueck\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    "III"
+                ],
+                "expected": 3
+            },
+            {
+                "input": [
+                    "LVIII"
+                ],
+                "expected": 58
+            },
+            {
+                "input": [
+                    "MCMXCIV"
+                ],
+                "expected": 1994
+            },
+            {
+                "input": [
+                    "IX"
+                ],
+                "expected": 9
+            },
+            {
+                "input": [
+                    "XL"
+                ],
+                "expected": 40
+            },
+            {
+                "input": [
+                    "MMXXVI"
+                ],
+                "expected": 2026
+            }
+        ],
+        "sol": {
+            "approach": "Ein Durchlauf mit einer Wertetabelle: Addiere den Wert jedes Zeichens. Steht das Zeichen aber vor einem Zeichen mit größerem Wert (z. B. I vor V), wird sein Wert subtrahiert statt addiert. So werden alle sechs Subtraktionsfälle (IV, IX, XL, XC, CD, CM) korrekt behandelt, ohne sie einzeln aufzuzählen.",
+            "complexity": "Zeit O(n) · Platz O(1)",
+            "code": "def roman_to_int(s):\n    vals = {\"I\": 1, \"V\": 5, \"X\": 10, \"L\": 50, \"C\": 100, \"D\": 500, \"M\": 1000}\n    total = 0\n    for i, c in enumerate(s):\n        if i + 1 < len(s) and vals[c] < vals[s[i + 1]]:\n            total -= vals[c]\n        else:\n            total += vals[c]\n    return total\n"
+        }
+    },
+    {
+        "id": "number-of-islands",
+        "title": "Anzahl der Inseln",
+        "icon": "🏝",
+        "date": "2026-12-12",
+        "diff": "Mittel",
+        "tags": [
+            "Matrix",
+            "DFS",
+            "Graph"
+        ],
+        "fn": "num_islands",
+        "params": "grid",
+        "sig": "def num_islands(grid: list[list[str]]) -> int",
+        "desc": "Gegeben ist eine 2D-Map <code>grid</code> aus <code>'1'</code> (Land) und <code>'0'</code> (Wasser). Eine Insel ist eine Gruppe von Landfeldern, die horizontal oder vertikal verbunden sind (diagonal zählt nicht). Gib die Anzahl der Inseln in der Map zurück.",
+        "examples": [
+            "num_islands([['1','1','0','0'],['1','1','0','0'],['0','0','1','0'],['0','0','0','1']])  ->  3",
+            "num_islands([['1','0','1'],['0','0','0'],['1','0','1']])  ->  4",
+            "num_islands([['0']])  ->  0"
+        ],
+        "starter": "def num_islands(grid):\n    # Gib die Anzahl der Inseln zurueck\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    [
+                        [
+                            "1",
+                            "1",
+                            "0",
+                            "0"
+                        ],
+                        [
+                            "1",
+                            "1",
+                            "0",
+                            "0"
+                        ],
+                        [
+                            "0",
+                            "0",
+                            "1",
+                            "0"
+                        ],
+                        [
+                            "0",
+                            "0",
+                            "0",
+                            "1"
+                        ]
+                    ]
+                ],
+                "expected": 3
+            },
+            {
+                "input": [
+                    [
+                        [
+                            "1",
+                            "0",
+                            "1"
+                        ],
+                        [
+                            "0",
+                            "0",
+                            "0"
+                        ],
+                        [
+                            "1",
+                            "0",
+                            "1"
+                        ]
+                    ]
+                ],
+                "expected": 4
+            },
+            {
+                "input": [
+                    [
+                        [
+                            "1",
+                            "1",
+                            "0"
+                        ],
+                        [
+                            "0",
+                            "1",
+                            "0"
+                        ],
+                        [
+                            "0",
+                            "0",
+                            "1"
+                        ]
+                    ]
+                ],
+                "expected": 2
+            },
+            {
+                "input": [
+                    [
+                        [
+                            "1"
+                        ]
+                    ]
+                ],
+                "expected": 1
+            },
+            {
+                "input": [
+                    [
+                        [
+                            "0"
+                        ]
+                    ]
+                ],
+                "expected": 0
+            },
+            {
+                "input": [
+                    []
+                ],
+                "expected": 0
+            }
+        ],
+        "sol": {
+            "approach": "Flood Fill mit Tiefensuche: Laufe über alle Felder. Jedes noch unbesuchte Landfeld ('1') gehört zu einer neuen Insel, erhöht den Zähler um 1 und startet eine Tiefensuche, die die gesamte verbundene Landmasse versenkt, indem jedes besuchte Feld auf '0' gesetzt wird. So wird jede Insel genau einmal gezählt. Die Suche läuft iterativ mit einem Stack, damit auch große Maps keine Rekursionsgrenze sprengen.",
+            "complexity": "Zeit O(m · n) · Platz O(m · n) im Worst Case",
+            "code": "def num_islands(grid):\n    if not grid:\n        return 0\n    rows, cols = len(grid), len(grid[0])\n    count = 0\n    for r in range(rows):\n        for c in range(cols):\n            if grid[r][c] == \"1\":\n                count += 1\n                grid[r][c] = \"0\"\n                stack = [(r, c)]\n                while stack:\n                    x, y = stack.pop()\n                    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):\n                        nx, ny = x + dx, y + dy\n                        if 0 <= nx < rows and 0 <= ny < cols and grid[nx][ny] == \"1\":\n                            grid[nx][ny] = \"0\"\n                            stack.append((nx, ny))\n    return count\n"
+        }
+    },
+    {
+        "id": "median-of-two-sorted-arrays",
+        "title": "Median zweier sortierter Arrays",
+        "icon": "📐",
+        "date": "2026-12-12",
+        "diff": "Schwer",
+        "tags": [
+            "Array",
+            "Binäre Suche"
+        ],
+        "fn": "find_median_sorted_arrays",
+        "params": "a, b",
+        "sig": "def find_median_sorted_arrays(a: list[int], b: list[int]) -> float",
+        "desc": "Gegeben sind zwei aufsteigend sortierte Arrays <code>a</code> (Größe m) und <code>b</code> (Größe n). Gib den Median aller m + n Elemente zurück. Bei gerader Gesamtzahl ist der Median der Durchschnitt der beiden mittleren Elemente. Der Algorithmus soll in <code>O(log(m + n))</code> laufen. Eines der Arrays darf leer sein, beide leer sind es nie.",
+        "examples": [
+            "find_median_sorted_arrays([1, 3], [2])      ->  2.0",
+            "find_median_sorted_arrays([1, 2], [3, 4])  ->  2.5",
+            "find_median_sorted_arrays([], [1])          ->  1.0"
+        ],
+        "starter": "def find_median_sorted_arrays(a, b):\n    # Gib den Median beider Arrays zurueck\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    [
+                        1,
+                        3
+                    ],
+                    [
+                        2
+                    ]
+                ],
+                "expected": 2
+            },
+            {
+                "input": [
+                    [
+                        1,
+                        2
+                    ],
+                    [
+                        3,
+                        4
+                    ]
+                ],
+                "expected": 2.5
+            },
+            {
+                "input": [
+                    [],
+                    [
+                        1
+                    ]
+                ],
+                "expected": 1
+            },
+            {
+                "input": [
+                    [
+                        2
+                    ],
+                    []
+                ],
+                "expected": 2
+            },
+            {
+                "input": [
+                    [
+                        1,
+                        3
+                    ],
+                    [
+                        2,
+                        7
+                    ]
+                ],
+                "expected": 2.5
+            },
+            {
+                "input": [
+                    [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5
+                    ],
+                    [
+                        6
+                    ]
+                ],
+                "expected": 3.5
+            }
+        ],
+        "sol": {
+            "approach": "Binäre Suche auf der Partition des kürzeren Arrays: Teile a so, dass i Elemente links liegen; b muss dann automatisch j = (m + n) // 2 - i Elemente links beisteuern, damit die linke Seite die halbe Gesamtmenge enthält. Die Partition ist korrekt, wenn das größte linke Element kleiner gleich dem kleinsten rechten Element ist (Randelemente als +/-unendlich). Ist a links zu groß, verschiebe i nach links, sonst nach rechts. Bei gerader Gesamtzahl ist der Median (max der Linken + min der Rechten) / 2, sonst min der Rechten. Die Binäre Suche läuft nur über das kürzere Array.",
+            "complexity": "Zeit O(log(min(m, n))) · Platz O(1)",
+            "code": "def find_median_sorted_arrays(a, b):\n    if len(a) > len(b):\n        a, b = b, a\n    m, n = len(a), len(b)\n    total = m + n\n    half = total // 2\n    lo, hi = 0, m\n    while lo <= hi:\n        i = (lo + hi) // 2\n        j = half - i\n        a_left = a[i - 1] if i > 0 else float(\"-inf\")\n        a_right = a[i] if i < m else float(\"inf\")\n        b_left = b[j - 1] if j > 0 else float(\"-inf\")\n        b_right = b[j] if j < n else float(\"inf\")\n        if a_left <= b_right and b_left <= a_right:\n            if total % 2:\n                return float(min(a_right, b_right))\n            return (max(a_left, b_left) + min(a_right, b_right)) / 2\n        if a_left > b_right:\n            hi = i - 1\n        else:\n            lo = i + 1\n"
+        }
+    },
+    {
+        "id": "contains-duplicate",
+        "title": "Enthält Duplikat",
+        "icon": "🃏",
+        "date": "2026-12-13",
+        "diff": "Leicht",
+        "tags": [
+            "Array",
+            "Hash-Set"
+        ],
+        "fn": "contains_duplicate",
+        "params": "nums",
+        "sig": "def contains_duplicate(nums: list[int]) -> bool",
+        "desc": "Gegeben ist ein Array ganzer Zahlen <code>nums</code>. Gib <code>True</code> zurück, wenn irgendein Wert mindestens zweimal vorkommt, andernfalls <code>False</code>.",
+        "examples": [
+            "contains_duplicate([1, 2, 3, 1])        ->  True",
+            "contains_duplicate([1, 2, 3, 4])        ->  False",
+            "contains_duplicate([1, 1, 1, 3, 3, 4])  ->  True"
+        ],
+        "starter": "def contains_duplicate(nums):\n    # Gib True zurueck, wenn ein Wert doppelt vorkommt\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    [
+                        1,
+                        2,
+                        3,
+                        1
+                    ]
+                ],
+                "expected": true
+            },
+            {
+                "input": [
+                    [
+                        1,
+                        2,
+                        3,
+                        4
+                    ]
+                ],
+                "expected": false
+            },
+            {
+                "input": [
+                    [
+                        1,
+                        1,
+                        1,
+                        3,
+                        3,
+                        4,
+                        2,
+                        4,
+                        2
+                    ]
+                ],
+                "expected": true
+            },
+            {
+                "input": [
+                    []
+                ],
+                "expected": false
+            },
+            {
+                "input": [
+                    [
+                        7
+                    ]
+                ],
+                "expected": false
+            },
+            {
+                "input": [
+                    [
+                        -100,
+                        5,
+                        -100
+                    ]
+                ],
+                "expected": true
+            }
+        ],
+        "sol": {
+            "approach": "Hash-Set: Laufe einmal durch das Array und lege jede Zahl in ein Set. Kommt eine Zahl vor, die schon im Set liegt, gibt es ein Duplikat. Alternativ genügt der Einzeiler len(set(nums)) != len(nums): Ein Set streicht Duplikate, eine kürzere Menge bedeutet also, dass Werte doppelt vorkamen. Brute Force mit zwei Schleifen bräuchte O(n²).",
+            "complexity": "Zeit O(n) · Platz O(n)",
+            "code": "def contains_duplicate(nums):\n    return len(nums) != len(set(nums))\n"
+        }
+    },
+    {
+        "id": "jump-game",
+        "title": "Sprungspiel",
+        "icon": "🦘",
+        "date": "2026-12-13",
+        "diff": "Mittel",
+        "tags": [
+            "Array",
+            "Greedy"
+        ],
+        "fn": "can_jump",
+        "params": "nums",
+        "sig": "def can_jump(nums: list[int]) -> bool",
+        "desc": "Gegeben ist ein Array nicht-negativer Zahlen <code>nums</code>. Du startest am Index <code>0</code>. Von Index <code>i</code> kannst du bis zu <code>nums[i]</code> Schritte nach rechts springen. Gib <code>True</code> zurück, wenn du den letzten Index erreichen kannst, sonst <code>False</code>.",
+        "examples": [
+            "can_jump([2, 3, 1, 1, 4])  ->  True",
+            "can_jump([3, 2, 1, 0, 4])  ->  False",
+            "can_jump([0])              ->  True"
+        ],
+        "starter": "def can_jump(nums):\n    # Gib True zurueck, wenn der letzte Index erreichbar ist\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    [
+                        2,
+                        3,
+                        1,
+                        1,
+                        4
+                    ]
+                ],
+                "expected": true
+            },
+            {
+                "input": [
+                    [
+                        3,
+                        2,
+                        1,
+                        0,
+                        4
+                    ]
+                ],
+                "expected": false
+            },
+            {
+                "input": [
+                    [
+                        0
+                    ]
+                ],
+                "expected": true
+            },
+            {
+                "input": [
+                    [
+                        2,
+                        0,
+                        0
+                    ]
+                ],
+                "expected": true
+            },
+            {
+                "input": [
+                    [
+                        1,
+                        0,
+                        1
+                    ]
+                ],
+                "expected": false
+            },
+            {
+                "input": [
+                    [
+                        0,
+                        2,
+                        0
+                    ]
+                ],
+                "expected": false
+            },
+            {
+                "input": [
+                    [
+                        5,
+                        0,
+                        0,
+                        0
+                    ]
+                ],
+                "expected": true
+            }
+        ],
+        "sol": {
+            "approach": "Greedy auf die maximale Reichweite: Halte in reach die am weitesten erreichbare Position. Bei jedem Index i gilt: Ist i > reach, ist die Position unerreichbar und die Antwort False. Sonst wird reach = max(reach, i + nums[i]). Läuft die Schleife durch, ist der letzte Index erreichbar und die Antwort True. Ein einzelner Durchlauf ersetzt die exponentielle Suche über alle Sprungkombinationen.",
+            "complexity": "Zeit O(n) · Platz O(1)",
+            "code": "def can_jump(nums):\n    reach = 0\n    for i, n in enumerate(nums):\n        if i > reach:\n            return False\n        reach = max(reach, i + n)\n    return True\n"
+        }
+    },
+    {
+        "id": "sliding-window-maximum",
+        "title": "Maximum im gleitenden Fenster",
+        "icon": "🪟",
+        "date": "2026-12-13",
+        "diff": "Schwer",
+        "tags": [
+            "Array",
+            "Deque",
+            "Sliding Window"
+        ],
+        "fn": "max_sliding_window",
+        "params": "nums, k",
+        "sig": "def max_sliding_window(nums: list[int], k: int) -> list[int]",
+        "desc": "Gegeben ist ein Array <code>nums</code> und eine Fenstergröße <code>k</code> (1 &lt;= k &lt;= len(nums)). Verschiebe ein Fenster der Größe <code>k</code> von links nach rechts, genau einmal pro Startposition, und gib eine Liste mit dem Maximum jedes Fensters zurück. Ein naiver Ansatz mit O(n · k) ist zu langsam für große Eingaben: Der Algorithmus soll in <code>O(n)</code> laufen.",
+        "examples": [
+            "max_sliding_window([1, 3, -1, -3, 5, 3, 6, 7], 3)  ->  [3, 3, 5, 5, 6, 7]",
+            "max_sliding_window([1], 1)                          ->  [1]",
+            "max_sliding_window([1, 3, 1, 2, 0, 5], 3)          ->  [3, 3, 2, 5]"
+        ],
+        "starter": "def max_sliding_window(nums, k):\n    # Gib die Maxima aller Fenster der Groesse k zurueck\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    [
+                        1,
+                        3,
+                        -1,
+                        -3,
+                        5,
+                        3,
+                        6,
+                        7
+                    ],
+                    3
+                ],
+                "expected": [
+                    3,
+                    3,
+                    5,
+                    5,
+                    6,
+                    7
+                ]
+            },
+            {
+                "input": [
+                    [
+                        1
+                    ],
+                    1
+                ],
+                "expected": [
+                    1
+                ]
+            },
+            {
+                "input": [
+                    [
+                        1,
+                        -1
+                    ],
+                    1
+                ],
+                "expected": [
+                    1,
+                    -1
+                ]
+            },
+            {
+                "input": [
+                    [
+                        9,
+                        10,
+                        9,
+                        -7,
+                        -4,
+                        -8,
+                        2,
+                        -9
+                    ],
+                    3
+                ],
+                "expected": [
+                    10,
+                    10,
+                    9,
+                    -4,
+                    2,
+                    2
+                ]
+            },
+            {
+                "input": [
+                    [
+                        1,
+                        3,
+                        1,
+                        2,
+                        0,
+                        5
+                    ],
+                    3
+                ],
+                "expected": [
+                    3,
+                    3,
+                    2,
+                    5
+                ]
+            },
+            {
+                "input": [
+                    [
+                        -5,
+                        -2,
+                        -9
+                    ],
+                    2
+                ],
+                "expected": [
+                    -2,
+                    -2
+                ]
+            },
+            {
+                "input": [
+                    [
+                        4,
+                        4,
+                        4
+                    ],
+                    3
+                ],
+                "expected": [
+                    4
+                ]
+            }
+        ],
+        "sol": {
+            "approach": "Monotone Deque (Double-Ended Queue) mit Indizes: Halte in der Deque die Indizes der Kandidaten für das Maximum, von vorn (größtes) nach hinten (kleinstes) fallend sortiert. Für jedes neue Element n: Entferne von hinten alle Indizes, deren Wert <= n ist, denn sie können für künftige Fenster nie wieder Maximum sein. Dann hänge i an. Entferne von vorn Indizes, die aus dem Fenster gefallen sind (Index <= i - k). Sobald das erste volle Fenster erreicht ist (i >= k - 1), ist nums[dq[0]] das Maximum des aktuellen Fensters. Jeder Index wird höchstens einmal angehängt und einmal entfernt, deshalb O(n) statt O(n · k).",
+            "complexity": "Zeit O(n) · Platz O(k)",
+            "code": "def max_sliding_window(nums, k):\n    from collections import deque\n    dq = deque()\n    out = []\n    for i, n in enumerate(nums):\n        while dq and nums[dq[-1]] <= n:\n            dq.pop()\n        dq.append(i)\n        if dq[0] <= i - k:\n            dq.popleft()\n        if i >= k - 1:\n            out.append(nums[dq[0]])\n    return out\n"
+        }
+    },
+    {
+        "id": "binary-search",
+        "title": "Binäre Suche",
+        "icon": "🔍",
+        "date": "2026-12-14",
+        "diff": "Leicht",
+        "tags": [
+            "Array",
+            "Binärsuche",
+            "Two Pointers"
+        ],
+        "fn": "binary_search",
+        "params": "nums, target",
+        "sig": "def binary_search(nums: list[int], target: int) -> int",
+        "desc": "Gegeben ist ein aufsteigend sortiertes Array <code>nums</code> mit eindeutigen Zahlen und eine Zielzahl <code>target</code>. Gib den Index zurück, an dem <code>target</code> im Array steht. Kommt die Zahl nicht vor, gib <code>-1</code> zurück. Ein linearer Scan ist verboten – die Lösung muss in <code>O(log n)</code> laufen, also per binärer Suche: halbiere den Suchbereich in jedem Schritt.",
+        "examples": [
+            "binary_search([1, 3, 5, 7, 9, 11], 7) -> 3",
+            "binary_search([1, 3, 5, 7, 9, 11], 1) -> 0",
+            "binary_search([1, 3, 5, 7, 9, 11], 12) -> -1"
+        ],
+        "starter": "def binary_search(nums, target):\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    [
+                        1,
+                        3,
+                        5,
+                        7,
+                        9,
+                        11
+                    ],
+                    7
+                ],
+                "expected": 3
+            },
+            {
+                "input": [
+                    [
+                        1,
+                        3,
+                        5,
+                        7,
+                        9,
+                        11
+                    ],
+                    1
+                ],
+                "expected": 0
+            },
+            {
+                "input": [
+                    [
+                        1,
+                        3,
+                        5,
+                        7,
+                        9,
+                        11
+                    ],
+                    12
+                ],
+                "expected": -1
+            },
+            {
+                "input": [
+                    [],
+                    5
+                ],
+                "expected": -1
+            },
+            {
+                "input": [
+                    [
+                        42
+                    ],
+                    42
+                ],
+                "expected": 0
+            },
+            {
+                "input": [
+                    [
+                        42
+                    ],
+                    7
+                ],
+                "expected": -1
+            }
+        ],
+        "sol": {
+            "approach": "Klassische binäre Suche mit zwei Zeigern: lo markiert den Anfang, hi das Ende des Suchbereichs. Solange lo <= hi ist, prüfe das mittlere Element. Stimmt es mit target überein, ist der Index gefunden. Ist das Element kleiner, liegt target rechts (lo = mid + 1), sonst links (hi = mid - 1). Wird der Bereich leer, kommt target nicht vor und es wird -1 zurückgegeben. Der Suchbereich halbiert sich pro Schritt, deshalb ist die Laufzeit logarithmisch.",
+            "complexity": "Zeit O(log n) · Platz O(1)",
+            "code": "def binary_search(nums, target):\n    lo, hi = 0, len(nums) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if nums[mid] == target:\n            return mid\n        elif nums[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1\n"
+        }
+    },
+    {
+        "id": "longest-palindromic-substring",
+        "title": "Längstes palindromisches Teilwort",
+        "icon": "🔮",
+        "date": "2026-12-14",
+        "diff": "Mittel",
+        "tags": [
+            "String",
+            "Palindrom",
+            "Expandieren um Zentrum"
+        ],
+        "fn": "longest_palindrome",
+        "params": "s",
+        "sig": "def longest_palindrome(s: str) -> str",
+        "desc": "Gegeben ist ein String <code>s</code>. Gib das längste Teilwort zurück, das ein Palindrom ist (vorwärts wie rückwärts gleich gelesen). Gibt es mehrere equally lange Kandidaten, gib das am weitesten links liegende zurück. Für den leeren String gib den leeren String zurück. Erwartete Laufzeit: besser als <code>O(n³)</code> – expandiere um jedes mögliche Zentrum.",
+        "examples": [
+            "longest_palindrome('babad') -> 'bab'",
+            "longest_palindrome('cbbd') -> 'bb'",
+            "longest_palindrome('forgeeksskeegfor') -> 'geeksskeeg'"
+        ],
+        "starter": "def longest_palindrome(s):\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    "babad"
+                ],
+                "expected": "bab"
+            },
+            {
+                "input": [
+                    "cbbd"
+                ],
+                "expected": "bb"
+            },
+            {
+                "input": [
+                    "a"
+                ],
+                "expected": "a"
+            },
+            {
+                "input": [
+                    "ac"
+                ],
+                "expected": "a"
+            },
+            {
+                "input": [
+                    "forgeeksskeegfor"
+                ],
+                "expected": "geeksskeeg"
+            },
+            {
+                "input": [
+                    ""
+                ],
+                "expected": ""
+            }
+        ],
+        "sol": {
+            "approach": "Expandieren um Zentren: Jedes Palindrom hat ein Zentrum – entweder ein einzelner Buchstabe (ungerade Länge) oder die Lücke zwischen zwei Buchstaben (gerade Länge). Iteriere über alle Positionen i und expandiere von dort nach links und rechts, solange die Zeichen gleich sind. Merke das längste gefundene Palindrom. Da nur aktualisiert wird, wenn das Ergebnis echt länger ist, bleibt bei Gleichstand automatisch das linkeste. Es gibt 2n-1 Zentren, jedes kostet maximal O(n).",
+            "complexity": "Zeit O(n²) · Platz O(1)",
+            "code": "def longest_palindrome(s):\n    if not s:\n        return \"\"\n    start, end = 0, 0\n    def expand(l, r):\n        while l >= 0 and r < len(s) and s[l] == s[r]:\n            l -= 1\n            r += 1\n        return l + 1, r - 1\n    for i in range(len(s)):\n        l1, r1 = expand(i, i)\n        if r1 - l1 > end - start:\n            start, end = l1, r1\n        l2, r2 = expand(i, i + 1)\n        if r2 - l2 > end - start:\n            start, end = l2, r2\n    return s[start:end + 1]\n"
+        }
+    },
+    {
+        "id": "edit-distance",
+        "title": "Bearbeitungsdistanz (Levenshtein)",
+        "icon": "🧬",
+        "date": "2026-12-14",
+        "diff": "Schwer",
+        "tags": [
+            "String",
+            "Dynamische Programmierung",
+            "2D-DP"
+        ],
+        "fn": "min_edit_distance",
+        "params": "word1, word2",
+        "sig": "def min_edit_distance(word1: str, word2: str) -> int",
+        "desc": "Gegeben sind zwei Wörter <code>word1</code> und <code>word2</code>. Berechne die minimale Anzahl von Operationen, um <code>word1</code> in <code>word2</code> zu überführen. Erlaubt sind drei Operationen: ein Zeichen einfügen, ein Zeichen löschen, ein Zeichen ersetzen. Klassische DP-Aufgabe: <code>dp[i][j]</code> = minimale Distanz zwischen den ersten i Zeichen von word1 und den ersten j Zeichen von word2.",
+        "examples": [
+            "min_edit_distance('horse', 'ros') -> 3",
+            "min_edit_distance('intention', 'execution') -> 5",
+            "min_edit_distance('kitten', 'sitting') -> 3"
+        ],
+        "starter": "def min_edit_distance(word1, word2):\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    "horse",
+                    "ros"
+                ],
+                "expected": 3
+            },
+            {
+                "input": [
+                    "intention",
+                    "execution"
+                ],
+                "expected": 5
+            },
+            {
+                "input": [
+                    "",
+                    "abc"
+                ],
+                "expected": 3
+            },
+            {
+                "input": [
+                    "abc",
+                    ""
+                ],
+                "expected": 3
+            },
+            {
+                "input": [
+                    "abc",
+                    "abc"
+                ],
+                "expected": 0
+            },
+            {
+                "input": [
+                    "kitten",
+                    "sitting"
+                ],
+                "expected": 3
+            }
+        ],
+        "sol": {
+            "approach": "Dynamische Programmierung mit einer Zeile: dp[i][j] ist die minimale Anzahl Operationen, um die ersten i Zeichen von word1 in die ersten j Zeichen von word2 umzuwandeln. Basisfälle: dp[0][j] = j (j Einfügungen) und dp[i][0] = i (i Löschungen). Stimmen die aktuellen Zeichen überein, wird dp[i][j] = dp[i-1][j-1], sonst 1 + das Minimum aus Ersetzen (dp[i-1][j-1]), Einfügen (dp[i][j-1]) und Löschen (dp[i-1][j]). Da jede Zeile nur von der vorherigen abhängt, reichen zwei rollierende Arrays. Das Ergebnis steht in dp[m][n].",
+            "complexity": "Zeit O(m·n) · Platz O(n)",
+            "code": "def min_edit_distance(word1, word2):\n    m, n = len(word1), len(word2)\n    prev = list(range(n + 1))\n    for i in range(1, m + 1):\n        curr = [i] + [0] * n\n        for j in range(1, n + 1):\n            if word1[i - 1] == word2[j - 1]:\n                curr[j] = prev[j - 1]\n            else:\n                curr[j] = 1 + min(prev[j - 1], prev[j], curr[j - 1])\n        prev = curr\n    return prev[n]\n"
+        }
+    },
+    {
+        "id": "valid-anagram",
+        "title": "Gültiges Anagramm",
+        "icon": "🔤",
+        "date": "2026-12-15",
+        "diff": "Leicht",
+        "tags": [
+            "String",
+            "Hash-Tabelle"
+        ],
+        "fn": "is_anagram",
+        "params": "s, t",
+        "sig": "def is_anagram(s: str, t: str) -> bool",
+        "desc": "<p>Gegeben sind zwei Strings <code>s</code> und <code>t</code>.</p><p>Prüfe, ob <code>t</code> ein Anagramm von <code>s</code> ist: Enthält <code>t</code> genau dieselben Zeichen mit derselben Häufigkeit, nur eventuell anders angeordnet?</p><p>Gib <code>True</code> zurück, wenn es ein Anagramm ist, sonst <code>False</code>.</p>",
+        "examples": [
+            "is_anagram('anagram', 'nagaram') -> True",
+            "is_anagram('rat', 'car') -> False",
+            "is_anagram('', '') -> True"
+        ],
+        "starter": "def is_anagram(s, t):\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    "anagram",
+                    "nagaram"
+                ],
+                "expected": true
+            },
+            {
+                "input": [
+                    "rat",
+                    "car"
+                ],
+                "expected": false
+            },
+            {
+                "input": [
+                    "",
+                    ""
+                ],
+                "expected": true
+            },
+            {
+                "input": [
+                    "a",
+                    "ab"
+                ],
+                "expected": false
+            },
+            {
+                "input": [
+                    "aab",
+                    "abb"
+                ],
+                "expected": false
+            },
+            {
+                "input": [
+                    "listen",
+                    "silent"
+                ],
+                "expected": true
+            }
+        ],
+        "sol": {
+            "approach": "Zähle die Zeichenhäufigkeiten beider Strings und vergleiche die Ergebnisse. Verschiedene Längen schließen ein Anagramm sofort aus. Mit collections.Counter ist das ein Einzeiler; ein Array mit 26 Zählern ginge für reine Kleinbuchstaben genauso.",
+            "complexity": "Zeit O(n) · Platz O(1) (Alphabet konstant)",
+            "code": "from collections import Counter\n\ndef is_anagram(s, t):\n    return Counter(s) == Counter(t)\n"
+        }
+    },
+    {
+        "id": "longest-consecutive-sequence",
+        "title": "Längste aufeinanderfolgende Sequenz",
+        "icon": "🔢",
+        "date": "2026-12-15",
+        "diff": "Mittel",
+        "tags": [
+            "Array",
+            "Hash-Set"
+        ],
+        "fn": "longest_consecutive",
+        "params": "nums",
+        "sig": "def longest_consecutive(nums: list[int]) -> int",
+        "desc": "<p>Gegeben ist eine unsortierte Liste <code>nums</code> mit ganzen Zahlen.</p><p>Finde die Länge der längsten aufeinanderfolgenden Zahlenfolge (z. B. 3, 4, 5, 6). Die Zahlen der Folge müssen im Array <strong>nicht</strong> nebeneinander stehen, und die Folge muss nicht sortiert im Array vorkommen.</p><p>Gib die Länge der längsten solchen Folge zurück. Der Algorithmus sollte in O(n) laufen, ohne vorher zu sortieren.</p>",
+        "examples": [
+            "longest_consecutive([100, 4, 200, 1, 3, 2]) -> 4",
+            "longest_consecutive([0, 3, 7, 2, 5, 8, 4, 6, 0, 1]) -> 9",
+            "longest_consecutive([]) -> 0"
+        ],
+        "starter": "def longest_consecutive(nums):\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    [
+                        100,
+                        4,
+                        200,
+                        1,
+                        3,
+                        2
+                    ]
+                ],
+                "expected": 4
+            },
+            {
+                "input": [
+                    [
+                        0,
+                        3,
+                        7,
+                        2,
+                        5,
+                        8,
+                        4,
+                        6,
+                        0,
+                        1
+                    ]
+                ],
+                "expected": 9
+            },
+            {
+                "input": [
+                    []
+                ],
+                "expected": 0
+            },
+            {
+                "input": [
+                    [
+                        1
+                    ]
+                ],
+                "expected": 1
+            },
+            {
+                "input": [
+                    [
+                        1,
+                        2,
+                        2,
+                        3
+                    ]
+                ],
+                "expected": 3
+            }
+        ],
+        "sol": {
+            "approach": "Lege alle Zahlen in ein Set (O(1)-Lookup). Eine Zahl x ist nur dann der Anfang einer Folge, wenn x-1 nicht im Set liegt. Nur von solchen Folge-Anfängen aus nach oben zählen. Jede Zahl wird so höchstens zweimal betrachtet, ohne Sortierung.",
+            "complexity": "Zeit O(n) · Platz O(n)",
+            "code": "def longest_consecutive(nums):\n    s = set(nums)\n    best = 0\n    for x in s:\n        if x - 1 not in s:\n            y = x\n            while y + 1 in s:\n                y += 1\n            best = max(best, y - x + 1)\n    return best\n"
+        }
+    },
+    {
+        "id": "longest-valid-parentheses",
+        "title": "Längste gültige Klammerung",
+        "icon": "🪢",
+        "date": "2026-12-15",
+        "diff": "Schwer",
+        "tags": [
+            "String",
+            "Stack",
+            "Dynamische Programmierung"
+        ],
+        "fn": "longest_valid_parentheses",
+        "params": "s",
+        "sig": "def longest_valid_parentheses(s: str) -> int",
+        "desc": "<p>Gegeben ist ein String <code>s</code>, der nur aus <code>'('</code> und <code>')'</code> besteht.</p><p>Finde die Länge des längsten <strong>zusammenhängenden</strong> Teilstrings, der eine gültige Klammerung bildet: gleiche Anzahl öffnender und schließender Klammern, und jede schließende Klammer passt zu einer vorherigen öffnenden.</p><p>Gib die Länge zurück, bei leerem oder komplett ungültigem String also 0.</p>",
+        "examples": [
+            "longest_valid_parentheses('(()') -> 2",
+            "longest_valid_parentheses(')()())') -> 4",
+            "longest_valid_parentheses('') -> 0"
+        ],
+        "starter": "def longest_valid_parentheses(s):\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    "(()"
+                ],
+                "expected": 2
+            },
+            {
+                "input": [
+                    ")()())"
+                ],
+                "expected": 4
+            },
+            {
+                "input": [
+                    ""
+                ],
+                "expected": 0
+            },
+            {
+                "input": [
+                    "()(()"
+                ],
+                "expected": 2
+            },
+            {
+                "input": [
+                    "()()"
+                ],
+                "expected": 4
+            }
+        ],
+        "sol": {
+            "approach": "Stack über Indizes, initialisiert mit -1 als Basis. Bei '(' push den Index. Bei ')' pop zuerst; ist der Stack danach leer, markiert der aktuelle Index die neue Basis; sonst ist i - stack[-1] die Länge des aktuellen gültigen Blocks. Das Maximum über alle Blöcke ist die Antwort. Alternativ funktioniert auch DP oder Vorwärts-/Rückwärts-Zählen der Klammern.",
+            "complexity": "Zeit O(n) · Platz O(n)",
+            "code": "def longest_valid_parentheses(s):\n    stack = [-1]\n    best = 0\n    for i, ch in enumerate(s):\n        if ch == '(':\n            stack.append(i)\n        else:\n            stack.pop()\n            if not stack:\n                stack.append(i)\n            else:\n                best = max(best, i - stack[-1])\n    return best\n"
+        }
     }
-  },
-  {
-    "id": "valid-parentheses",
-    "title": "Valid Parentheses",
-    "icon": "⚖",
-    "date": "2026-12-10",
-    "diff": "Leicht",
-    "tags": [
-      "String",
-      "Stack"
-    ],
-    "fn": "is_valid",
-    "params": "s",
-    "sig": "def is_valid(s: str) -> bool",
-    "desc": "Gegeben ist ein String <code>s</code>, der nur die Zeichen <code>()[]{}</code> enthält. Prüfe, ob der String gültig ist: Klammern müssen in der richtigen Reihenfolge geschlossen werden, und jede öffnende Klammer wird von einer Klammer desselben Typs geschlossen. Gib <code>True</code> oder <code>False</code> zurück.",
-    "examples": [
-      "is_valid('()')       ->  True",
-      "is_valid('()[]{}')   ->  True",
-      "is_valid('(]')       ->  False"
-    ],
-    "starter": "def is_valid(s):\n    # Gib True oder False zurück\n    pass\n",
-    "tests": [
-      {
-        "input": [
-          "()"
-        ],
-        "expected": true
-      },
-      {
-        "input": [
-          "()[]{}"
-        ],
-        "expected": true
-      },
-      {
-        "input": [
-          "(]"
-        ],
-        "expected": false
-      },
-      {
-        "input": [
-          "([)]"
-        ],
-        "expected": false
-      },
-      {
-        "input": [
-          "{[]}"
-        ],
-        "expected": true
-      },
-      {
-        "input": [
-          ""
-        ],
-        "expected": true
-      },
-      {
-        "input": [
-          "]"
-        ],
-        "expected": false
-      },
-      {
-        "input": [
-          "([{}])"
-        ],
-        "expected": true
-      }
-    ],
-    "sol": {
-      "approach": "Stack: Lege jede öffnende Klammer auf den Stack. Bei einer schließenden Klammer muss das oberste Element die passende öffnende Klammer sein (pop), sonst ist der String ungültig. Ein leerer Stack am Ende bedeutet gültig.",
-      "complexity": "Zeit O(n) · Platz O(n)",
-      "code": "def is_valid(s):\n    pairs = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\n    stack = []\n    for c in s:\n        if c in \"([{\":\n            stack.append(c)\n        elif c in pairs:\n            if not stack or stack.pop() != pairs[c]:\n                return False\n    return not stack\n"
-    }
-  },
-  {
-    "id": "maximum-subarray",
-    "title": "Maximum Subarray",
-    "icon": "📊",
-    "date": "2026-12-10",
-    "diff": "Mittel",
-    "tags": [
-      "Array",
-      "Dynamische Programmierung"
-    ],
-    "fn": "max_sub_array",
-    "params": "nums",
-    "sig": "def max_sub_array(nums: list[int]) -> int",
-    "desc": "Gegeben ist ein Array ganzer Zahlen <code>nums</code>. Finde den zusammenhängenden Teilarray mit der größten Summe und gib diese Summe zurück. Ein Teilarray besteht aus mindestens einem Element.",
-    "examples": [
-      "max_sub_array([-2, 1, -3, 4, -1, 2, 1, -5, 4])  ->  6",
-      "max_sub_array([1])                              ->  1",
-      "max_sub_array([5, 4, -1, 7, 8])                 ->  23"
-    ],
-    "starter": "def max_sub_array(nums):\n    # Gib die groesste Teilsumme zurück\n    pass\n",
-    "tests": [
-      {
-        "input": [
-          [
-            -2,
-            1,
-            -3,
-            4,
-            -1,
-            2,
-            1,
-            -5,
-            4
-          ]
-        ],
-        "expected": 6
-      },
-      {
-        "input": [
-          [
-            1
-          ]
-        ],
-        "expected": 1
-      },
-      {
-        "input": [
-          [
-            5,
-            4,
-            -1,
-            7,
-            8
-          ]
-        ],
-        "expected": 23
-      },
-      {
-        "input": [
-          [
-            -1
-          ]
-        ],
-        "expected": -1
-      },
-      {
-        "input": [
-          [
-            -2,
-            -1
-          ]
-        ],
-        "expected": -1
-      },
-      {
-        "input": [
-          [
-            -5,
-            -2,
-            -8,
-            -1
-          ]
-        ],
-        "expected": -1
-      },
-      {
-        "input": [
-          [
-            0,
-            0,
-            0
-          ]
-        ],
-        "expected": 0
-      }
-    ],
-    "sol": {
-      "approach": "Kadanes Algorithmus: Laufe einmal durch und halte die beste Summe eines Teilarrays, das am aktuellen Element endet (cur = max(n, cur + n)). Ein negativer Präfix lohnt sich nie, man wirft ihn weg. Das Maximum über alle cur ist die Antwort.",
-      "complexity": "Zeit O(n) · Platz O(1)",
-      "code": "def max_sub_array(nums):\n    best = cur = nums[0]\n    for n in nums[1:]:\n        cur = max(n, cur + n)\n        best = max(best, cur)\n    return best\n"
-    }
-  },
-  {
-    "id": "longest-substring",
-    "title": "Längster Teilstring ohne Wiederholung",
-    "icon": "🔤",
-    "date": "2026-12-10",
-    "diff": "Mittel",
-    "tags": [
-      "String",
-      "Sliding Window"
-    ],
-    "fn": "length_of_longest_substring",
-    "params": "s",
-    "sig": "def length_of_longest_substring(s: str) -> int",
-    "desc": "Gegeben ist ein String <code>s</code>. Gib die Länge des längsten Teilstrings ohne wiederholte Zeichen zurück.",
-    "examples": [
-      "length_of_longest_substring('abcabcbb')  ->  3",
-      "length_of_longest_substring('bbbbb')     ->  1",
-      "length_of_longest_substring('pwwkew')   ->  3"
-    ],
-    "starter": "def length_of_longest_substring(s):\n    # Gib die Laenge des laengsten Teilstrings ohne Wiederholung zurück\n    pass\n",
-    "tests": [
-      {
-        "input": [
-          "abcabcbb"
-        ],
-        "expected": 3
-      },
-      {
-        "input": [
-          "bbbbb"
-        ],
-        "expected": 1
-      },
-      {
-        "input": [
-          "pwwkew"
-        ],
-        "expected": 3
-      },
-      {
-        "input": [
-          ""
-        ],
-        "expected": 0
-      },
-      {
-        "input": [
-          "au"
-        ],
-        "expected": 2
-      },
-      {
-        "input": [
-          "dvdf"
-        ],
-        "expected": 3
-      },
-      {
-        "input": [
-          "tmmzuxt"
-        ],
-        "expected": 5
-      }
-    ],
-    "sol": {
-      "approach": "Sliding Window mit einer Map der letzten Positionen: Merke für jedes Zeichen seinen zuletzt gesehenen Index. Liegt ein wiederholtes Zeichen innerhalb des aktuellen Fensters, springe der Fensterstart direkt hinter das alte Vorkommen. Die maximale Fensterlänge ist die Antwort.",
-      "complexity": "Zeit O(n) · Platz O(k), k = Alphabetgröße",
-      "code": "def length_of_longest_substring(s):\n    last = {}\n    start = best = 0\n    for i, c in enumerate(s):\n        if c in last and last[c] >= start:\n            start = last[c] + 1\n        last[c] = i\n        best = max(best, i - start + 1)\n    return best\n"
-    }
-  },
-  {
-    "id": "product-except-self",
-    "title": "Product of Array Except Self",
-    "icon": "✖",
-    "date": "2026-12-10",
-    "diff": "Mittel",
-    "tags": [
-      "Array",
-      "Präfix/Suffix"
-    ],
-    "fn": "product_except_self",
-    "params": "nums",
-    "sig": "def product_except_self(nums: list[int]) -> list[int]",
-    "desc": "Gegeben ist ein Array <code>nums</code>. Gib ein Array <code>answer</code> zurück, in dem <code>answer[i]</code> das Produkt aller Elemente von <code>nums</code> außer <code>nums[i]</code> ist. Löse es ohne Division und in O(n).",
-    "examples": [
-      "product_except_self([1, 2, 3, 4])        ->  [24, 12, 8, 6]",
-      "product_except_self([-1, 1, 0, -3, 3])  ->  [0, 0, 9, 0, 0]"
-    ],
-    "starter": "def product_except_self(nums):\n    # Gib das Produkt-Array zurück, ohne Division\n    pass\n",
-    "tests": [
-      {
-        "input": [
-          [
-            1,
-            2,
-            3,
-            4
-          ]
-        ],
-        "expected": [
-          24,
-          12,
-          8,
-          6
-        ]
-      },
-      {
-        "input": [
-          [
-            -1,
-            1,
-            0,
-            -3,
-            3
-          ]
-        ],
-        "expected": [
-          0,
-          0,
-          9,
-          0,
-          0
-        ]
-      },
-      {
-        "input": [
-          [
-            2,
-            3
-          ]
-        ],
-        "expected": [
-          3,
-          2
-        ]
-      },
-      {
-        "input": [
-          [
-            1,
-            1,
-            1,
-            1
-          ]
-        ],
-        "expected": [
-          1,
-          1,
-          1,
-          1
-        ]
-      },
-      {
-        "input": [
-          [
-            0,
-            0
-          ]
-        ],
-        "expected": [
-          0,
-          0
-        ]
-      },
-      {
-        "input": [
-          [
-            -2,
-            4,
-            -5
-          ]
-        ],
-        "expected": [
-          -20,
-          10,
-          -8
-        ]
-      }
-    ],
-    "sol": {
-      "approach": "Zwei Durchläufe ohne Division: Erst vorwärts die Präfix-Produkte (Produkt aller Elemente links von i) ins Ergebnis-Array schreiben, dann rückwärts mit einem laufenden Suffix-Produkt (alles rechts von i) multiplizieren.",
-      "complexity": "Zeit O(n) · Platz O(1) (außer Ausgabe)",
-      "code": "def product_except_self(nums):\n    n = len(nums)\n    answer = [1] * n\n    pref = 1\n    for i in range(n):\n        answer[i] = pref\n        pref *= nums[i]\n    suf = 1\n    for i in range(n - 1, -1, -1):\n        answer[i] *= suf\n        suf *= nums[i]\n    return answer\n"
-    }
-  },
-  {
-    "id": "coin-change",
-    "title": "Coin Change",
-    "icon": "🪙",
-    "date": "2026-12-10",
-    "diff": "Schwer",
-    "tags": [
-      "Dynamische Programmierung",
-      "Array"
-    ],
-    "fn": "coin_change",
-    "params": "coins, amount",
-    "sig": "def coin_change(coins: list[int], amount: int) -> int",
-    "desc": "Gegeben sind Nennwerte <code>coins</code> und ein Betrag <code>amount</code>. Du hast unendlich viele Münzen jedes Nennwerts. Gib die kleinste Anzahl Münzen zurück, die den Betrag exakt ergibt, oder <code>-1</code>, wenn es unmöglich ist.",
-    "examples": [
-      "coin_change([1, 2, 5], 11)  ->  3  (5 + 5 + 1)",
-      "coin_change([2], 3)         ->  -1",
-      "coin_change([1], 0)         ->  0"
-    ],
-    "starter": "def coin_change(coins, amount):\n    # Gib die minimale Muenzzahl oder -1 zurück\n    pass\n",
-    "tests": [
-      {
-        "input": [
-          [
-            1,
-            2,
-            5
-          ],
-          11
-        ],
-        "expected": 3
-      },
-      {
-        "input": [
-          [
-            2
-          ],
-          3
-        ],
-        "expected": -1
-      },
-      {
-        "input": [
-          [
-            1
-          ],
-          0
-        ],
-        "expected": 0
-      },
-      {
-        "input": [
-          [
-            1,
-            3,
-            4
-          ],
-          6
-        ],
-        "expected": 2
-      },
-      {
-        "input": [
-          [
-            5,
-            7
-          ],
-          11
-        ],
-        "expected": -1
-      },
-      {
-        "input": [
-          [
-            186,
-            419,
-            83,
-            408
-          ],
-          6249
-        ],
-        "expected": 20
-      }
-    ],
-    "sol": {
-      "approach": "Bottom-up-DP über die Beträge: dp[a] = minimale Münzzahl für Betrag a. Initialisiere dp[0] = 0 und alles andere mit amount + 1 als 'unendlich'. Für jeden Betrag und jede Münze c gilt dp[a] = min(dp[a], dp[a - c] + 1). Bleibt dp[amount] größer als amount, ist der Betrag nicht darstellbar → -1.",
-      "complexity": "Zeit O(amount · n) · Platz O(amount)",
-      "code": "def coin_change(coins, amount):\n    dp = [0] + [amount + 1] * amount\n    for a in range(1, amount + 1):\n        for c in coins:\n            if c <= a:\n                dp[a] = min(dp[a], dp[a - c] + 1)\n    return dp[amount] if dp[amount] <= amount else -1\n"
-    }
-  },
-  {
-    "id": "best-time-to-buy-and-sell-stock",
-    "title": "Bester Zeitpunkt für Aktienkauf und -verkauf",
-    "icon": "📈",
-    "date": "2026-12-10",
-    "diff": "Leicht",
-    "tags": [
-      "Array",
-      "Greedy"
-    ],
-    "fn": "max_profit",
-    "params": "prices",
-    "sig": "def max_profit(prices: list[int]) -> int",
-    "desc": "Gegeben ist ein Array <code>prices</code>, wobei <code>prices[i]</code> der Preis einer Aktie am Tag <code>i</code> ist. Du kaufst an einem Tag und verkaufst an einem späteren Tag. Gib den maximalen Gewinn zurück, den du erzielen kannst. Ist kein Gewinn möglich, gib <code>0</code> zurück.",
-    "examples": [
-      "max_profit([7, 1, 5, 3, 6, 4])  ->  5",
-      "max_profit([7, 6, 4, 3, 1])  ->  0",
-      "max_profit([2, 4, 1])  ->  2"
-    ],
-    "starter": "def max_profit(prices):\n    # Gib den maximalen Gewinn zurück\n    pass\n",
-    "tests": [
-      {
-        "input": [
-          [
-            7,
-            1,
-            5,
-            3,
-            6,
-            4
-          ]
-        ],
-        "expected": 5
-      },
-      {
-        "input": [
-          [
-            7,
-            6,
-            4,
-            3,
-            1
-          ]
-        ],
-        "expected": 0
-      },
-      {
-        "input": [
-          [
-            2,
-            4,
-            1
-          ]
-        ],
-        "expected": 2
-      },
-      {
-        "input": [
-          [
-            1
-          ]
-        ],
-        "expected": 0
-      },
-      {
-        "input": [
-          []
-        ],
-        "expected": 0
-      },
-      {
-        "input": [
-          [
-            3,
-            3,
-            3
-          ]
-        ],
-        "expected": 0
-      },
-      {
-        "input": [
-          [
-            2,
-            1,
-            2,
-            1,
-            0,
-            5,
-            3
-          ]
-        ],
-        "expected": 5
-      }
-    ],
-    "sol": {
-      "approach": "Ein einziger Durchlauf: Merke dir den bisher niedrigsten Preis (lo). Bei jedem Preis prüfst du, ob der Verkauf jetzt den bisher besten Gewinn liefert (p - lo). Da der Tiefpunkt immer vor dem Verkauf liegt, genügt ein linearer Lauf statt der Brute-Force-Suche über alle Tagespaare mit O(n²).",
-      "complexity": "Zeit O(n) · Platz O(1)",
-      "code": "def max_profit(prices):\n    best = 0\n    lo = float(\"inf\")\n    for p in prices:\n        if p < lo:\n            lo = p\n        elif p - lo > best:\n            best = p - lo\n    return best\n"
-    }
-  },
-  {
-    "id": "container-with-most-water",
-    "title": "Behälter mit dem meisten Wasser",
-    "icon": "🪣",
-    "date": "2026-12-10",
-    "diff": "Mittel",
-    "tags": [
-      "Array",
-      "Zwei Zeiger"
-    ],
-    "fn": "max_area",
-    "params": "height",
-    "sig": "def max_area(height: list[int]) -> int",
-    "desc": "Gegeben ist ein Array <code>height</code> mit n nicht-negativen Zahlen. Jede Zahl ist die Höhe einer senkrechten Linie an der Position <code>i</code>. Wähle zwei Linien an den Positionen <code>i</code> und <code>j</code> (mit <code>i &lt; j</code>), die zusammen mit der x-Achse einen Behälter bilden. Der Behälter hält Wasser bis zur Höhe <code>min(height[i], height[j])</code> und hat die Breite <code>j - i</code>. Gib das maximale Wasservolumen zurück, das ein Behälter speichern kann.",
-    "examples": [
-      "max_area([1, 8, 6, 2, 5, 4, 8, 3, 7])  ->  49",
-      "max_area([1, 1])  ->  1",
-      "max_area([4, 3, 2, 1, 4])  ->  16"
-    ],
-    "starter": "def max_area(height):\n    # Gib das maximale Wasservolumen zurück\n    pass\n",
-    "tests": [
-      {
-        "input": [
-          [
-            1,
-            8,
-            6,
-            2,
-            5,
-            4,
-            8,
-            3,
-            7
-          ]
-        ],
-        "expected": 49
-      },
-      {
-        "input": [
-          [
-            1,
-            1
-          ]
-        ],
-        "expected": 1
-      },
-      {
-        "input": [
-          [
-            4,
-            3,
-            2,
-            1,
-            4
-          ]
-        ],
-        "expected": 16
-      },
-      {
-        "input": [
-          [
-            1,
-            2,
-            1
-          ]
-        ],
-        "expected": 2
-      },
-      {
-        "input": [
-          [
-            2,
-            3,
-            4,
-            5,
-            6
-          ]
-        ],
-        "expected": 9
-      },
-      {
-        "input": [
-          [
-            1,
-            2,
-            4,
-            3
-          ]
-        ],
-        "expected": 4
-      }
-    ],
-    "sol": {
-      "approach": "Zwei Zeiger, einer links, einer rechts. Die Breite j - i ist am Anfang maximal und schrumpft bei jedem Schritt. Der Bereich kann sich nur noch verbessern, wenn die begrenzende (kleinere) Seite höher wird: Bewege deshalb immer den Zeiger auf der kleineren Seite nach innen. Keine bessere Lösung wird übersprungen, denn bei fixierter kleinerer Seite kann der Bereich nicht wachsen.",
-      "complexity": "Zeit O(n) · Platz O(1)",
-      "code": "def max_area(height):\n    l, r = 0, len(height) - 1\n    best = 0\n    while l < r:\n        h = min(height[l], height[r])\n        best = max(best, h * (r - l))\n        if height[l] < height[r]:\n            l += 1\n        else:\n            r -= 1\n    return best\n"
-    }
-  },
-  {
-    "id": "trapping-rain-water",
-    "title": "Regenwasser auffangen",
-    "icon": "💧",
-    "date": "2026-12-10",
-    "diff": "Schwer",
-    "tags": [
-      "Array",
-      "Zwei Zeiger",
-      "Präfix-Maximum"
-    ],
-    "fn": "trap",
-    "params": "height",
-    "sig": "def trap(height: list[int]) -> int",
-    "desc": "Gegeben ist ein Array <code>height</code> nicht-negativer Zahlen, das ein Höhenprofil darstellt. Die Breite jeder Säule ist 1. Nach einem Regen bleibt Wasser in den Vertiefungen des Profils stehen. Berechne, wie viele Wassereinheiten insgesamt über dem Profil gefangen werden, und gib diese Anzahl zurück.",
-    "examples": [
-      "trap([0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1])  ->  6",
-      "trap([4, 2, 0, 3, 2, 5])  ->  9",
-      "trap([3, 0, 2])  ->  2"
-    ],
-    "starter": "def trap(height):\n    # Gib die Menge des gefangenen Wassers zurück\n    pass\n",
-    "tests": [
-      {
-        "input": [
-          [
-            0,
-            1,
-            0,
-            2,
-            1,
-            0,
-            1,
-            3,
-            2,
-            1,
-            2,
-            1
-          ]
-        ],
-        "expected": 6
-      },
-      {
-        "input": [
-          [
-            4,
-            2,
-            0,
-            3,
-            2,
-            5
-          ]
-        ],
-        "expected": 9
-      },
-      {
-        "input": [
-          []
-        ],
-        "expected": 0
-      },
-      {
-        "input": [
-          [
-            5
-          ]
-        ],
-        "expected": 0
-      },
-      {
-        "input": [
-          [
-            3,
-            0,
-            2
-          ]
-        ],
-        "expected": 2
-      },
-      {
-        "input": [
-          [
-            2,
-            0,
-            2
-          ]
-        ],
-        "expected": 2
-      },
-      {
-        "input": [
-          [
-            1,
-            2,
-            3,
-            4
-          ]
-        ],
-        "expected": 0
-      }
-    ],
-    "sol": {
-      "approach": "Zwei Zeiger von beiden Enden mit laufenden Maximums lm (links) und rm (rechts). Über einer Position steht min(lm, rm) - height[i] Wasser. Die Seite mit dem kleineren Maximum begrenzt das Wasser, deshalb arbeitet man bei jedem Schritt diese Seite um eine Position ab, aktualisiert ihr Maximum und summiert das Wasser direkt auf, ganz ohne zusätzliche Arrays für Präfix-Maxima.",
-      "complexity": "Zeit O(n) · Platz O(1)",
-      "code": "def trap(height):\n    if not height:\n        return 0\n    l, r = 0, len(height) - 1\n    lm, rm = height[l], height[r]\n    water = 0\n    while l < r:\n        if lm < rm:\n            l += 1\n            lm = max(lm, height[l])\n            water += lm - height[l]\n        else:\n            r -= 1\n            rm = max(rm, height[r])\n            water += rm - height[r]\n    return water\n"
-    }
-  },
-  {
-    "id": "palindrome-number",
-    "title": "Zahlen-Palindrom",
-    "icon": "🪞",
-    "date": "2026-12-11",
-    "diff": "Leicht",
-    "tags": [
-      "Mathematik",
-      "Zahlen"
-    ],
-    "fn": "is_palindrome",
-    "params": "x",
-    "sig": "def is_palindrome(x: int) -> bool",
-    "desc": "Gegeben ist eine ganze Zahl <code>x</code>. Gib <code>True</code> zurück, wenn <code>x</code> ein Palindrom ist, andernfalls <code>False</code>. Ein Palindrom liest sich vorwärts und rückwärts gleich. Negative Zahlen sind keine Palindrome, weil sich das Minuszeichen nicht mitdreht.",
-    "examples": [
-      "is_palindrome(121)   ->  True",
-      "is_palindrome(-121)  ->  False",
-      "is_palindrome(10)    ->  False"
-    ],
-    "starter": "def is_palindrome(x):\n    # Gib True oder False zurück\n    pass\n",
-    "tests": [
-      {
-        "input": [
-          121
-        ],
-        "expected": true
-      },
-      {
-        "input": [
-          -121
-        ],
-        "expected": false
-      },
-      {
-        "input": [
-          10
-        ],
-        "expected": false
-      },
-      {
-        "input": [
-          0
-        ],
-        "expected": true
-      },
-      {
-        "input": [
-          12321
-        ],
-        "expected": true
-      },
-      {
-        "input": [
-          1221
-        ],
-        "expected": true
-      },
-      {
-        "input": [
-          123421
-        ],
-        "expected": false
-      },
-      {
-        "input": [
-          1
-        ],
-        "expected": true
-      }
-    ],
-    "sol": {
-      "approach": "Kehre nur die hintere Hälfte der Zahl um: Solange rev < x ist, wird die letzte Ziffer von x abgetrennt und an rev angehängt (rev = rev * 10 + x % 10; x //= 10). Danach enthält rev die umgekehrte hintere Hälfte und x die vordere. Bei einer geraden Ziffernzahl vergleicht man beide Hälften direkt (x == rev); bei einer ungeraden Ziffernzahl fällt die mittlere Ziffer beim Vergleich weg (x == rev // 10). Negative Zahlen sowie Zahlen, die auf 0 enden (außer der 0 selbst), sind nie Palindrome. Ganz ohne String-Umwandlung.",
-      "complexity": "Zeit O(log10 x) · Platz O(1)",
-      "code": "def is_palindrome(x):\n    if x < 0 or (x % 10 == 0 and x != 0):\n        return False\n    rev = 0\n    while x > rev:\n        rev = rev * 10 + x % 10\n        x //= 10\n    return x == rev or x == rev // 10\n"
-    }
-  },
-  {
-    "id": "search-in-rotated-sorted-array",
-    "title": "Suche in rotiertem sortiertem Array",
-    "icon": "🔄",
-    "date": "2026-12-11",
-    "diff": "Mittel",
-    "tags": [
-      "Array",
-      "Binäre Suche"
-    ],
-    "fn": "search",
-    "params": "nums, target",
-    "sig": "def search(nums: list[int], target: int) -> int",
-    "desc": "Gegeben ist ein Array <code>nums</code>, das ursprünglich aufsteigend sortiert war und dann an einer unbekannten Stelle rotiert wurde. Beispiel: <code>[0, 1, 2, 4, 5, 6, 7]</code> wird durch Rotation zu <code>[4, 5, 6, 7, 0, 1, 2]</code>. Alle Werte sind eindeutig. Gib den Index von <code>target</code> zurück, oder <code>-1</code>, wenn <code>target</code> nicht vorkommt. Der Algorithmus muss in <code>O(log n)</code> laufen.",
-    "examples": [
-      "search([4, 5, 6, 7, 0, 1, 2], 0)  ->  4",
-      "search([4, 5, 6, 7, 0, 1, 2], 3)  ->  -1",
-      "search([1], 0)                    ->  -1"
-    ],
-    "starter": "def search(nums, target):\n    # Gib den Index von target zurück, oder -1\n    pass\n",
-    "tests": [
-      {
-        "input": [
-          [
-            4,
-            5,
-            6,
-            7,
-            0,
-            1,
-            2
-          ],
-          0
-        ],
-        "expected": 4
-      },
-      {
-        "input": [
-          [
-            4,
-            5,
-            6,
-            7,
-            0,
-            1,
-            2
-          ],
-          3
-        ],
-        "expected": -1
-      },
-      {
-        "input": [
-          [
-            1
-          ],
-          1
-        ],
-        "expected": 0
-      },
-      {
-        "input": [
-          [
-            1
-          ],
-          0
-        ],
-        "expected": -1
-      },
-      {
-        "input": [
-          [
-            5,
-            1,
-            3
-          ],
-          5
-        ],
-        "expected": 0
-      },
-      {
-        "input": [
-          [
-            6,
-            7,
-            0,
-            1,
-            2,
-            4,
-            5
-          ],
-          6
-        ],
-        "expected": 0
-      },
-      {
-        "input": [
-          [
-            3,
-            1
-          ],
-          1
-        ],
-        "expected": 1
-      }
-    ],
-    "sol": {
-      "approach": "Modifizierte binäre Suche: Um die Mitte m herum ist mindestens eine Hälfte immer sortiert. Prüfe mit nums[l] <= nums[m], ob die linke Hälfte sortiert ist. Ist sie sortiert und liegt target in ihrem Wertebereich (nums[l] <= target < nums[m]), suche links weiter, sonst rechts. Ist die linke Hälfte nicht sortiert, muss die rechte sortiert sein: liegt target dort (nums[m] < target <= nums[r]), suche rechts, sonst links. Der Suchraum halbiert sich in jedem Schritt.",
-      "complexity": "Zeit O(log n) · Platz O(1)",
-      "code": "def search(nums, target):\n    l, r = 0, len(nums) - 1\n    while l <= r:\n        m = (l + r) // 2\n        if nums[m] == target:\n            return m\n        if nums[l] <= nums[m]:\n            if nums[l] <= target < nums[m]:\n                r = m - 1\n            else:\n                l = m + 1\n        else:\n            if nums[m] < target <= nums[r]:\n                l = m + 1\n            else:\n                r = m - 1\n    return -1\n"
-    }
-  },
-  {
-    "id": "first-missing-positive",
-    "title": "Kleinste fehlende positive Zahl",
-    "icon": "🔍",
-    "date": "2026-12-11",
-    "diff": "Schwer",
-    "tags": [
-      "Array",
-      "In-Place"
-    ],
-    "fn": "first_missing_positive",
-    "params": "nums",
-    "sig": "def first_missing_positive(nums: list[int]) -> int",
-    "desc": "Gegeben ist ein unsortiertes Array <code>nums</code> mit ganzen Zahlen (negativ, 0 und positiv). Gib die kleinste positive ganze Zahl zurück, die in <code>nums</code> nicht vorkommt. Der Algorithmus soll in <code>O(n)</code> Zeit und <code>O(1)</code> zusätzlichem Platz laufen; das Eingabe-Array darf dabei verändert werden.",
-    "examples": [
-      "first_missing_positive([1, 2, 0])          ->  3",
-      "first_missing_positive([3, 4, -1, 1])       ->  2",
-      "first_missing_positive([7, 8, 9, 11, 12])  ->  1"
-    ],
-    "starter": "def first_missing_positive(nums):\n    # Gib die kleinste fehlende positive Zahl zurück\n    pass\n",
-    "tests": [
-      {
-        "input": [
-          [
-            1,
-            2,
-            0
-          ]
-        ],
-        "expected": 3
-      },
-      {
-        "input": [
-          [
-            3,
-            4,
-            -1,
-            1
-          ]
-        ],
-        "expected": 2
-      },
-      {
-        "input": [
-          [
-            7,
-            8,
-            9,
-            11,
-            12
-          ]
-        ],
-        "expected": 1
-      },
-      {
-        "input": [
-          []
-        ],
-        "expected": 1
-      },
-      {
-        "input": [
-          [
-            1
-          ]
-        ],
-        "expected": 2
-      },
-      {
-        "input": [
-          [
-            2,
-            1
-          ]
-        ],
-        "expected": 3
-      },
-      {
-        "input": [
-          [
-            -5
-          ]
-        ],
-        "expected": 1
-      },
-      {
-        "input": [
-          [
-            1,
-            1
-          ]
-        ],
-        "expected": 2
-      }
-    ],
-    "sol": {
-      "approach": "Cyclic Sort (Index-Platzierung): Die Antwort liegt garantiert zwischen 1 und n + 1. Schiebe in einem Durchlauf jede Zahl v mit 1 <= v <= n auf den Index v - 1, indem du sie mit dem dort liegenden Element tauschst; wiederhole das pro Position, bis das Ziel sitzt. Duplikate und Werte außerhalb 1..n bleiben einfach liegen. Danach ist der erste Index i mit nums[i] != i + 1 die Antwort i + 1; sitzt jede Zahl richtig, ist die Antwort n + 1. Jedes Element wird höchstens konstant oft verschoben, der Zusatzplatz bleibt konstant.",
-      "complexity": "Zeit O(n) · Platz O(1)",
-      "code": "def first_missing_positive(nums):\n    n = len(nums)\n    for i in range(n):\n        while 1 <= nums[i] <= n and nums[nums[i] - 1] != nums[i]:\n            j = nums[i] - 1\n            nums[i], nums[j] = nums[j], nums[i]\n    for i in range(n):\n        if nums[i] != i + 1:\n            return i + 1\n    return n + 1\n"
-    }
-  },
-  {
-    "id": "roman-to-integer",
-    "title": "Römische Zahl in Ganzzahl",
-    "icon": "🏛",
-    "date": "2026-12-12",
-    "diff": "Leicht",
-    "tags": [
-      "String",
-      "Mathematik",
-      "Hash-Map"
-    ],
-    "fn": "roman_to_int",
-    "params": "s",
-    "sig": "def roman_to_int(s: str) -> int",
-    "desc": "Gegeben ist ein String <code>s</code>, der eine römische Zahl enthält. Die Zeichen und Werte: <code>I = 1</code>, <code>V = 5</code>, <code>X = 10</code>, <code>L = 50</code>, <code>C = 100</code>, <code>D = 500</code>, <code>M = 1000</code>. Normalerweise werden die Werte addiert. Ausnahme: Steht ein kleineres Zeichen vor einem größeren, wird sein Wert abgezogen (<code>IV = 4</code>, <code>IX = 9</code>, <code>XL = 40</code>, <code>XC = 90</code>, <code>CD = 400</code>, <code>CM = 900</code>). Gib den ganzzahligen Wert der römischen Zahl zurück.",
-    "examples": [
-      "roman_to_int('III')     ->  3",
-      "roman_to_int('LVIII')   ->  58",
-      "roman_to_int('MCMXCIV') ->  1994"
-    ],
-    "starter": "def roman_to_int(s):\n    # Gib den Wert der roemischen Zahl zurueck\n    pass\n",
-    "tests": [
-      {
-        "input": [
-          "III"
-        ],
-        "expected": 3
-      },
-      {
-        "input": [
-          "LVIII"
-        ],
-        "expected": 58
-      },
-      {
-        "input": [
-          "MCMXCIV"
-        ],
-        "expected": 1994
-      },
-      {
-        "input": [
-          "IX"
-        ],
-        "expected": 9
-      },
-      {
-        "input": [
-          "XL"
-        ],
-        "expected": 40
-      },
-      {
-        "input": [
-          "MMXXVI"
-        ],
-        "expected": 2026
-      }
-    ],
-    "sol": {
-      "approach": "Ein Durchlauf mit einer Wertetabelle: Addiere den Wert jedes Zeichens. Steht das Zeichen aber vor einem Zeichen mit größerem Wert (z. B. I vor V), wird sein Wert subtrahiert statt addiert. So werden alle sechs Subtraktionsfälle (IV, IX, XL, XC, CD, CM) korrekt behandelt, ohne sie einzeln aufzuzählen.",
-      "complexity": "Zeit O(n) · Platz O(1)",
-      "code": "def roman_to_int(s):\n    vals = {\"I\": 1, \"V\": 5, \"X\": 10, \"L\": 50, \"C\": 100, \"D\": 500, \"M\": 1000}\n    total = 0\n    for i, c in enumerate(s):\n        if i + 1 < len(s) and vals[c] < vals[s[i + 1]]:\n            total -= vals[c]\n        else:\n            total += vals[c]\n    return total\n"
-    }
-  },
-  {
-    "id": "number-of-islands",
-    "title": "Anzahl der Inseln",
-    "icon": "🏝",
-    "date": "2026-12-12",
-    "diff": "Mittel",
-    "tags": [
-      "Matrix",
-      "DFS",
-      "Graph"
-    ],
-    "fn": "num_islands",
-    "params": "grid",
-    "sig": "def num_islands(grid: list[list[str]]) -> int",
-    "desc": "Gegeben ist eine 2D-Map <code>grid</code> aus <code>'1'</code> (Land) und <code>'0'</code> (Wasser). Eine Insel ist eine Gruppe von Landfeldern, die horizontal oder vertikal verbunden sind (diagonal zählt nicht). Gib die Anzahl der Inseln in der Map zurück.",
-    "examples": [
-      "num_islands([['1','1','0','0'],['1','1','0','0'],['0','0','1','0'],['0','0','0','1']])  ->  3",
-      "num_islands([['1','0','1'],['0','0','0'],['1','0','1']])  ->  4",
-      "num_islands([['0']])  ->  0"
-    ],
-    "starter": "def num_islands(grid):\n    # Gib die Anzahl der Inseln zurueck\n    pass\n",
-    "tests": [
-      {
-        "input": [
-          [
-            [
-              "1",
-              "1",
-              "0",
-              "0"
-            ],
-            [
-              "1",
-              "1",
-              "0",
-              "0"
-            ],
-            [
-              "0",
-              "0",
-              "1",
-              "0"
-            ],
-            [
-              "0",
-              "0",
-              "0",
-              "1"
-            ]
-          ]
-        ],
-        "expected": 3
-      },
-      {
-        "input": [
-          [
-            [
-              "1",
-              "0",
-              "1"
-            ],
-            [
-              "0",
-              "0",
-              "0"
-            ],
-            [
-              "1",
-              "0",
-              "1"
-            ]
-          ]
-        ],
-        "expected": 4
-      },
-      {
-        "input": [
-          [
-            [
-              "1",
-              "1",
-              "0"
-            ],
-            [
-              "0",
-              "1",
-              "0"
-            ],
-            [
-              "0",
-              "0",
-              "1"
-            ]
-          ]
-        ],
-        "expected": 2
-      },
-      {
-        "input": [
-          [
-            [
-              "1"
-            ]
-          ]
-        ],
-        "expected": 1
-      },
-      {
-        "input": [
-          [
-            [
-              "0"
-            ]
-          ]
-        ],
-        "expected": 0
-      },
-      {
-        "input": [
-          []
-        ],
-        "expected": 0
-      }
-    ],
-    "sol": {
-      "approach": "Flood Fill mit Tiefensuche: Laufe über alle Felder. Jedes noch unbesuchte Landfeld ('1') gehört zu einer neuen Insel, erhöht den Zähler um 1 und startet eine Tiefensuche, die die gesamte verbundene Landmasse versenkt, indem jedes besuchte Feld auf '0' gesetzt wird. So wird jede Insel genau einmal gezählt. Die Suche läuft iterativ mit einem Stack, damit auch große Maps keine Rekursionsgrenze sprengen.",
-      "complexity": "Zeit O(m · n) · Platz O(m · n) im Worst Case",
-      "code": "def num_islands(grid):\n    if not grid:\n        return 0\n    rows, cols = len(grid), len(grid[0])\n    count = 0\n    for r in range(rows):\n        for c in range(cols):\n            if grid[r][c] == \"1\":\n                count += 1\n                grid[r][c] = \"0\"\n                stack = [(r, c)]\n                while stack:\n                    x, y = stack.pop()\n                    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):\n                        nx, ny = x + dx, y + dy\n                        if 0 <= nx < rows and 0 <= ny < cols and grid[nx][ny] == \"1\":\n                            grid[nx][ny] = \"0\"\n                            stack.append((nx, ny))\n    return count\n"
-    }
-  },
-  {
-    "id": "median-of-two-sorted-arrays",
-    "title": "Median zweier sortierter Arrays",
-    "icon": "📐",
-    "date": "2026-12-12",
-    "diff": "Schwer",
-    "tags": [
-      "Array",
-      "Binäre Suche"
-    ],
-    "fn": "find_median_sorted_arrays",
-    "params": "a, b",
-    "sig": "def find_median_sorted_arrays(a: list[int], b: list[int]) -> float",
-    "desc": "Gegeben sind zwei aufsteigend sortierte Arrays <code>a</code> (Größe m) und <code>b</code> (Größe n). Gib den Median aller m + n Elemente zurück. Bei gerader Gesamtzahl ist der Median der Durchschnitt der beiden mittleren Elemente. Der Algorithmus soll in <code>O(log(m + n))</code> laufen. Eines der Arrays darf leer sein, beide leer sind es nie.",
-    "examples": [
-      "find_median_sorted_arrays([1, 3], [2])      ->  2.0",
-      "find_median_sorted_arrays([1, 2], [3, 4])  ->  2.5",
-      "find_median_sorted_arrays([], [1])          ->  1.0"
-    ],
-    "starter": "def find_median_sorted_arrays(a, b):\n    # Gib den Median beider Arrays zurueck\n    pass\n",
-    "tests": [
-      {
-        "input": [
-          [
-            1,
-            3
-          ],
-          [
-            2
-          ]
-        ],
-        "expected": 2
-      },
-      {
-        "input": [
-          [
-            1,
-            2
-          ],
-          [
-            3,
-            4
-          ]
-        ],
-        "expected": 2.5
-      },
-      {
-        "input": [
-          [],
-          [
-            1
-          ]
-        ],
-        "expected": 1
-      },
-      {
-        "input": [
-          [
-            2
-          ],
-          []
-        ],
-        "expected": 2
-      },
-      {
-        "input": [
-          [
-            1,
-            3
-          ],
-          [
-            2,
-            7
-          ]
-        ],
-        "expected": 2.5
-      },
-      {
-        "input": [
-          [
-            1,
-            2,
-            3,
-            4,
-            5
-          ],
-          [
-            6
-          ]
-        ],
-        "expected": 3.5
-      }
-    ],
-    "sol": {
-      "approach": "Binäre Suche auf der Partition des kürzeren Arrays: Teile a so, dass i Elemente links liegen; b muss dann automatisch j = (m + n) // 2 - i Elemente links beisteuern, damit die linke Seite die halbe Gesamtmenge enthält. Die Partition ist korrekt, wenn das größte linke Element kleiner gleich dem kleinsten rechten Element ist (Randelemente als +/-unendlich). Ist a links zu groß, verschiebe i nach links, sonst nach rechts. Bei gerader Gesamtzahl ist der Median (max der Linken + min der Rechten) / 2, sonst min der Rechten. Die Binäre Suche läuft nur über das kürzere Array.",
-      "complexity": "Zeit O(log(min(m, n))) · Platz O(1)",
-      "code": "def find_median_sorted_arrays(a, b):\n    if len(a) > len(b):\n        a, b = b, a\n    m, n = len(a), len(b)\n    total = m + n\n    half = total // 2\n    lo, hi = 0, m\n    while lo <= hi:\n        i = (lo + hi) // 2\n        j = half - i\n        a_left = a[i - 1] if i > 0 else float(\"-inf\")\n        a_right = a[i] if i < m else float(\"inf\")\n        b_left = b[j - 1] if j > 0 else float(\"-inf\")\n        b_right = b[j] if j < n else float(\"inf\")\n        if a_left <= b_right and b_left <= a_right:\n            if total % 2:\n                return float(min(a_right, b_right))\n            return (max(a_left, b_left) + min(a_right, b_right)) / 2\n        if a_left > b_right:\n            hi = i - 1\n        else:\n            lo = i + 1\n"
-    }
-  },
-  {
-    "id": "contains-duplicate",
-    "title": "Enthält Duplikat",
-    "icon": "🃏",
-    "date": "2026-12-13",
-    "diff": "Leicht",
-    "tags": [
-      "Array",
-      "Hash-Set"
-    ],
-    "fn": "contains_duplicate",
-    "params": "nums",
-    "sig": "def contains_duplicate(nums: list[int]) -> bool",
-    "desc": "Gegeben ist ein Array ganzer Zahlen <code>nums</code>. Gib <code>True</code> zurück, wenn irgendein Wert mindestens zweimal vorkommt, andernfalls <code>False</code>.",
-    "examples": [
-      "contains_duplicate([1, 2, 3, 1])        ->  True",
-      "contains_duplicate([1, 2, 3, 4])        ->  False",
-      "contains_duplicate([1, 1, 1, 3, 3, 4])  ->  True"
-    ],
-    "starter": "def contains_duplicate(nums):\n    # Gib True zurueck, wenn ein Wert doppelt vorkommt\n    pass\n",
-    "tests": [
-      {
-        "input": [
-          [
-            1,
-            2,
-            3,
-            1
-          ]
-        ],
-        "expected": true
-      },
-      {
-        "input": [
-          [
-            1,
-            2,
-            3,
-            4
-          ]
-        ],
-        "expected": false
-      },
-      {
-        "input": [
-          [
-            1,
-            1,
-            1,
-            3,
-            3,
-            4,
-            2,
-            4,
-            2
-          ]
-        ],
-        "expected": true
-      },
-      {
-        "input": [
-          []
-        ],
-        "expected": false
-      },
-      {
-        "input": [
-          [
-            7
-          ]
-        ],
-        "expected": false
-      },
-      {
-        "input": [
-          [
-            -100,
-            5,
-            -100
-          ]
-        ],
-        "expected": true
-      }
-    ],
-    "sol": {
-      "approach": "Hash-Set: Laufe einmal durch das Array und lege jede Zahl in ein Set. Kommt eine Zahl vor, die schon im Set liegt, gibt es ein Duplikat. Alternativ genügt der Einzeiler len(set(nums)) != len(nums): Ein Set streicht Duplikate, eine kürzere Menge bedeutet also, dass Werte doppelt vorkamen. Brute Force mit zwei Schleifen bräuchte O(n²).",
-      "complexity": "Zeit O(n) · Platz O(n)",
-      "code": "def contains_duplicate(nums):\n    return len(nums) != len(set(nums))\n"
-    }
-  },
-  {
-    "id": "jump-game",
-    "title": "Sprungspiel",
-    "icon": "🦘",
-    "date": "2026-12-13",
-    "diff": "Mittel",
-    "tags": [
-      "Array",
-      "Greedy"
-    ],
-    "fn": "can_jump",
-    "params": "nums",
-    "sig": "def can_jump(nums: list[int]) -> bool",
-    "desc": "Gegeben ist ein Array nicht-negativer Zahlen <code>nums</code>. Du startest am Index <code>0</code>. Von Index <code>i</code> kannst du bis zu <code>nums[i]</code> Schritte nach rechts springen. Gib <code>True</code> zurück, wenn du den letzten Index erreichen kannst, sonst <code>False</code>.",
-    "examples": [
-      "can_jump([2, 3, 1, 1, 4])  ->  True",
-      "can_jump([3, 2, 1, 0, 4])  ->  False",
-      "can_jump([0])              ->  True"
-    ],
-    "starter": "def can_jump(nums):\n    # Gib True zurueck, wenn der letzte Index erreichbar ist\n    pass\n",
-    "tests": [
-      {
-        "input": [
-          [
-            2,
-            3,
-            1,
-            1,
-            4
-          ]
-        ],
-        "expected": true
-      },
-      {
-        "input": [
-          [
-            3,
-            2,
-            1,
-            0,
-            4
-          ]
-        ],
-        "expected": false
-      },
-      {
-        "input": [
-          [
-            0
-          ]
-        ],
-        "expected": true
-      },
-      {
-        "input": [
-          [
-            2,
-            0,
-            0
-          ]
-        ],
-        "expected": true
-      },
-      {
-        "input": [
-          [
-            1,
-            0,
-            1
-          ]
-        ],
-        "expected": false
-      },
-      {
-        "input": [
-          [
-            0,
-            2,
-            0
-          ]
-        ],
-        "expected": false
-      },
-      {
-        "input": [
-          [
-            5,
-            0,
-            0,
-            0
-          ]
-        ],
-        "expected": true
-      }
-    ],
-    "sol": {
-      "approach": "Greedy auf die maximale Reichweite: Halte in reach die am weitesten erreichbare Position. Bei jedem Index i gilt: Ist i > reach, ist die Position unerreichbar und die Antwort False. Sonst wird reach = max(reach, i + nums[i]). Läuft die Schleife durch, ist der letzte Index erreichbar und die Antwort True. Ein einzelner Durchlauf ersetzt die exponentielle Suche über alle Sprungkombinationen.",
-      "complexity": "Zeit O(n) · Platz O(1)",
-      "code": "def can_jump(nums):\n    reach = 0\n    for i, n in enumerate(nums):\n        if i > reach:\n            return False\n        reach = max(reach, i + n)\n    return True\n"
-    }
-  },
-  {
-    "id": "sliding-window-maximum",
-    "title": "Maximum im gleitenden Fenster",
-    "icon": "🪟",
-    "date": "2026-12-13",
-    "diff": "Schwer",
-    "tags": [
-      "Array",
-      "Deque",
-      "Sliding Window"
-    ],
-    "fn": "max_sliding_window",
-    "params": "nums, k",
-    "sig": "def max_sliding_window(nums: list[int], k: int) -> list[int]",
-    "desc": "Gegeben ist ein Array <code>nums</code> und eine Fenstergröße <code>k</code> (1 &lt;= k &lt;= len(nums)). Verschiebe ein Fenster der Größe <code>k</code> von links nach rechts, genau einmal pro Startposition, und gib eine Liste mit dem Maximum jedes Fensters zurück. Ein naiver Ansatz mit O(n · k) ist zu langsam für große Eingaben: Der Algorithmus soll in <code>O(n)</code> laufen.",
-    "examples": [
-      "max_sliding_window([1, 3, -1, -3, 5, 3, 6, 7], 3)  ->  [3, 3, 5, 5, 6, 7]",
-      "max_sliding_window([1], 1)                          ->  [1]",
-      "max_sliding_window([1, 3, 1, 2, 0, 5], 3)          ->  [3, 3, 2, 5]"
-    ],
-    "starter": "def max_sliding_window(nums, k):\n    # Gib die Maxima aller Fenster der Groesse k zurueck\n    pass\n",
-    "tests": [
-      {
-        "input": [
-          [
-            1,
-            3,
-            -1,
-            -3,
-            5,
-            3,
-            6,
-            7
-          ],
-          3
-        ],
-        "expected": [
-          3,
-          3,
-          5,
-          5,
-          6,
-          7
-        ]
-      },
-      {
-        "input": [
-          [
-            1
-          ],
-          1
-        ],
-        "expected": [
-          1
-        ]
-      },
-      {
-        "input": [
-          [
-            1,
-            -1
-          ],
-          1
-        ],
-        "expected": [
-          1,
-          -1
-        ]
-      },
-      {
-        "input": [
-          [
-            9,
-            10,
-            9,
-            -7,
-            -4,
-            -8,
-            2,
-            -9
-          ],
-          3
-        ],
-        "expected": [
-          10,
-          10,
-          9,
-          -4,
-          2,
-          2
-        ]
-      },
-      {
-        "input": [
-          [
-            1,
-            3,
-            1,
-            2,
-            0,
-            5
-          ],
-          3
-        ],
-        "expected": [
-          3,
-          3,
-          2,
-          5
-        ]
-      },
-      {
-        "input": [
-          [
-            -5,
-            -2,
-            -9
-          ],
-          2
-        ],
-        "expected": [
-          -2,
-          -2
-        ]
-      },
-      {
-        "input": [
-          [
-            4,
-            4,
-            4
-          ],
-          3
-        ],
-        "expected": [
-          4
-        ]
-      }
-    ],
-    "sol": {
-      "approach": "Monotone Deque (Double-Ended Queue) mit Indizes: Halte in der Deque die Indizes der Kandidaten für das Maximum, von vorn (größtes) nach hinten (kleinstes) fallend sortiert. Für jedes neue Element n: Entferne von hinten alle Indizes, deren Wert <= n ist, denn sie können für künftige Fenster nie wieder Maximum sein. Dann hänge i an. Entferne von vorn Indizes, die aus dem Fenster gefallen sind (Index <= i - k). Sobald das erste volle Fenster erreicht ist (i >= k - 1), ist nums[dq[0]] das Maximum des aktuellen Fensters. Jeder Index wird höchstens einmal angehängt und einmal entfernt, deshalb O(n) statt O(n · k).",
-      "complexity": "Zeit O(n) · Platz O(k)",
-      "code": "def max_sliding_window(nums, k):\n    from collections import deque\n    dq = deque()\n    out = []\n    for i, n in enumerate(nums):\n        while dq and nums[dq[-1]] <= n:\n            dq.pop()\n        dq.append(i)\n        if dq[0] <= i - k:\n            dq.popleft()\n        if i >= k - 1:\n            out.append(nums[dq[0]])\n    return out\n"
-    }
-  },
-  {
-    "id": "binary-search",
-    "title": "Binäre Suche",
-    "icon": "🔍",
-    "date": "2026-12-14",
-    "diff": "Leicht",
-    "tags": [
-      "Array",
-      "Binärsuche",
-      "Two Pointers"
-    ],
-    "fn": "binary_search",
-    "params": "nums, target",
-    "sig": "def binary_search(nums: list[int], target: int) -> int",
-    "desc": "Gegeben ist ein aufsteigend sortiertes Array <code>nums</code> mit eindeutigen Zahlen und eine Zielzahl <code>target</code>. Gib den Index zurück, an dem <code>target</code> im Array steht. Kommt die Zahl nicht vor, gib <code>-1</code> zurück. Ein linearer Scan ist verboten – die Lösung muss in <code>O(log n)</code> laufen, also per binärer Suche: halbiere den Suchbereich in jedem Schritt.",
-    "examples": [
-      "binary_search([1, 3, 5, 7, 9, 11], 7) -> 3",
-      "binary_search([1, 3, 5, 7, 9, 11], 1) -> 0",
-      "binary_search([1, 3, 5, 7, 9, 11], 12) -> -1"
-    ],
-    "starter": "def binary_search(nums, target):\n    pass\n",
-    "tests": [
-      {
-        "input": [
-          [
-            1,
-            3,
-            5,
-            7,
-            9,
-            11
-          ],
-          7
-        ],
-        "expected": 3
-      },
-      {
-        "input": [
-          [
-            1,
-            3,
-            5,
-            7,
-            9,
-            11
-          ],
-          1
-        ],
-        "expected": 0
-      },
-      {
-        "input": [
-          [
-            1,
-            3,
-            5,
-            7,
-            9,
-            11
-          ],
-          12
-        ],
-        "expected": -1
-      },
-      {
-        "input": [
-          [],
-          5
-        ],
-        "expected": -1
-      },
-      {
-        "input": [
-          [
-            42
-          ],
-          42
-        ],
-        "expected": 0
-      },
-      {
-        "input": [
-          [
-            42
-          ],
-          7
-        ],
-        "expected": -1
-      }
-    ],
-    "sol": {
-      "approach": "Klassische binäre Suche mit zwei Zeigern: lo markiert den Anfang, hi das Ende des Suchbereichs. Solange lo <= hi ist, prüfe das mittlere Element. Stimmt es mit target überein, ist der Index gefunden. Ist das Element kleiner, liegt target rechts (lo = mid + 1), sonst links (hi = mid - 1). Wird der Bereich leer, kommt target nicht vor und es wird -1 zurückgegeben. Der Suchbereich halbiert sich pro Schritt, deshalb ist die Laufzeit logarithmisch.",
-      "complexity": "Zeit O(log n) · Platz O(1)",
-      "code": "def binary_search(nums, target):\n    lo, hi = 0, len(nums) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if nums[mid] == target:\n            return mid\n        elif nums[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1\n"
-    }
-  },
-  {
-    "id": "longest-palindromic-substring",
-    "title": "Längstes palindromisches Teilwort",
-    "icon": "🔮",
-    "date": "2026-12-14",
-    "diff": "Mittel",
-    "tags": [
-      "String",
-      "Palindrom",
-      "Expandieren um Zentrum"
-    ],
-    "fn": "longest_palindrome",
-    "params": "s",
-    "sig": "def longest_palindrome(s: str) -> str",
-    "desc": "Gegeben ist ein String <code>s</code>. Gib das längste Teilwort zurück, das ein Palindrom ist (vorwärts wie rückwärts gleich gelesen). Gibt es mehrere equally lange Kandidaten, gib das am weitesten links liegende zurück. Für den leeren String gib den leeren String zurück. Erwartete Laufzeit: besser als <code>O(n³)</code> – expandiere um jedes mögliche Zentrum.",
-    "examples": [
-      "longest_palindrome('babad') -> 'bab'",
-      "longest_palindrome('cbbd') -> 'bb'",
-      "longest_palindrome('forgeeksskeegfor') -> 'geeksskeeg'"
-    ],
-    "starter": "def longest_palindrome(s):\n    pass\n",
-    "tests": [
-      {
-        "input": [
-          "babad"
-        ],
-        "expected": "bab"
-      },
-      {
-        "input": [
-          "cbbd"
-        ],
-        "expected": "bb"
-      },
-      {
-        "input": [
-          "a"
-        ],
-        "expected": "a"
-      },
-      {
-        "input": [
-          "ac"
-        ],
-        "expected": "a"
-      },
-      {
-        "input": [
-          "forgeeksskeegfor"
-        ],
-        "expected": "geeksskeeg"
-      },
-      {
-        "input": [
-          ""
-        ],
-        "expected": ""
-      }
-    ],
-    "sol": {
-      "approach": "Expandieren um Zentren: Jedes Palindrom hat ein Zentrum – entweder ein einzelner Buchstabe (ungerade Länge) oder die Lücke zwischen zwei Buchstaben (gerade Länge). Iteriere über alle Positionen i und expandiere von dort nach links und rechts, solange die Zeichen gleich sind. Merke das längste gefundene Palindrom. Da nur aktualisiert wird, wenn das Ergebnis echt länger ist, bleibt bei Gleichstand automatisch das linkeste. Es gibt 2n-1 Zentren, jedes kostet maximal O(n).",
-      "complexity": "Zeit O(n²) · Platz O(1)",
-      "code": "def longest_palindrome(s):\n    if not s:\n        return \"\"\n    start, end = 0, 0\n    def expand(l, r):\n        while l >= 0 and r < len(s) and s[l] == s[r]:\n            l -= 1\n            r += 1\n        return l + 1, r - 1\n    for i in range(len(s)):\n        l1, r1 = expand(i, i)\n        if r1 - l1 > end - start:\n            start, end = l1, r1\n        l2, r2 = expand(i, i + 1)\n        if r2 - l2 > end - start:\n            start, end = l2, r2\n    return s[start:end + 1]\n"
-    }
-  },
-  {
-    "id": "edit-distance",
-    "title": "Bearbeitungsdistanz (Levenshtein)",
-    "icon": "🧬",
-    "date": "2026-12-14",
-    "diff": "Schwer",
-    "tags": [
-      "String",
-      "Dynamische Programmierung",
-      "2D-DP"
-    ],
-    "fn": "min_edit_distance",
-    "params": "word1, word2",
-    "sig": "def min_edit_distance(word1: str, word2: str) -> int",
-    "desc": "Gegeben sind zwei Wörter <code>word1</code> und <code>word2</code>. Berechne die minimale Anzahl von Operationen, um <code>word1</code> in <code>word2</code> zu überführen. Erlaubt sind drei Operationen: ein Zeichen einfügen, ein Zeichen löschen, ein Zeichen ersetzen. Klassische DP-Aufgabe: <code>dp[i][j]</code> = minimale Distanz zwischen den ersten i Zeichen von word1 und den ersten j Zeichen von word2.",
-    "examples": [
-      "min_edit_distance('horse', 'ros') -> 3",
-      "min_edit_distance('intention', 'execution') -> 5",
-      "min_edit_distance('kitten', 'sitting') -> 3"
-    ],
-    "starter": "def min_edit_distance(word1, word2):\n    pass\n",
-    "tests": [
-      {
-        "input": [
-          "horse",
-          "ros"
-        ],
-        "expected": 3
-      },
-      {
-        "input": [
-          "intention",
-          "execution"
-        ],
-        "expected": 5
-      },
-      {
-        "input": [
-          "",
-          "abc"
-        ],
-        "expected": 3
-      },
-      {
-        "input": [
-          "abc",
-          ""
-        ],
-        "expected": 3
-      },
-      {
-        "input": [
-          "abc",
-          "abc"
-        ],
-        "expected": 0
-      },
-      {
-        "input": [
-          "kitten",
-          "sitting"
-        ],
-        "expected": 3
-      }
-    ],
-    "sol": {
-      "approach": "Dynamische Programmierung mit einer Zeile: dp[i][j] ist die minimale Anzahl Operationen, um die ersten i Zeichen von word1 in die ersten j Zeichen von word2 umzuwandeln. Basisfälle: dp[0][j] = j (j Einfügungen) und dp[i][0] = i (i Löschungen). Stimmen die aktuellen Zeichen überein, wird dp[i][j] = dp[i-1][j-1], sonst 1 + das Minimum aus Ersetzen (dp[i-1][j-1]), Einfügen (dp[i][j-1]) und Löschen (dp[i-1][j]). Da jede Zeile nur von der vorherigen abhängt, reichen zwei rollierende Arrays. Das Ergebnis steht in dp[m][n].",
-      "complexity": "Zeit O(m·n) · Platz O(n)",
-      "code": "def min_edit_distance(word1, word2):\n    m, n = len(word1), len(word2)\n    prev = list(range(n + 1))\n    for i in range(1, m + 1):\n        curr = [i] + [0] * n\n        for j in range(1, n + 1):\n            if word1[i - 1] == word2[j - 1]:\n                curr[j] = prev[j - 1]\n            else:\n                curr[j] = 1 + min(prev[j - 1], prev[j], curr[j - 1])\n        prev = curr\n    return prev[n]\n"
-    }
-  }
 ]
