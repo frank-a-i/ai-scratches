@@ -2237,5 +2237,259 @@
             "complexity": "Zeit O(n) · Platz O(n)",
             "code": "def longest_valid_parentheses(s):\n    stack = [-1]\n    best = 0\n    for i, ch in enumerate(s):\n        if ch == '(':\n            stack.append(i)\n        else:\n            stack.pop()\n            if not stack:\n                stack.append(i)\n            else:\n                best = max(best, i - stack[-1])\n    return best\n"
         }
+    },
+    {
+        "id": "climbing-stairs",
+        "title": "Treppensteigen",
+        "icon": "🪜",
+        "date": "2026-12-16",
+        "diff": "Leicht",
+        "tags": [
+            "Dynamische Programmierung",
+            "Mathematik"
+        ],
+        "fn": "climb_stairs",
+        "params": "n",
+        "sig": "def climb_stairs(n: int) -> int",
+        "desc": "Du kletterst eine Treppe mit <code>n</code> Stufen. Von jeder Stufe aus kannst du entweder 1 oder 2 Stufen nach oben steigen. Gib die Anzahl der verschiedenen Möglichkeiten zurück, die Spitze der Treppe zu erreichen.",
+        "examples": [
+            "climb_stairs(2)  ->  2  (1+1, 2)",
+            "climb_stairs(3)  ->  3  (1+1+1, 1+2, 2+1)",
+            "climb_stairs(5)  ->  8"
+        ],
+        "starter": "def climb_stairs(n):\n    # Gib die Anzahl der Wege zur Spitze zurueck\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    1
+                ],
+                "expected": 1
+            },
+            {
+                "input": [
+                    2
+                ],
+                "expected": 2
+            },
+            {
+                "input": [
+                    3
+                ],
+                "expected": 3
+            },
+            {
+                "input": [
+                    4
+                ],
+                "expected": 5
+            },
+            {
+                "input": [
+                    5
+                ],
+                "expected": 8
+            },
+            {
+                "input": [
+                    10
+                ],
+                "expected": 89
+            },
+            {
+                "input": [
+                    35
+                ],
+                "expected": 14930352
+            }
+        ],
+        "sol": {
+            "approach": "Fibonacci per Dynamischer Programmierung: Die Anzahl Wege zur Stufe n ist ways(n) = ways(n-1) + ways(n-2), denn der letzte Schritt kam entweder von einer oder von zwei Stufen darunter. Basis: ways(1) = 1, ways(2) = 2. Statt Rekursion mit exponentiellem Aufwand genügen zwei Variablen, die die letzten beiden Werte tragen und pro Stufe einmal weiterschieben.",
+            "complexity": "Zeit O(n) · Platz O(1)",
+            "code": "def climb_stairs(n):\n    a, b = 1, 1\n    for _ in range(n - 1):\n        a, b = b, a + b\n    return b\n"
+        }
+    },
+    {
+        "id": "maximum-product-subarray",
+        "title": "Maximales Produkt-Subarray",
+        "icon": "🧮",
+        "date": "2026-12-16",
+        "diff": "Mittel",
+        "tags": [
+            "Array",
+            "Dynamische Programmierung"
+        ],
+        "fn": "max_product",
+        "params": "nums",
+        "sig": "def max_product(nums: list[int]) -> int",
+        "desc": "Gegeben ist ein Array ganzer Zahlen <code>nums</code>. Finde den zusammenhängenden Teilarray mit dem größten Produkt und gib dieses Produkt zurück. Ein Teilarray besteht aus mindestens einem Element.",
+        "examples": [
+            "max_product([2, 3, -2, 4])   ->  6",
+            "max_product([-2, 0, -1])      ->  0",
+            "max_product([-4, -3, -2])     ->  12"
+        ],
+        "starter": "def max_product(nums):\n    # Gib das groesste Produkt eines Teilarrays zurueck\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    [
+                        2,
+                        3,
+                        -2,
+                        4
+                    ]
+                ],
+                "expected": 6
+            },
+            {
+                "input": [
+                    [
+                        -2,
+                        0,
+                        -1
+                    ]
+                ],
+                "expected": 0
+            },
+            {
+                "input": [
+                    [
+                        -4,
+                        -3
+                    ]
+                ],
+                "expected": 12
+            },
+            {
+                "input": [
+                    [
+                        -2,
+                        -3,
+                        0,
+                        -2,
+                        -40
+                    ]
+                ],
+                "expected": 80
+            },
+            {
+                "input": [
+                    [
+                        0,
+                        2
+                    ]
+                ],
+                "expected": 2
+            },
+            {
+                "input": [
+                    [
+                        -5
+                    ]
+                ],
+                "expected": -5
+            },
+            {
+                "input": [
+                    [
+                        2,
+                        -5,
+                        -2,
+                        -4,
+                        3
+                    ]
+                ],
+                "expected": 24
+            }
+        ],
+        "sol": {
+            "approach": "Wie beim Kadane-Algorithmus, aber mit zwei Zuständen: Ein negativer Faktor dreht das größte bisherige Produkt zum kleinsten und umgekehrt. Deshalb hält man pro Position sowohl das maximale als auch das minimale Produkt eines Teilarrays, das dort endet. Für jedes neue Element n kommen drei Kandidaten in Frage: n selbst (Neustart), cur_max · n und cur_min · n. Ein Nullwert setzt beide Zustände zurück, ein negatives Minimum kann später wieder positiv werden.",
+            "complexity": "Zeit O(n) · Platz O(1)",
+            "code": "def max_product(nums):\n    best = cur_max = cur_min = nums[0]\n    for n in nums[1:]:\n        candidates = (n, cur_max * n, cur_min * n)\n        cur_max = max(candidates)\n        cur_min = min(candidates)\n        best = max(best, cur_max)\n    return best\n"
+        }
+    },
+    {
+        "id": "regular-expression-matching",
+        "title": "Reguläre Ausdrücke",
+        "icon": "🪄",
+        "date": "2026-12-16",
+        "diff": "Schwer",
+        "tags": [
+            "String",
+            "Dynamische Programmierung",
+            "Musterabgleich"
+        ],
+        "fn": "is_match",
+        "params": "s, p",
+        "sig": "def is_match(s: str, p: str) -> bool",
+        "desc": "Gegeben sind ein String <code>s</code> und ein Muster <code>p</code>. Implementiere einen Abgleich mit Unterstützung von <code>.</code> und <code>*</code>: <code>.</code> passt auf jedes einzelne Zeichen, <code>*</code> passt auf null oder mehr Vorkommen des unmittelbar davor stehenden Zeichens. Der Abgleich muss den kompletten String <code>s</code> abdecken (kein Teilabgleich). Gib <code>True</code> zurück, wenn <code>s</code> dem Muster entspricht, sonst <code>False</code>.",
+        "examples": [
+            "is_match('aa', 'a')   ->  False",
+            "is_match('aa', 'a*')  ->  True",
+            "is_match('ab', '.*')  ->  True"
+        ],
+        "starter": "def is_match(s, p):\n    # Gib True zurueck, wenn s dem Muster p entspricht\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    "aa",
+                    "a"
+                ],
+                "expected": false
+            },
+            {
+                "input": [
+                    "aa",
+                    "a*"
+                ],
+                "expected": true
+            },
+            {
+                "input": [
+                    "ab",
+                    ".*"
+                ],
+                "expected": true
+            },
+            {
+                "input": [
+                    "aab",
+                    "c*a*b"
+                ],
+                "expected": true
+            },
+            {
+                "input": [
+                    "mississippi",
+                    "mis*is*p*."
+                ],
+                "expected": false
+            },
+            {
+                "input": [
+                    "",
+                    ".*"
+                ],
+                "expected": true
+            },
+            {
+                "input": [
+                    "aaa",
+                    "ab*a*c*a"
+                ],
+                "expected": true
+            },
+            {
+                "input": [
+                    "ab",
+                    ".*c"
+                ],
+                "expected": false
+            }
+        ],
+        "sol": {
+            "approach": "2D-DP über Präfixe: dp[i][j] sagt, ob die ersten i Zeichen von s den ersten j Zeichen von p entsprechen. Basis dp[0][0] = True; für ein Musterende x* am Anfang gilt dp[0][j] = dp[0][j-2], weil x* auch null Zeichen verschlucken kann. Übergänge: Endet p auf '*', so entspricht x* entweder null Zeichen (dp[i][j] = dp[i][j-2]) oder, wenn x auf s[i-1] passt, ein weiteres Zeichen von links (dp[i-1][j]). Passt das letzte Musterzeichen direkt (gleicher Buchstabe oder '.'), so ist dp[i][j] = dp[i-1][j-1]. Die Antwort steht rechts unten. Diese Iteration ersetzt die exponentielle Rekursion mit Backtracking.",
+            "complexity": "Zeit O(m·n) · Platz O(m·n)",
+            "code": "def is_match(s, p):\n    m, n = len(s), len(p)\n    dp = [[False] * (n + 1) for _ in range(m + 1)]\n    dp[0][0] = True\n    for j in range(1, n + 1):\n        if p[j - 1] == '*':\n            dp[0][j] = dp[0][j - 2]\n    for i in range(1, m + 1):\n        for j in range(1, n + 1):\n            if p[j - 1] == '*':\n                dp[i][j] = dp[i][j - 2]\n                if p[j - 2] in ('.', s[i - 1]):\n                    dp[i][j] = dp[i][j] or dp[i - 1][j]\n            elif p[j - 1] in ('.', s[i - 1]):\n                dp[i][j] = dp[i - 1][j - 1]\n    return dp[m][n]\n"
+        }
     }
 ]
