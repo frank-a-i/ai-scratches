@@ -2491,5 +2491,295 @@
             "complexity": "Zeit O(m·n) · Platz O(m·n)",
             "code": "def is_match(s, p):\n    m, n = len(s), len(p)\n    dp = [[False] * (n + 1) for _ in range(m + 1)]\n    dp[0][0] = True\n    for j in range(1, n + 1):\n        if p[j - 1] == '*':\n            dp[0][j] = dp[0][j - 2]\n    for i in range(1, m + 1):\n        for j in range(1, n + 1):\n            if p[j - 1] == '*':\n                dp[i][j] = dp[i][j - 2]\n                if p[j - 2] in ('.', s[i - 1]):\n                    dp[i][j] = dp[i][j] or dp[i - 1][j]\n            elif p[j - 1] in ('.', s[i - 1]):\n                dp[i][j] = dp[i - 1][j - 1]\n    return dp[m][n]\n"
         }
+    },
+    {
+        "id": "majority-element",
+        "title": "Mehrheitselement",
+        "icon": "🗳️",
+        "date": "2026-12-17",
+        "diff": "Leicht",
+        "tags": [
+            "Array",
+            "Boyer-Moore"
+        ],
+        "fn": "majority_element",
+        "params": "nums",
+        "sig": "def majority_element(nums: list[int]) -> int",
+        "desc": "Gegeben ist ein Array <code>nums</code> der Länge <code>n</code>. Ein Element ist das <b>Mehrheitselement</b>, wenn es mehr als <code>n / 2</code> Mal vorkommt. Das Mehrheitselement existiert in jedem Testfall immer. Gib es zurück. Versuche es mit O(n)-Zeit und O(1)-Platz zu lösen.",
+        "examples": [
+            "majority_element([3, 2, 3])             ->  3",
+            "majority_element([2, 2, 1, 1, 1, 2, 2])  ->  2",
+            "majority_element([1])                   ->  1"
+        ],
+        "starter": "def majority_element(nums):\n    # Gib das Mehrheitselement zurueck\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    [
+                        3,
+                        2,
+                        3
+                    ]
+                ],
+                "expected": 3
+            },
+            {
+                "input": [
+                    [
+                        2,
+                        2,
+                        1,
+                        1,
+                        1,
+                        2,
+                        2
+                    ]
+                ],
+                "expected": 2
+            },
+            {
+                "input": [
+                    [
+                        1
+                    ]
+                ],
+                "expected": 1
+            },
+            {
+                "input": [
+                    [
+                        5,
+                        5,
+                        5,
+                        5,
+                        1
+                    ]
+                ],
+                "expected": 5
+            },
+            {
+                "input": [
+                    [
+                        -1,
+                        -1,
+                        99
+                    ]
+                ],
+                "expected": -1
+            },
+            {
+                "input": [
+                    [
+                        7
+                    ]
+                ],
+                "expected": 7
+            },
+            {
+                "input": [
+                    [
+                        4,
+                        4,
+                        4,
+                        2,
+                        2,
+                        3,
+                        4
+                    ]
+                ],
+                "expected": 4
+            }
+        ],
+        "sol": {
+            "approach": "Boyer-Moore-Voting: Halte einen Kandidaten und einen Zähler. Bei Übereinstimmung mit dem Kandidaten wird der Zähler erhöht, sonst verringert. Fällt der Zähler auf 0, wird das aktuelle Element der neue Kandidat. Weil das Mehrheitselement mehr als die Hälfte der Stimmen hat, überlebt es als letzter Kandidat. Ein Hash-Map-Zählen ginge auch, braucht aber O(n) Platz.",
+            "complexity": "Zeit O(n) · Platz O(1)",
+            "code": "def majority_element(nums):\n    count = 0\n    candidate = None\n    for n in nums:\n        if count == 0:\n            candidate = n\n        count += 1 if n == candidate else -1\n    return candidate\n"
+        }
+    },
+    {
+        "id": "subarray-sum-equals-k",
+        "title": "Subarray-Summe gleich K",
+        "icon": "➕",
+        "date": "2026-12-17",
+        "diff": "Mittel",
+        "tags": [
+            "Array",
+            "Präfix-Summe",
+            "Hash-Map"
+        ],
+        "fn": "subarray_sum",
+        "params": "nums, k",
+        "sig": "def subarray_sum(nums: list[int], k: int) -> int",
+        "desc": "Gegeben sind ein Array mit ganzen Zahlen <code>nums</code> (auch negative Werte möglich) und eine ganze Zahl <code>k</code>. Zähle, wie viele zusammenhängenden Subarrays eine Summe von genau <code>k</code> haben. Subarrays müssen aus aufeinanderfolgenden Elementen bestehen; unterschiedliche Start-/Endindizes zählen mehrfach.",
+        "examples": [
+            "subarray_sum([1, 1, 1], 2)   ->  2",
+            "subarray_sum([1, 2, 3], 3)   ->  2",
+            "subarray_sum([0, 0, 0], 0)   ->  6"
+        ],
+        "starter": "def subarray_sum(nums, k):\n    # Gib die Anzahl der Subarrays mit Summe k zurueck\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    [
+                        1,
+                        1,
+                        1
+                    ],
+                    2
+                ],
+                "expected": 2
+            },
+            {
+                "input": [
+                    [
+                        1,
+                        2,
+                        3
+                    ],
+                    3
+                ],
+                "expected": 2
+            },
+            {
+                "input": [
+                    [
+                        1,
+                        2,
+                        3,
+                        4
+                    ],
+                    10
+                ],
+                "expected": 1
+            },
+            {
+                "input": [
+                    [
+                        0,
+                        0,
+                        0
+                    ],
+                    0
+                ],
+                "expected": 6
+            },
+            {
+                "input": [
+                    [
+                        3,
+                        4,
+                        7,
+                        2,
+                        -3,
+                        1,
+                        4,
+                        2
+                    ],
+                    7
+                ],
+                "expected": 4
+            },
+            {
+                "input": [
+                    [
+                        -1,
+                        -1,
+                        1
+                    ],
+                    0
+                ],
+                "expected": 1
+            },
+            {
+                "input": [
+                    [],
+                    0
+                ],
+                "expected": 0
+            }
+        ],
+        "sol": {
+            "approach": "Präfix-Summen mit Hash-Map: Laufe einmal durch das Array und halte die laufende Summe prefix. Ein Subarray mit Summe k endet an der aktuellen Position, wenn es vorher schon eine Präfixsumme prefix - k gab; deren Anzahl steht in der Hash-Map (initialisiert mit {0: 1} für Subarrays ab Index 0). Danach wird die aktuelle Präfixsumme in der Map hochgezählt. Brute Force mit O(n²) läuft in ein Timeout, ein Sliding Window scheitert an negativen Zahlen.",
+            "complexity": "Zeit O(n) · Platz O(n)",
+            "code": "def subarray_sum(nums, k):\n    count = 0\n    prefix = 0\n    seen = {0: 1}\n    for n in nums:\n        prefix += n\n        count += seen.get(prefix - k, 0)\n        seen[prefix] = seen.get(prefix, 0) + 1\n    return count\n"
+        }
+    },
+    {
+        "id": "distinct-subsequences",
+        "title": "Verschiedene Subsequenzen",
+        "icon": "🧩",
+        "date": "2026-12-17",
+        "diff": "Schwer",
+        "tags": [
+            "String",
+            "Dynamische Programmierung",
+            "Zählen"
+        ],
+        "fn": "num_distinct",
+        "params": "s, t",
+        "sig": "def num_distinct(s: str, t: str) -> int",
+        "desc": "Gegeben sind zwei Strings <code>s</code> und <code>t</code>. Gib zurück, auf wie viele verschiedene Arten <code>t</code> als Subsequenz von <code>s</code> gebildet werden kann. Eine Subsequenz entsteht, indem Zeichen aus <code>s</code> gelöscht werden, ohne die Reihenfolge der übrigen zu ändern. Gleiche Zeichen an unterschiedlichen Positionen zählen als verschiedene Arten.",
+        "examples": [
+            "num_distinct('rabbbit', 'rabbit')  ->  3",
+            "num_distinct('babgbag', 'bag')     ->  5",
+            "num_distinct('abc', 'd')           ->  0"
+        ],
+        "starter": "def num_distinct(s, t):\n    # Gib die Anzahl der Arten zurueck, t als Subsequenz von s zu bilden\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    "rabbbit",
+                    "rabbit"
+                ],
+                "expected": 3
+            },
+            {
+                "input": [
+                    "babgbag",
+                    "bag"
+                ],
+                "expected": 5
+            },
+            {
+                "input": [
+                    "a",
+                    "a"
+                ],
+                "expected": 1
+            },
+            {
+                "input": [
+                    "abc",
+                    "abc"
+                ],
+                "expected": 1
+            },
+            {
+                "input": [
+                    "aaa",
+                    "a"
+                ],
+                "expected": 3
+            },
+            {
+                "input": [
+                    "abc",
+                    "d"
+                ],
+                "expected": 0
+            },
+            {
+                "input": [
+                    "banana",
+                    "ban"
+                ],
+                "expected": 3
+            }
+        ],
+        "sol": {
+            "approach": "2D-DP, auf ein 1D-Array reduziert: dp[j] ist die Anzahl der Arten, die ersten j Zeichen von t aus dem bisher verarbeiteten Präfix von s zu bilden; dp[0] = 1 (leere Subsequenz ist immer möglich). Pro Zeichen s[i] werden die Zellen von rechts nach links aktualisiert: passt s[i] auf t[j-1], so kommen dp[j] += dp[j-1] neue Arten dazu. Rechts-nach-links ist entscheidend, damit jede Position das dp der vorherigen Zeile liest. Die vollständige 2D-Tabelle hätte dieselbe Zeit, aber O(n) statt O(n·m) Platz.",
+            "complexity": "Zeit O(m·n) · Platz O(n)",
+            "code": "def num_distinct(s, t):\n    m, n = len(s), len(t)\n    if n > m:\n        return 0\n    dp = [0] * (n + 1)\n    dp[0] = 1\n    for i in range(1, m + 1):\n        for j in range(min(i, n), 0, -1):\n            if s[i - 1] == t[j - 1]:\n                dp[j] += dp[j - 1]\n    return dp[n]\n"
+        }
     }
 ]
