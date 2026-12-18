@@ -2781,5 +2781,281 @@
             "complexity": "Zeit O(m·n) · Platz O(n)",
             "code": "def num_distinct(s, t):\n    m, n = len(s), len(t)\n    if n > m:\n        return 0\n    dp = [0] * (n + 1)\n    dp[0] = 1\n    for i in range(1, m + 1):\n        for j in range(min(i, n), 0, -1):\n            if s[i - 1] == t[j - 1]:\n                dp[j] += dp[j - 1]\n    return dp[n]\n"
         }
+    },
+    {
+        "id": "add-digits",
+        "title": "Ziffernwurzel",
+        "icon": "🔢",
+        "date": "2026-12-18",
+        "diff": "Leicht",
+        "tags": [
+            "Mathematik",
+            "Simulation"
+        ],
+        "fn": "add_digits",
+        "params": "n",
+        "sig": "def add_digits(n: int) -> int",
+        "desc": "Gegeben ist eine nicht-negative ganze Zahl <code>n</code>. Bilde wiederholt die Summe ihrer Ziffern, bis nur noch eine einzige Ziffer übrig bleibt, und gib diese zurück. Beispiel: 38 &rarr; 3+8=11 &rarr; 1+1=2, also ist das Ergebnis 2. Wer besonders scharf nachdenkt, findet eine Formel, die ganz ohne Schleife auskommt.",
+        "examples": [
+            "add_digits(38)    ->  2",
+            "add_digits(0)     ->  0",
+            "add_digits(9875)  ->  2"
+        ],
+        "starter": "def add_digits(n):\n    # Gib die Ziffernwurzel zurueck\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    38
+                ],
+                "expected": 2
+            },
+            {
+                "input": [
+                    0
+                ],
+                "expected": 0
+            },
+            {
+                "input": [
+                    9875
+                ],
+                "expected": 2
+            },
+            {
+                "input": [
+                    123456
+                ],
+                "expected": 3
+            },
+            {
+                "input": [
+                    1000000
+                ],
+                "expected": 1
+            },
+            {
+                "input": [
+                    999999999999
+                ],
+                "expected": 9
+            }
+        ],
+        "sol": {
+            "approach": "Wiederholte Ziffernsumme ist die digitale Wurzel, und die hat eine geschlossene Formel: Für n > 0 ist das Ergebnis 1 + (n - 1) mod 9, für n = 0 direkt 0. Warum: Die Ziffernsumme ändert den Wert modulo 9 nicht (Zehnerpotenzen sind kongruent 1 mod 9), und alle positiven Vielfachen von 9 landen bei 9 statt 0. Die Schleifen-Version braucht pro Durchlauf O(len(n)), die Formel O(1).",
+            "complexity": "Zeit O(1) · Platz O(1)",
+            "code": "def add_digits(n):\n    return 0 if n == 0 else 1 + (n - 1) % 9\n"
+        }
+    },
+    {
+        "id": "gas-station",
+        "title": "Tankstelle",
+        "icon": "⛽",
+        "date": "2026-12-18",
+        "diff": "Mittel",
+        "tags": [
+            "Array",
+            "Greedy"
+        ],
+        "fn": "can_complete_circuit",
+        "params": "gas, cost",
+        "sig": "def can_complete_circuit(gas: list[int], cost: list[int]) -> int",
+        "desc": "Auf einer kreisförmigen Route gibt es <code>n</code> Tankstellen. An Station <code>i</code> bekommst du <code>gas[i]</code> Liter und brauchst <code>cost[i]</code> Liter, um zur nächsten Station zu fahren. Gib den Index der Station zurück, von der aus du den kompletten Kreis im Uhrzeigersinn schaffen kannst, oder <code>-1</code>, wenn es keine solche Station gibt. Falls eine Lösung existiert, ist sie eindeutig.",
+        "examples": [
+            "can_complete_circuit([1, 2, 3, 4, 5], [3, 4, 5, 1, 2])  ->  3",
+            "can_complete_circuit([2, 3, 4], [3, 4, 3])              ->  -1",
+            "can_complete_circuit([3, 1, 1], [1, 2, 2])              ->  0"
+        ],
+        "starter": "def can_complete_circuit(gas, cost):\n    # Gib den Startindex oder -1 zurueck\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5
+                    ],
+                    [
+                        3,
+                        4,
+                        5,
+                        1,
+                        2
+                    ]
+                ],
+                "expected": 3
+            },
+            {
+                "input": [
+                    [
+                        2,
+                        3,
+                        4
+                    ],
+                    [
+                        3,
+                        4,
+                        3
+                    ]
+                ],
+                "expected": -1
+            },
+            {
+                "input": [
+                    [
+                        3,
+                        1,
+                        1
+                    ],
+                    [
+                        1,
+                        2,
+                        2
+                    ]
+                ],
+                "expected": 0
+            },
+            {
+                "input": [
+                    [
+                        5
+                    ],
+                    [
+                        4
+                    ]
+                ],
+                "expected": 0
+            },
+            {
+                "input": [
+                    [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5
+                    ],
+                    [
+                        5,
+                        4,
+                        3,
+                        2,
+                        1
+                    ]
+                ],
+                "expected": 2
+            },
+            {
+                "input": [
+                    [
+                        1,
+                        1,
+                        1
+                    ],
+                    [
+                        1,
+                        1,
+                        2
+                    ]
+                ],
+                "expected": -1
+            },
+            {
+                "input": [
+                    [
+                        4,
+                        5,
+                        2,
+                        6,
+                        1
+                    ],
+                    [
+                        5,
+                        3,
+                        3,
+                        5,
+                        1
+                    ]
+                ],
+                "expected": 1
+            }
+        ],
+        "sol": {
+            "approach": "Greedy in einem Durchlauf: Bildde die Differenz diff = gas[i] - cost[i]. Zwei Erkenntnisse: (1) Wenn die Gesamtsumme aller Differenzen negativ ist, geht es nie, also -1. (2) Wird der Tank ab einer Startmarke negativ, kann keine Station dazwischen der Start gewesen sein, denn der Tank war dort noch größer; der einzige Kandidat ist dann i+1. Man merkt sich also nur die laufende Tanks, setzt bei Negativ den Start neu und prüft am Ende die Gesamtsumme. Brute Force mit n Startpunkten wäre O(n²).",
+            "complexity": "Zeit O(n) · Platz O(1)",
+            "code": "def can_complete_circuit(gas, cost):\n    total = 0\n    tank = 0\n    start = 0\n    for i in range(len(gas)):\n        diff = gas[i] - cost[i]\n        total += diff\n        tank += diff\n        if tank < 0:\n            start = i + 1\n            tank = 0\n    return start if total >= 0 else -1\n"
+        }
+    },
+    {
+        "id": "n-queens-ii",
+        "title": "N-Damen II",
+        "icon": "♛",
+        "date": "2026-12-18",
+        "diff": "Schwer",
+        "tags": [
+            "Backtracking",
+            "Bitmanipulation",
+            "Zählen"
+        ],
+        "fn": "total_n_queens",
+        "params": "n",
+        "sig": "def total_n_queens(n: int) -> int",
+        "desc": "Auf einem <code>n × n</code>-Schachbrett sollen <code>n</code> Damen so platziert werden, dass keine zwei sich gegenseitig schlagen können: keine zwei Damen in derselben Zeile, Spalte oder Diagonale. Statt einer konkreten Aufstellung zähle, wie viele verschiedene gültige Lösungen es insgesamt gibt. Für n = 1 ist die Antwort 1, für n = 2 und n = 3 gibt es keine Lösung.",
+        "examples": [
+            "total_n_queens(4)  ->  2",
+            "total_n_queens(1)  ->  1",
+            "total_n_queens(6)  ->  4"
+        ],
+        "starter": "def total_n_queens(n):\n    # Gib die Anzahl gueltiger N-Damen-Loesungen zurueck\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    1
+                ],
+                "expected": 1
+            },
+            {
+                "input": [
+                    2
+                ],
+                "expected": 0
+            },
+            {
+                "input": [
+                    3
+                ],
+                "expected": 0
+            },
+            {
+                "input": [
+                    4
+                ],
+                "expected": 2
+            },
+            {
+                "input": [
+                    5
+                ],
+                "expected": 10
+            },
+            {
+                "input": [
+                    6
+                ],
+                "expected": 4
+            },
+            {
+                "input": [
+                    8
+                ],
+                "expected": 92
+            }
+        ],
+        "sol": {
+            "approach": "Backtracking mit Bitmasken, zeilenweise: Da jede Dame eine eigene Zeile bekommt, wird nur die Spalte pro Zeile gewählt. Drei Bitmasken merken die belegten Spalten, Hauptdiagonalen und Nebendiagonalen; freie Spalten in der aktuellen Zeile sind ~(cols | diag1 | diag2). Für jede freie Position wird rekursiv die nächste Zeile probiert, wobei die Diagonalmasken um eine Spalte verschieben (diag1 << 1, diag2 >> 1). Erreicht die Rekursion Zeile n, zählt eine Lösung. Ein naives Brett mit O(n)-Prüfung pro Platzierung ist deutlich langsamer; Bitmasken machen den inneren Schritt O(1).",
+            "complexity": "Zeit etwa O(n!) · Platz O(n)",
+            "code": "def total_n_queens(n):\n    full = (1 << n) - 1\n\n    def backtrack(row, cols, diag1, diag2):\n        if row == n:\n            return 1\n        count = 0\n        free = full & ~(cols | diag1 | diag2)\n        while free:\n            pos = free & -free\n            free -= pos\n            count += backtrack(\n                row + 1,\n                cols | pos,\n                ((diag1 | pos) << 1) & full,\n                (diag2 | pos) >> 1,\n            )\n        return count\n\n    return backtrack(0, 0, 0, 0)\n"
+        }
     }
 ]
