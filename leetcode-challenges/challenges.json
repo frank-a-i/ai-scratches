@@ -3057,5 +3057,283 @@
             "complexity": "Zeit etwa O(n!) · Platz O(n)",
             "code": "def total_n_queens(n):\n    full = (1 << n) - 1\n\n    def backtrack(row, cols, diag1, diag2):\n        if row == n:\n            return 1\n        count = 0\n        free = full & ~(cols | diag1 | diag2)\n        while free:\n            pos = free & -free\n            free -= pos\n            count += backtrack(\n                row + 1,\n                cols | pos,\n                ((diag1 | pos) << 1) & full,\n                (diag2 | pos) >> 1,\n            )\n        return count\n\n    return backtrack(0, 0, 0, 0)\n"
         }
+    },
+    {
+        "id": "fehlende-zahl",
+        "title": "Fehlende Zahl",
+        "icon": "🔢",
+        "date": "2026-12-19",
+        "diff": "Leicht",
+        "tags": [
+            "Array",
+            "Mathe"
+        ],
+        "fn": "fehlende_zahl",
+        "params": "zahlen",
+        "sig": "def fehlende_zahl(zahlen: list[int]) -> int",
+        "desc": "Gegeben ist ein Array <code>zahlen</code> mit n Elementen, das die Werte 0 bis n jeweils genau einmal enthält, außer einer einzigen fehlenden Zahl. Gib die fehlende Zahl zurück.",
+        "examples": [
+            "fehlende_zahl([3, 0, 1])                    ->  2",
+            "fehlende_zahl([0, 1])                      ->  2",
+            "fehlende_zahl([9, 6, 4, 2, 3, 5, 7, 0, 1])  ->  8"
+        ],
+        "starter": "def fehlende_zahl(zahlen):\n    # Gib die fehlende Zahl zurück\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    [
+                        3,
+                        0,
+                        1
+                    ]
+                ],
+                "expected": 2
+            },
+            {
+                "input": [
+                    [
+                        0,
+                        1
+                    ]
+                ],
+                "expected": 2
+            },
+            {
+                "input": [
+                    [
+                        9,
+                        6,
+                        4,
+                        2,
+                        3,
+                        5,
+                        7,
+                        0,
+                        1
+                    ]
+                ],
+                "expected": 8
+            },
+            {
+                "input": [
+                    [
+                        0
+                    ]
+                ],
+                "expected": 1
+            },
+            {
+                "input": [
+                    [
+                        1
+                    ]
+                ],
+                "expected": 0
+            }
+        ],
+        "sol": {
+            "approach": "Gauß-Summe nutzen: Bei n Elementen müsste die Summe aller Zahlen von 0 bis n genau n·(n+1)/2 sein. Die Differenz zwischen dieser erwarteten Summe und der tatsächlichen Summe des Arrays ist die fehlende Zahl. Alternativ funktioniert auch XOR aller Indizes und Werte.",
+            "complexity": "Zeit O(n) · Platz O(1)",
+            "code": "def fehlende_zahl(zahlen):\n    n = len(zahlen)\n    return n * (n + 1) // 2 - sum(zahlen)\n"
+        }
+    },
+    {
+        "id": "longest-increasing-subsequence",
+        "title": "Längste aufsteigende Teilfolge",
+        "icon": "📈",
+        "date": "2026-12-19",
+        "diff": "Mittel",
+        "tags": [
+            "Array",
+            "Dynamische Programmierung",
+            "Binärsuche"
+        ],
+        "fn": "laengste_teilfolge",
+        "params": "zahlen",
+        "sig": "def laengste_teilfolge(zahlen: list[int]) -> int",
+        "desc": "Gegeben ist ein Array ganzer Zahlen. Gesucht ist die Länge der längsten <b>streng aufsteigenden</b> Teilfolge. Eine Teilfolge entsteht, indem Elemente gelöscht werden, ohne die Reihenfolge der übrigen zu ändern.",
+        "examples": [
+            "laengste_teilfolge([10, 9, 2, 5, 3, 7, 101, 18])  ->  4  # [2, 3, 7, 101]",
+            "laengste_teilfolge([0, 1, 0, 3, 2, 3])           ->  4  # [0, 1, 2, 3]",
+            "laengste_teilfolge([7, 7, 7, 7])                 ->  1  # streng aufsteigend"
+        ],
+        "starter": "def laengste_teilfolge(zahlen):\n    # Gib die Länge der längsten streng aufsteigenden Teilfolge zurück\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    [
+                        10,
+                        9,
+                        2,
+                        5,
+                        3,
+                        7,
+                        101,
+                        18
+                    ]
+                ],
+                "expected": 4
+            },
+            {
+                "input": [
+                    [
+                        0,
+                        1,
+                        0,
+                        3,
+                        2,
+                        3
+                    ]
+                ],
+                "expected": 4
+            },
+            {
+                "input": [
+                    [
+                        7,
+                        7,
+                        7,
+                        7
+                    ]
+                ],
+                "expected": 1
+            },
+            {
+                "input": [
+                    []
+                ],
+                "expected": 0
+            },
+            {
+                "input": [
+                    [
+                        5
+                    ]
+                ],
+                "expected": 1
+            },
+            {
+                "input": [
+                    [
+                        4,
+                        10,
+                        4,
+                        3,
+                        8,
+                        9
+                    ]
+                ],
+                "expected": 3
+            }
+        ],
+        "sol": {
+            "approach": "Patience-Sorting mit Binärsuche: Eine Liste tails verwaltet für jede mögliche Teilfolgenlänge den kleinstmöglichen Endwert. Für jede Zahl wird mit bisect_left die Position gesucht, an der sie einen Endwert ersetzen oder die Liste verlängern kann. len(tails) ist am Ende die gesuchte Länge. Streng aufsteigend funktioniert bisect_left, weil gleiche Werte ersetzt statt angehängt werden.",
+            "complexity": "Zeit O(n log n) · Platz O(n)",
+            "code": "def laengste_teilfolge(zahlen):\n    import bisect\n    tails = []\n    for x in zahlen:\n        i = bisect.bisect_left(tails, x)\n        if i == len(tails):\n            tails.append(x)\n        else:\n            tails[i] = x\n    return len(tails)\n"
+        }
+    },
+    {
+        "id": "largest-rectangle-in-histogram",
+        "title": "Größtes Rechteck im Histogramm",
+        "icon": "📊",
+        "date": "2026-12-19",
+        "diff": "Schwer",
+        "tags": [
+            "Stack",
+            "Array",
+            "Monotoner Stack"
+        ],
+        "fn": "groesstes_rechteck",
+        "params": "hoehen",
+        "sig": "def groesstes_rechteck(hoehen: list[int]) -> int",
+        "desc": "Gegeben ist ein Array <code>hoehen</code>, das ein Histogramm beschreibt: jeder Wert ist die Höhe eines Balkens der Breite 1. Gesucht ist die Fläche des größten Rechtecks, das sich vollständig in das Histogramm einpassen lässt (es darf nicht schweben, aber mehrere benachbarte Balken dürfen gemeinsam überdeckt werden). Gib die maximale Fläche zurück.",
+        "examples": [
+            "groesstes_rechteck([2, 1, 5, 6, 2, 3])     ->  10  # Balken 5 und 6: 5 * 2",
+            "groesstes_rechteck([2, 4])                 ->  4",
+            "groesstes_rechteck([6, 2, 5, 4, 5, 1, 6])  ->  12  # Balken 5, 4, 5: 4 * 3"
+        ],
+        "starter": "def groesstes_rechteck(hoehen):\n    # Gib die maximale Rechtecksfläche zurück\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    [
+                        2,
+                        1,
+                        5,
+                        6,
+                        2,
+                        3
+                    ]
+                ],
+                "expected": 10
+            },
+            {
+                "input": [
+                    [
+                        2,
+                        4
+                    ]
+                ],
+                "expected": 4
+            },
+            {
+                "input": [
+                    [
+                        6,
+                        2,
+                        5,
+                        4,
+                        5,
+                        1,
+                        6
+                    ]
+                ],
+                "expected": 12
+            },
+            {
+                "input": [
+                    []
+                ],
+                "expected": 0
+            },
+            {
+                "input": [
+                    [
+                        1,
+                        1,
+                        1,
+                        1
+                    ]
+                ],
+                "expected": 4
+            },
+            {
+                "input": [
+                    [
+                        5,
+                        5,
+                        5,
+                        5,
+                        5
+                    ]
+                ],
+                "expected": 25
+            },
+            {
+                "input": [
+                    [
+                        2,
+                        1,
+                        2
+                    ]
+                ],
+                "expected": 3
+            }
+        ],
+        "sol": {
+            "approach": "Monotoner Stack mit Sentinel: Ein Stack speichert Indizes mit aufsteigenden Höhen. Sinkt die aktuelle Höhe unter die Höhe am Stack-Ende, wird dieser Balken gepoppt; sein Rechteck reicht vom Element unter ihm im Stack bis zum aktuellen Index. Ein Sentinel-Balken der Höhe 0 am Ende leert den Stack vollständig. Jeder Balken wird maximal einmal gepusht und gepoppt.",
+            "complexity": "Zeit O(n) · Platz O(n)",
+            "code": "def groesstes_rechteck(hoehen):\n    stack = []\n    best = 0\n    for i in range(len(hoehen) + 1):\n        h = 0 if i == len(hoehen) else hoehen[i]\n        while stack and hoehen[stack[-1]] > h:\n            hoehe = hoehen[stack.pop()]\n            breite = i if not stack else i - stack[-1] - 1\n            best = max(best, hoehe * breite)\n        stack.append(i)\n    return best\n"
+        }
     }
 ]
