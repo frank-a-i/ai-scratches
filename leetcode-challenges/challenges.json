@@ -3335,5 +3335,230 @@
             "complexity": "Zeit O(n) · Platz O(n)",
             "code": "def groesstes_rechteck(hoehen):\n    stack = []\n    best = 0\n    for i in range(len(hoehen) + 1):\n        h = 0 if i == len(hoehen) else hoehen[i]\n        while stack and hoehen[stack[-1]] > h:\n            hoehe = hoehen[stack.pop()]\n            breite = i if not stack else i - stack[-1] - 1\n            best = max(best, hoehe * breite)\n        stack.append(i)\n    return best\n"
         }
+    },
+    {
+        "id": "ziffernwurzel",
+        "title": "Ziffernwurzel",
+        "icon": "🔢",
+        "date": "2026-12-20",
+        "diff": "Leicht",
+        "tags": [
+            "Mathe",
+            "Zahlentheorie"
+        ],
+        "fn": "ziffernwurzel",
+        "params": "n",
+        "sig": "def ziffernwurzel(n: int) -> int",
+        "desc": "Gegeben eine nicht-negative ganze Zahl <code>n</code>. Bilde wiederholt die Quersumme (Summe aller Ziffern), bis nur noch eine einzige Ziffer übrig bleibt. Gib diese Ziffer zurück.<br><br>Beispiel: 38 &rarr; 3 + 8 = 11 &rarr; 1 + 1 = <b>2</b>.",
+        "examples": [
+            "ziffernwurzel(38) -> 2",
+            "ziffernwurzel(9875) -> 2",
+            "ziffernwurzel(0) -> 0"
+        ],
+        "starter": "def ziffernwurzel(n):\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    38
+                ],
+                "expected": 2
+            },
+            {
+                "input": [
+                    9875
+                ],
+                "expected": 2
+            },
+            {
+                "input": [
+                    0
+                ],
+                "expected": 0
+            },
+            {
+                "input": [
+                    9
+                ],
+                "expected": 9
+            },
+            {
+                "input": [
+                    1999999999
+                ],
+                "expected": 1
+            },
+            {
+                "input": [
+                    1000000000
+                ],
+                "expected": 1
+            }
+        ],
+        "sol": {
+            "approach": "Statt die Ziffern aktiv zu summieren, nutzt man die mathematische Eigenschaft der digitalen Wurzel: Das Ergebnis ist die Neunerrest-Darstellung der Zahl. Für n = 0 ist das Ergebnis 0, sonst gilt: Ergebnis = 1 + (n - 1) mod 9. Das funktioniert, weil die Quersumme einer Zahl kongruent zur Zahl selbst modulo 9 ist.",
+            "complexity": "Zeit O(1) · Platz O(1) (alternativ iterativ O(log n))",
+            "code": "def ziffernwurzel(n: int) -> int:\n    return 0 if n == 0 else 1 + (n - 1) % 9\n"
+        }
+    },
+    {
+        "id": "int-zu-roemisch",
+        "title": "Integer zu römischer Zahl",
+        "icon": "🏛️",
+        "date": "2026-12-20",
+        "diff": "Mittel",
+        "tags": [
+            "Mathe",
+            "String",
+            "Greedy"
+        ],
+        "fn": "int_zu_roemisch",
+        "params": "n",
+        "sig": "def int_zu_roemisch(n: int) -> str",
+        "desc": "Wandle eine ganze Zahl <code>n</code> (1 bis 3999) in ihre Darstellung als römische Zahl um. Die römischen Grundzeichen sind I = 1, V = 5, X = 10, L = 50, C = 100, D = 500, M = 1000. Subtraktionsschreibweise gilt für 4 (IV), 9 (IX), 40 (XL), 90 (XC), 400 (CD) und 900 (CM).",
+        "examples": [
+            "int_zu_roemisch(1994) -> \"MCMXCIV\"",
+            "int_zu_roemisch(58) -> \"LVIII\"",
+            "int_zu_roemisch(9) -> \"IX\""
+        ],
+        "starter": "def int_zu_roemisch(n):\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    1994
+                ],
+                "expected": "MCMXCIV"
+            },
+            {
+                "input": [
+                    58
+                ],
+                "expected": "LVIII"
+            },
+            {
+                "input": [
+                    9
+                ],
+                "expected": "IX"
+            },
+            {
+                "input": [
+                    3999
+                ],
+                "expected": "MMMCMXCIX"
+            },
+            {
+                "input": [
+                    40
+                ],
+                "expected": "XL"
+            },
+            {
+                "input": [
+                    1
+                ],
+                "expected": "I"
+            }
+        ],
+        "sol": {
+            "approach": "Greedy-Verfahren: Man hält eine Tabelle der Werte in absteigender Reihenfolge, inklusive der Subtraktionswerte (900, 400, 90, 40, 9, 4). Man geht die Tabelle durch und zieht jeden Wert so oft ab, wie er in die Restzahl passt, und hängt das zugehörige Zeichen an das Ergebnis an.",
+            "complexity": "Zeit O(1) · Platz O(1) (feste Wertertabelle, max. 15 Zeichen Ausgabe)",
+            "code": "def int_zu_roemisch(n: int) -> str:\n    werte = [(1000, \"M\"), (900, \"CM\"), (500, \"D\"), (400, \"CD\"),\n             (100, \"C\"), (90, \"XC\"), (50, \"L\"), (40, \"XL\"),\n             (10, \"X\"), (9, \"IX\"), (5, \"V\"), (4, \"IV\"), (1, \"I\")]\n    res = \"\"\n    for wert, zeichen in werte:\n        while n >= wert:\n            res += zeichen\n            n -= wert\n    return res\n"
+        }
+    },
+    {
+        "id": "regenwasser-einfangen",
+        "title": "Regenwasser einfangen",
+        "icon": "🌧️",
+        "date": "2026-12-20",
+        "diff": "Schwer",
+        "tags": [
+            "Array",
+            "Two Pointer",
+            "DP"
+        ],
+        "fn": "regenwasser",
+        "params": "hoehen",
+        "sig": "def regenwasser(hoehen: list[int]) -> int",
+        "desc": "Gegeben ein Höhenprofil <code>hoehen</code>, wobei jeder Wert die Höhe einer Balkenwand ist (Breite 1). Nach einem Regenregen bleibt Wasser in den Senken des Profils stehen. Berechne, wie viele Einheiten Wasser gefangen werden.<br><br>An jeder Position entspricht der Wasserstand <code>min(max links, max rechts) - Höhe</code> (falls positiv).",
+        "examples": [
+            "regenwasser([0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1]) -> 6",
+            "regenwasser([4, 2, 0, 3, 2, 5]) -> 9",
+            "regenwasser([2, 0, 2]) -> 2"
+        ],
+        "starter": "def regenwasser(hoehen):\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    [
+                        0,
+                        1,
+                        0,
+                        2,
+                        1,
+                        0,
+                        1,
+                        3,
+                        2,
+                        1,
+                        2,
+                        1
+                    ]
+                ],
+                "expected": 6
+            },
+            {
+                "input": [
+                    [
+                        4,
+                        2,
+                        0,
+                        3,
+                        2,
+                        5
+                    ]
+                ],
+                "expected": 9
+            },
+            {
+                "input": [
+                    []
+                ],
+                "expected": 0
+            },
+            {
+                "input": [
+                    [
+                        5
+                    ]
+                ],
+                "expected": 0
+            },
+            {
+                "input": [
+                    [
+                        2,
+                        0,
+                        2
+                    ]
+                ],
+                "expected": 2
+            },
+            {
+                "input": [
+                    [
+                        3,
+                        0,
+                        0,
+                        3
+                    ]
+                ],
+                "expected": 6
+            }
+        ],
+        "sol": {
+            "approach": "Zwei-Zeiger-Verfahren: Ein Zeiger läuft von links, einer von rechts. Man hält das Maximum auf jeder Seite. Der Zeiger auf der Seite mit dem kleineren Maximum wird bewegt, denn für dessen Position steht das Wasserlevel bereits fest (das gegenüberliegende Maximum ist mindestens so groß). Ist die aktuelle Höhe kleiner als das bisherige Seitenmaximum, sammelt sich dort Wasser in Höhe der Differenz.",
+            "complexity": "Zeit O(n) · Platz O(1)",
+            "code": "def regenwasser(hoehen: list[int]) -> int:\n    links, rechts = 0, len(hoehen) - 1\n    max_links = max_rechts = 0\n    wasser = 0\n    while links < rechts:\n        if hoehen[links] < hoehen[rechts]:\n            if hoehen[links] >= max_links:\n                max_links = hoehen[links]\n            else:\n                wasser += max_links - hoehen[links]\n            links += 1\n        else:\n            if hoehen[rechts] >= max_rechts:\n                max_rechts = hoehen[rechts]\n            else:\n                wasser += max_rechts - hoehen[rechts]\n            rechts -= 1\n    return wasser\n"
+        }
     }
 ]
