@@ -3560,5 +3560,586 @@
             "complexity": "Zeit O(n) · Platz O(1)",
             "code": "def regenwasser(hoehen: list[int]) -> int:\n    links, rechts = 0, len(hoehen) - 1\n    max_links = max_rechts = 0\n    wasser = 0\n    while links < rechts:\n        if hoehen[links] < hoehen[rechts]:\n            if hoehen[links] >= max_links:\n                max_links = hoehen[links]\n            else:\n                wasser += max_links - hoehen[links]\n            links += 1\n        else:\n            if hoehen[rechts] >= max_rechts:\n                max_rechts = hoehen[rechts]\n            else:\n                wasser += max_rechts - hoehen[rechts]\n            rechts -= 1\n    return wasser\n"
         }
+    },
+        {
+        "id": "excel-spaltenname",
+        "title": "Excel-Spaltenname",
+        "icon": "🔢",
+        "date": "2026-12-21",
+        "diff": "Leicht",
+        "tags": [
+            "Mathe",
+            "String"
+        ],
+        "fn": "excel_spaltenname",
+        "params": "n",
+        "sig": "def excel_spaltenname(n: int) -> str",
+        "desc": "In Excel tragen Spalten keine Zahlen, sondern Buchstaben: A = 1, B = 2, …, Z = 26, AA = 27, AB = 28, AZ = 52, ZZ = 702, AAA = 703 usw. Gegeben ist eine ganze Zahl <code>n</code> (1 bis 2<sup>31</sup> − 1). Gib den zugehörigen Spaltennamen zurück.<br><br>Tipp: Das ist kein normales Basis-26-System, weil es kein Zeichen für die Null gibt (bijective base-26): ziehe vor jedem Schritt 1 ab.",
+        "examples": [
+            "excel_spaltenname(1)     ->  \"A\"",
+            "excel_spaltenname(28)    ->  \"AB\"",
+            "excel_spaltenname(701)   ->  \"ZY\""
+        ],
+        "starter": "def excel_spaltenname(n):\n    # Gib den Spaltennamen als String zurück\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    1
+                ],
+                "expected": "A"
+            },
+            {
+                "input": [
+                    26
+                ],
+                "expected": "Z"
+            },
+            {
+                "input": [
+                    27
+                ],
+                "expected": "AA"
+            },
+            {
+                "input": [
+                    52
+                ],
+                "expected": "AZ"
+            },
+            {
+                "input": [
+                    701
+                ],
+                "expected": "ZY"
+            },
+            {
+                "input": [
+                    2147483647
+                ],
+                "expected": "FXSHRXW"
+            }
+        ],
+        "sol": {
+            "approach": "Bijektives Basis-26-Verfahren: Solange n > 0 ist, zieht man zuerst 1 ab, hängt dann den Buchstaben mit dem Wert (n mod 26) vorne an und dividi n durch 26. Das Abziehen der 1 rückt den Bereich 1–26 auf 0–25 und behandelt damit die fehlende Null korrekt, inklusive der Grenzfälle Z, AZ und ZY.",
+            "complexity": "Zeit O(log₂₆ n) · Platz O(log₂₆ n) für das Ergebnis",
+            "code": "def excel_spaltenname(n):\n    buchstaben = []\n    while n > 0:\n        n -= 1\n        buchstaben.append(chr(ord('A') + n % 26))\n        n //= 26\n    return ''.join(reversed(buchstaben))\n"
+        }
+    },
+        {
+        "id": "gueltiges-sudoku",
+        "title": "Gültiges Sudoku",
+        "icon": "🧩",
+        "date": "2026-12-21",
+        "diff": "Mittel",
+        "tags": [
+            "Array",
+            "Hash-Set",
+            "Matrix"
+        ],
+        "fn": "ist_sudoku_gueltig",
+        "params": "brett",
+        "sig": "def ist_sudoku_gueltig(brett: list[list[str]]) -> bool",
+        "desc": "Gegeben ist ein teilweise gefülltes 9×9-Sudoku-Brett. Gefüllte Zellen enthalten die Ziffern <code>\"1\"</code> bis <code>\"9\"</code>, leere Zellen den Punkt <code>\".\"</code>. Prüfe nur die gefüllten Zellen: Der Block ist genau dann gültig, wenn keine Ziffer in derselben Zeile, derselben Spalte oder demselben 3×3-Unterblock doppelt vorkommt. Es muss keine Lösung existieren, nur die aktuelle Belegung wird geprüft. Gib <code>True</code> oder <code>False</code> zurück.",
+        "examples": [
+            "ist_sudoku_gueltig(ein fast leeres Brett)        ->  True",
+            "ist_sudoku_gueltig(zwei 8 in Zeile 0 und 3, Spalte 0)  ->  False"
+        ],
+        "starter": "def ist_sudoku_gueltig(brett):\n    # Gib True oder False zurück\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    [
+                        [
+                            "5",
+                            "3",
+                            ".",
+                            ".",
+                            "7",
+                            ".",
+                            ".",
+                            ".",
+                            "."
+                        ],
+                        [
+                            "6",
+                            ".",
+                            ".",
+                            "1",
+                            "9",
+                            "5",
+                            ".",
+                            ".",
+                            "."
+                        ],
+                        [
+                            ".",
+                            "9",
+                            "8",
+                            ".",
+                            ".",
+                            ".",
+                            ".",
+                            "6",
+                            "."
+                        ],
+                        [
+                            "8",
+                            ".",
+                            ".",
+                            ".",
+                            "6",
+                            ".",
+                            ".",
+                            ".",
+                            "3"
+                        ],
+                        [
+                            "4",
+                            ".",
+                            ".",
+                            "8",
+                            ".",
+                            "3",
+                            ".",
+                            ".",
+                            "1"
+                        ],
+                        [
+                            "7",
+                            ".",
+                            ".",
+                            ".",
+                            "2",
+                            ".",
+                            ".",
+                            ".",
+                            "6"
+                        ],
+                        [
+                            ".",
+                            "6",
+                            ".",
+                            ".",
+                            ".",
+                            ".",
+                            "2",
+                            "8",
+                            "."
+                        ],
+                        [
+                            ".",
+                            ".",
+                            ".",
+                            "4",
+                            "1",
+                            "9",
+                            ".",
+                            ".",
+                            "5"
+                        ],
+                        [
+                            ".",
+                            ".",
+                            ".",
+                            ".",
+                            "8",
+                            ".",
+                            ".",
+                            "7",
+                            "9"
+                        ]
+                    ]
+                ],
+                "expected": true
+            },
+            {
+                "input": [
+                    [
+                        [
+                            "8",
+                            "3",
+                            ".",
+                            ".",
+                            "7",
+                            ".",
+                            ".",
+                            ".",
+                            "."
+                        ],
+                        [
+                            "6",
+                            ".",
+                            ".",
+                            "1",
+                            "9",
+                            "5",
+                            ".",
+                            ".",
+                            "."
+                        ],
+                        [
+                            ".",
+                            "9",
+                            "8",
+                            ".",
+                            ".",
+                            ".",
+                            ".",
+                            "6",
+                            "."
+                        ],
+                        [
+                            "8",
+                            ".",
+                            ".",
+                            ".",
+                            "6",
+                            ".",
+                            ".",
+                            ".",
+                            "3"
+                        ],
+                        [
+                            "4",
+                            ".",
+                            ".",
+                            "8",
+                            ".",
+                            "3",
+                            ".",
+                            ".",
+                            "1"
+                        ],
+                        [
+                            "7",
+                            ".",
+                            ".",
+                            ".",
+                            "2",
+                            ".",
+                            ".",
+                            ".",
+                            "6"
+                        ],
+                        [
+                            ".",
+                            "6",
+                            ".",
+                            ".",
+                            ".",
+                            ".",
+                            "2",
+                            "8",
+                            "."
+                        ],
+                        [
+                            ".",
+                            ".",
+                            ".",
+                            "4",
+                            "1",
+                            "9",
+                            ".",
+                            ".",
+                            "5"
+                        ],
+                        [
+                            ".",
+                            ".",
+                            ".",
+                            ".",
+                            "8",
+                            ".",
+                            ".",
+                            "7",
+                            "9"
+                        ]
+                    ]
+                ],
+                "expected": false
+            },
+            {
+                "input": [
+                    [
+                        [
+                            "5",
+                            "3",
+                            ".",
+                            ".",
+                            "7",
+                            ".",
+                            ".",
+                            ".",
+                            "."
+                        ],
+                        [
+                            "6",
+                            ".",
+                            ".",
+                            "1",
+                            "9",
+                            "5",
+                            ".",
+                            ".",
+                            "."
+                        ],
+                        [
+                            ".",
+                            "9",
+                            "8",
+                            ".",
+                            ".",
+                            ".",
+                            ".",
+                            "6",
+                            "."
+                        ],
+                        [
+                            "8",
+                            ".",
+                            ".",
+                            ".",
+                            "6",
+                            ".",
+                            ".",
+                            ".",
+                            "3"
+                        ],
+                        [
+                            "4",
+                            ".",
+                            ".",
+                            "8",
+                            ".",
+                            "3",
+                            ".",
+                            ".",
+                            "3"
+                        ],
+                        [
+                            "7",
+                            ".",
+                            ".",
+                            ".",
+                            "2",
+                            ".",
+                            ".",
+                            ".",
+                            "6"
+                        ],
+                        [
+                            ".",
+                            "6",
+                            ".",
+                            ".",
+                            ".",
+                            ".",
+                            "2",
+                            "8",
+                            "."
+                        ],
+                        [
+                            ".",
+                            ".",
+                            ".",
+                            "4",
+                            "1",
+                            "9",
+                            ".",
+                            ".",
+                            "5"
+                        ],
+                        [
+                            ".",
+                            ".",
+                            ".",
+                            ".",
+                            "8",
+                            ".",
+                            ".",
+                            "7",
+                            "9"
+                        ]
+                    ]
+                ],
+                "expected": false
+            },
+            {
+                "input": [
+                    [
+                        [
+                            "1",
+                            ".",
+                            ".",
+                            ".",
+                            ".",
+                            ".",
+                            ".",
+                            ".",
+                            "."
+                        ],
+                        [
+                            ".",
+                            ".",
+                            ".",
+                            ".",
+                            ".",
+                            ".",
+                            ".",
+                            ".",
+                            "."
+                        ],
+                        [
+                            ".",
+                            ".",
+                            ".",
+                            ".",
+                            ".",
+                            ".",
+                            ".",
+                            "3",
+                            "."
+                        ],
+                        [
+                            ".",
+                            ".",
+                            ".",
+                            ".",
+                            ".",
+                            ".",
+                            ".",
+                            ".",
+                            "."
+                        ],
+                        [
+                            ".",
+                            ".",
+                            ".",
+                            ".",
+                            "5",
+                            ".",
+                            ".",
+                            ".",
+                            "."
+                        ],
+                        [
+                            ".",
+                            ".",
+                            ".",
+                            ".",
+                            ".",
+                            ".",
+                            ".",
+                            ".",
+                            "."
+                        ],
+                        [
+                            ".",
+                            ".",
+                            ".",
+                            ".",
+                            ".",
+                            ".",
+                            ".",
+                            ".",
+                            "."
+                        ],
+                        [
+                            ".",
+                            ".",
+                            ".",
+                            ".",
+                            ".",
+                            ".",
+                            ".",
+                            ".",
+                            "."
+                        ],
+                        [
+                            ".",
+                            ".",
+                            ".",
+                            ".",
+                            ".",
+                            ".",
+                            ".",
+                            ".",
+                            "9"
+                        ]
+                    ]
+                ],
+                "expected": true
+            }
+        ],
+        "sol": {
+            "approach": "Ein einziger Durchlauf über alle 81 Zellen mit je einem Hash-Set pro Zeile, Spalte und 3×3-Block (Blockindex (zeile // 3) * 3 + spalte // 3). Bei einer gefüllten Zelle prüft man, ob die Ziffer schon im Zeilen-, Spalten- oder Block-Set liegt, und bricht dann mit False ab. Andernfalls wird die Ziffer in alle drei Sets eingetragen. Statt 27 Sets kann man auch ein Set mit Tupeln (Art, Index, Ziffer) verwenden, die Laufzeit bleibt gleich.",
+            "complexity": "Zeit O(81) = O(1) · Platz O(1) (feste Brettgröße)",
+            "code": "def ist_sudoku_gueltig(brett):\n    zeilen = [set() for _ in range(9)]\n    spalten = [set() for _ in range(9)]\n    boxen = [set() for _ in range(9)]\n    for z in range(9):\n        for s in range(9):\n            wert = brett[z][s]\n            if wert == \".\":\n                continue\n            b = (z // 3) * 3 + s // 3\n            if wert in zeilen[z] or wert in spalten[s] or wert in boxen[b]:\n                return False\n            zeilen[z].add(wert)\n            spalten[s].add(wert)\n            boxen[b].add(wert)\n    return True\n"
+        }
+    },
+        {
+        "id": "zahl-in-englischen-wortern",
+        "title": "Zahl als englischer Text",
+        "icon": "🔤",
+        "date": "2026-12-21",
+        "diff": "Schwer",
+        "tags": [
+            "Mathe",
+            "String",
+            "Rekursion"
+        ],
+        "fn": "zahl_in_text",
+        "params": "n",
+        "sig": "def zahl_in_text(n: int) -> str",
+        "desc": "Wandle eine nicht-negative ganze Zahl <code>n</code> (0 bis 2<sup>31</sup> − 1) in ihre Darstellung als englischer Zahltext um, zum Beispiel 12345 → <code>\"Twelve Thousand Three Hundred Forty Five\"</code>. Regeln: Wörter großgeschrieben und durch genau ein Leerzeichen getrennt, kein <code>\"and\"</code>, keine Bindestriche. Tausendergruppen: Thousand, Million, Billion. Zahlen unter 100 folgen dem Muster Twenty One, Forty Five, Gruppen wie 105 heißen <code>\"One Hundred Five\"</code>, nicht <code>\"One Hundred And Five\"</code>. Für 0 gib <code>\"Zero\"</code> zurück.",
+        "examples": [
+            "zahl_in_text(123)      ->  \"One Hundred Twenty Three\"",
+            "zahl_in_text(12345)    ->  \"Twelve Thousand Three Hundred Forty Five\"",
+            "zahl_in_text(0)        ->  \"Zero\""
+        ],
+        "starter": "def zahl_in_text(n):\n    # Gib den Zahltext als String zurück\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    0
+                ],
+                "expected": "Zero"
+            },
+            {
+                "input": [
+                    123
+                ],
+                "expected": "One Hundred Twenty Three"
+            },
+            {
+                "input": [
+                    12345
+                ],
+                "expected": "Twelve Thousand Three Hundred Forty Five"
+            },
+            {
+                "input": [
+                    1234567
+                ],
+                "expected": "One Million Two Hundred Thirty Four Thousand Five Hundred Sixty Seven"
+            },
+            {
+                "input": [
+                    1000000
+                ],
+                "expected": "One Million"
+            },
+            {
+                "input": [
+                    2147483647
+                ],
+                "expected": "Two Billion One Hundred Forty Seven Million Four Hundred Eighty Three Thousand Six Hundred Forty Seven"
+            }
+        ],
+        "sol": {
+            "approach": "Zerlegung in Dreiergruppen: Eine Hilfsfunktion wandelt jede Zahl unter 1000 in Wörter um (Hundred-Teil, Zehner-Wort, Einer-Wort, mit Tabellen für 1–19 und die Zehnerwörter). Die Hauptfunktion verarbeitet die Gruppen Billion, Million und Thousand von groß nach klein: Ist n groß genug, wird der Gruppenwert mit der Hilfsfunktion ausgedrückt, der Gruppenname angehängt und der Rest weiterverarbeitet. Der verbleibende Rest unter 1000 wird zuletzt angehängt. Sonderfall 0 → \"Zero\".",
+            "complexity": "Zeit O(log₁₀ n) · Platz O(1)",
+            "code": "def zahl_in_text(n):\n    unter_20 = [\"\", \"One\", \"Two\", \"Three\", \"Four\", \"Five\", \"Six\", \"Seven\",\n                \"Eight\", \"Nine\", \"Ten\", \"Eleven\", \"Twelve\", \"Thirteen\",\n                \"Fourteen\", \"Fifteen\", \"Sixteen\", \"Seventeen\", \"Eighteen\",\n                \"Nineteen\"]\n    zehner = [\"\", \"\", \"Twenty\", \"Thirty\", \"Forty\", \"Fifty\", \"Sixty\",\n              \"Seventy\", \"Eighty\", \"Ninety\"]\n\n    def drest(x):\n        teile = []\n        if x >= 100:\n            teile.append(unter_20[x // 100] + \" Hundred\")\n            x %= 100\n        if x >= 20:\n            teile.append(zehner[x // 10])\n            x %= 10\n        if x > 0:\n            teile.append(unter_20[x])\n        return \" \".join(teile)\n\n    if n == 0:\n        return \"Zero\"\n    teile = []\n    for wert, name in [(10**9, \"Billion\"), (10**6, \"Million\"),\n                       (10**3, \"Thousand\")]:\n        if n >= wert:\n            teile.append(drest(n // wert) + \" \" + name)\n            n %= wert\n    if n > 0:\n        teile.append(drest(n))\n    return \" \".join(teile)\n"
+        }
     }
 ]
