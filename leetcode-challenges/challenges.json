@@ -4141,5 +4141,246 @@
             "complexity": "Zeit O(log₁₀ n) · Platz O(1)",
             "code": "def zahl_in_text(n):\n    unter_20 = [\"\", \"One\", \"Two\", \"Three\", \"Four\", \"Five\", \"Six\", \"Seven\",\n                \"Eight\", \"Nine\", \"Ten\", \"Eleven\", \"Twelve\", \"Thirteen\",\n                \"Fourteen\", \"Fifteen\", \"Sixteen\", \"Seventeen\", \"Eighteen\",\n                \"Nineteen\"]\n    zehner = [\"\", \"\", \"Twenty\", \"Thirty\", \"Forty\", \"Fifty\", \"Sixty\",\n              \"Seventy\", \"Eighty\", \"Ninety\"]\n\n    def drest(x):\n        teile = []\n        if x >= 100:\n            teile.append(unter_20[x // 100] + \" Hundred\")\n            x %= 100\n        if x >= 20:\n            teile.append(zehner[x // 10])\n            x %= 10\n        if x > 0:\n            teile.append(unter_20[x])\n        return \" \".join(teile)\n\n    if n == 0:\n        return \"Zero\"\n    teile = []\n    for wert, name in [(10**9, \"Billion\"), (10**6, \"Million\"),\n                       (10**3, \"Thousand\")]:\n        if n >= wert:\n            teile.append(drest(n // wert) + \" \" + name)\n            n %= wert\n    if n > 0:\n        teile.append(drest(n))\n    return \" \".join(teile)\n"
         }
+    },
+    {
+        "id": "pangramm-pruefung",
+        "title": "Pangramm-Prüfung",
+        "icon": "🔤",
+        "date": "2026-12-22",
+        "diff": "Leicht",
+        "tags": [
+            "String",
+            "Hash-Set"
+        ],
+        "fn": "ist_pangramm",
+        "params": "satz",
+        "sig": "def ist_pangramm(satz: str) -> bool",
+        "desc": "Ein Pangramm ist ein Satz, der jeden Buchstaben des Alphabets (<code>a</code> bis <code>z</code>) mindestens einmal enthält. Prüfe, ob der gegebene Satz ein Pangramm ist.<br><br>Groß- und Kleinschreibung wird ignoriert, alle anderen Zeichen (Ziffern, Leerzeichen, Satzzeichen) sind irrelevant.",
+        "examples": [
+            "ist_pangramm(\"The quick brown fox jumps over the lazy dog\") -> True",
+            "ist_pangramm(\"Hallo Welt\") -> False",
+            "ist_pangramm(\"Franz jagt im komplett verwahrlosten Taxi quer durch Bayern\") -> True"
+        ],
+        "starter": "def ist_pangramm(satz):\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    "The quick brown fox jumps over the lazy dog"
+                ],
+                "expected": true
+            },
+            {
+                "input": [
+                    "Hallo Welt"
+                ],
+                "expected": false
+            },
+            {
+                "input": [
+                    ""
+                ],
+                "expected": false
+            },
+            {
+                "input": [
+                    "Abcdefghijklmnopqrstuvwxyz"
+                ],
+                "expected": true
+            },
+            {
+                "input": [
+                    "Pack my box with five dozen liquor jugs! 1234"
+                ],
+                "expected": true
+            },
+            {
+                "input": [
+                    "Franz jagt im komplett verwahrlosten Taxi quer durch Bayern"
+                ],
+                "expected": true
+            }
+        ],
+        "sol": {
+            "approach": "Den Satz in Kleinbuchstaben umwandeln, die Menge seiner Zeichen bilden und per Superset-Vergleich prüfen, ob sie das komplette Alphabet enthält. Das löst die Aufgabe in einem einzigen Durchlauf über den String.",
+            "complexity": "Zeit O(n) · Platz O(1) (maximal 26 relevante Zeichen im Set)",
+            "code": "def ist_pangramm(satz):\n    return set(\"abcdefghijklmnopqrstuvwxyz\") <= set(satz.lower())\n"
+        }
+    },
+    {
+        "id": "woerter-umkehren",
+        "title": "Wörter umkehren",
+        "icon": "🔄",
+        "date": "2026-12-22",
+        "diff": "Mittel",
+        "tags": [
+            "String",
+            "Parsing"
+        ],
+        "fn": "umgekehrte_woerter",
+        "params": "satz",
+        "sig": "def umgekehrte_woerter(satz: str) -> str",
+        "desc": "Kehre die Reihenfolge der Wörter in einem Satz um.<br><br>Führende, abschließende und mehrfache Leerzeichen werden entfernt. Das Ergebnis enthält die Wörter in umgekehrter Reihenfolge, getrennt durch genau ein Leerzeichen. Ein Satz nur aus Leerzeichen (oder der leere String) ergibt den leeren String.",
+        "examples": [
+            "umgekehrte_woerter(\"Der schnelle braune Fuchs\") -> \"Fuchs braune schnelle Der\"",
+            "umgekehrte_woerter(\"  hallo   welt  \") -> \"welt hallo\"",
+            "umgekehrte_woerter(\"ein\") -> \"ein\""
+        ],
+        "starter": "def umgekehrte_woerter(satz):\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    "Der schnelle braune Fuchs"
+                ],
+                "expected": "Fuchs braune schnelle Der"
+            },
+            {
+                "input": [
+                    "  hallo   welt  "
+                ],
+                "expected": "welt hallo"
+            },
+            {
+                "input": [
+                    ""
+                ],
+                "expected": ""
+            },
+            {
+                "input": [
+                    "   "
+                ],
+                "expected": ""
+            },
+            {
+                "input": [
+                    "ein"
+                ],
+                "expected": "ein"
+            },
+            {
+                "input": [
+                    "a b c d"
+                ],
+                "expected": "d c b a"
+            }
+        ],
+        "sol": {
+            "approach": "split() ohne Argument teilt an beliebigen Whitespace-Sequencen und verwirft leere Teile automatisch, damit entfallen alle Sonderfälle für mehrfache oder randständige Leerzeichen. Reihenfolge umkehren und mit genau einem Leerzeichen verbinden.",
+            "complexity": "Zeit O(n) · Platz O(n)",
+            "code": "def umgekehrte_woerter(satz):\n    return \" \".join(reversed(satz.split()))\n"
+        }
+    },
+    {
+        "id": "text-ausrichtung",
+        "title": "Textausrichtung",
+        "icon": "📐",
+        "date": "2026-12-22",
+        "diff": "Schwer",
+        "tags": [
+            "String",
+            "Greedy",
+            "Simulation"
+        ],
+        "fn": "text_ausrichtung",
+        "params": "woerter, breite",
+        "sig": "def text_ausrichtung(woerter: list[str], breite: int) -> list[str]",
+        "desc": "Richte eine Liste von Wörtern als Textblock aus, sodass jede Zeile genau <code>breite</code> Zeichen breit ist.<br><br>Regeln:<br>1. Fülle jede Zeile gierig mit so vielen Wörtern wie möglich (zwischen Wörtern steht mindestens ein Leerzeichen).<br>2. Die Zwischenräume einer Zeile werden möglichst gleich verteilt; wenn sie nicht aufgehen, erhalten die weiter links liegenden Lücken je ein Leerzeichen mehr.<br>3. Die letzte Zeile wird linksbündig ausgerichtet: Wörter durch genau ein Leerzeichen getrennt, rechts mit Leerzeichen aufgefüllt.<br>4. Eine Zeile mit nur einem Wort wird ebenfalls linksbündig aufgefüllt.<br><br>Garantiert: Jedes Wort ist höchstens <code>breite</code> Zeichen lang, die Wortliste ist nie leer.",
+        "examples": [
+            "text_ausrichtung([\"Dies\", \"ist\", \"ein\", \"Text\"], 10) -> [\"Dies   ist\", \"ein Text  \"]",
+            "text_ausrichtung([\"Hallo\"], 5) -> [\"Hallo\"]",
+            "text_ausrichtung([\"ab\", \"cd\", \"ef\", \"gh\"], 11) -> [\"ab cd ef gh\"]"
+        ],
+        "starter": "def text_ausrichtung(woerter, breite):\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    [
+                        "Dies",
+                        "ist",
+                        "ein",
+                        "Text"
+                    ],
+                    10
+                ],
+                "expected": [
+                    "Dies   ist",
+                    "ein Text  "
+                ]
+            },
+            {
+                "input": [
+                    [
+                        "Hallo"
+                    ],
+                    5
+                ],
+                "expected": [
+                    "Hallo"
+                ]
+            },
+            {
+                "input": [
+                    [
+                        "a",
+                        "b",
+                        "c",
+                        "d"
+                    ],
+                    3
+                ],
+                "expected": [
+                    "a b",
+                    "c d"
+                ]
+            },
+            {
+                "input": [
+                    [
+                        "Wort"
+                    ],
+                    10
+                ],
+                "expected": [
+                    "Wort      "
+                ]
+            },
+            {
+                "input": [
+                    [
+                        "ab",
+                        "cd",
+                        "ef",
+                        "gh"
+                    ],
+                    11
+                ],
+                "expected": [
+                    "ab cd ef gh"
+                ]
+            },
+            {
+                "input": [
+                    [
+                        "Hier",
+                        "ist",
+                        "ein",
+                        "Beispiel",
+                        "fuer",
+                        "Ausrichtung"
+                    ],
+                    16
+                ],
+                "expected": [
+                    "Hier   ist   ein",
+                    "Beispiel    fuer",
+                    "Ausrichtung     "
+                ]
+            }
+        ],
+        "sol": {
+            "approach": "Gierig Wörter pro Zeile sammeln, solange die Minimallänge (Summe der Wortlängen plus je ein Leerzeichen) die Breite nicht überschreitet. Für normale Zeilen die übrigen Leerzeichen gleichmäßig auf die Lücken verteilen: Grundzahl per Integer-Division, überschüssige Leerzeichen von links nach rechts je einer Lücke zuschlagen (Modulo). Die letzte Zeile und Einzelwort-Zeilen linksbündig via ljust auffüllen.",
+            "complexity": "Zeit O(n) · Platz O(n) für das Ergebnis (n = Gesamtzahl der Zeichen)",
+            "code": "def text_ausrichtung(woerter, breite):\n    zeilen = []\n    i = 0\n    n = len(woerter)\n    while i < n:\n        j = i\n        laenge = len(woerter[i])\n        while j + 1 < n and laenge + 1 + len(woerter[j + 1]) <= breite:\n            j += 1\n            laenge += 1 + len(woerter[j])\n        zeile = woerter[i:j + 1]\n        zeichen = sum(len(w) for w in zeile)\n        if j == n - 1 or len(zeile) == 1:\n            zeilen.append(\" \".join(zeile).ljust(breite))\n        else:\n            luecken = len(zeile) - 1\n            rest = breite - zeichen\n            basis = rest // luecken\n            extra = rest % luecken\n            teile = []\n            for k, w in enumerate(zeile):\n                teile.append(w)\n                if k < luecken:\n                    teile.append(\" \" * (basis + (1 if k < extra else 0)))\n            zeilen.append(\"\".join(teile))\n        i = j + 1\n    return zeilen\n"
+        }
     }
 ]
