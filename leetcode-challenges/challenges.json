@@ -3561,7 +3561,7 @@
             "code": "def regenwasser(hoehen: list[int]) -> int:\n    links, rechts = 0, len(hoehen) - 1\n    max_links = max_rechts = 0\n    wasser = 0\n    while links < rechts:\n        if hoehen[links] < hoehen[rechts]:\n            if hoehen[links] >= max_links:\n                max_links = hoehen[links]\n            else:\n                wasser += max_links - hoehen[links]\n            links += 1\n        else:\n            if hoehen[rechts] >= max_rechts:\n                max_rechts = hoehen[rechts]\n            else:\n                wasser += max_rechts - hoehen[rechts]\n            rechts -= 1\n    return wasser\n"
         }
     },
-        {
+    {
         "id": "excel-spaltenname",
         "title": "Excel-Spaltenname",
         "icon": "🔢",
@@ -3625,7 +3625,7 @@
             "code": "def excel_spaltenname(n):\n    buchstaben = []\n    while n > 0:\n        n -= 1\n        buchstaben.append(chr(ord('A') + n % 26))\n        n //= 26\n    return ''.join(reversed(buchstaben))\n"
         }
     },
-        {
+    {
         "id": "gueltiges-sudoku",
         "title": "Gültiges Sudoku",
         "icon": "🧩",
@@ -4077,7 +4077,7 @@
             "code": "def ist_sudoku_gueltig(brett):\n    zeilen = [set() for _ in range(9)]\n    spalten = [set() for _ in range(9)]\n    boxen = [set() for _ in range(9)]\n    for z in range(9):\n        for s in range(9):\n            wert = brett[z][s]\n            if wert == \".\":\n                continue\n            b = (z // 3) * 3 + s // 3\n            if wert in zeilen[z] or wert in spalten[s] or wert in boxen[b]:\n                return False\n            zeilen[z].add(wert)\n            spalten[s].add(wert)\n            boxen[b].add(wert)\n    return True\n"
         }
     },
-        {
+    {
         "id": "zahl-in-englischen-wortern",
         "title": "Zahl als englischer Text",
         "icon": "🔤",
@@ -4381,6 +4381,268 @@
             "approach": "Gierig Wörter pro Zeile sammeln, solange die Minimallänge (Summe der Wortlängen plus je ein Leerzeichen) die Breite nicht überschreitet. Für normale Zeilen die übrigen Leerzeichen gleichmäßig auf die Lücken verteilen: Grundzahl per Integer-Division, überschüssige Leerzeichen von links nach rechts je einer Lücke zuschlagen (Modulo). Die letzte Zeile und Einzelwort-Zeilen linksbündig via ljust auffüllen.",
             "complexity": "Zeit O(n) · Platz O(n) für das Ergebnis (n = Gesamtzahl der Zeichen)",
             "code": "def text_ausrichtung(woerter, breite):\n    zeilen = []\n    i = 0\n    n = len(woerter)\n    while i < n:\n        j = i\n        laenge = len(woerter[i])\n        while j + 1 < n and laenge + 1 + len(woerter[j + 1]) <= breite:\n            j += 1\n            laenge += 1 + len(woerter[j])\n        zeile = woerter[i:j + 1]\n        zeichen = sum(len(w) for w in zeile)\n        if j == n - 1 or len(zeile) == 1:\n            zeilen.append(\" \".join(zeile).ljust(breite))\n        else:\n            luecken = len(zeile) - 1\n            rest = breite - zeichen\n            basis = rest // luecken\n            extra = rest % luecken\n            teile = []\n            for k, w in enumerate(zeile):\n                teile.append(w)\n                if k < luecken:\n                    teile.append(\" \" * (basis + (1 if k < extra else 0)))\n            zeilen.append(\"\".join(teile))\n        i = j + 1\n    return zeilen\n"
+        }
+    },
+    {
+        "id": "vokale-zaehlen",
+        "title": "Vokale zählen",
+        "icon": "🔤",
+        "date": "2026-12-23",
+        "diff": "Leicht",
+        "tags": [
+            "String",
+            "Zählen"
+        ],
+        "fn": "vokale_zaehlen",
+        "params": "s",
+        "sig": "def vokale_zaehlen(s: str) -> int",
+        "desc": "Gegeben ist ein String <code>s</code>. Zähle, wie viele Vokale er enthält. Als Vokale gelten <code>a, e, i, o, u</code> sowie die Umlaute <code>ä, ö, ü</code>, jeweils unabhängig von Groß- und Kleinschreibung. Das <code>y</code> zählt nicht als Vokal. Große Eingaben brauchen eine einzige Prüfung pro Zeichen, keine verschachtelten Schleifen.",
+        "examples": [
+            "vokale_zaehlen(\"Hallo Welt\")       ->  3",
+            "vokale_zaehlen(\"Rhythmus\")         ->  1",
+            "vokale_zaehlen(\"VÖGEL über ÄTHIOPIEN\")  ->  9"
+        ],
+        "starter": "def vokale_zaehlen(s):\n    # Gib die Anzahl der Vokale zurück\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    "Hallo Welt"
+                ],
+                "expected": 3
+            },
+            {
+                "input": [
+                    "Rhythmus"
+                ],
+                "expected": 1
+            },
+            {
+                "input": [
+                    ""
+                ],
+                "expected": 0
+            },
+            {
+                "input": [
+                    "xyz"
+                ],
+                "expected": 0
+            },
+            {
+                "input": [
+                    "ÄÖÜ äöü"
+                ],
+                "expected": 6
+            },
+            {
+                "input": [
+                    "Programmieren"
+                ],
+                "expected": 5
+            }
+        ],
+        "sol": {
+            "approach": "Ein einziger Durchlauf: Jedes Zeichen in Kleinbuchstaben umwandeln und prüfen, ob es in der Vokalmenge liegt. Die Vokale als String oder Set zu halten macht die Prüfung konstant schnell, eine Summe über einen Generatorausdruck zählt die Treffer.",
+            "complexity": "Zeit O(n) · Platz O(1)",
+            "code": "def vokale_zaehlen(s):\n    vokale = \"aeiouäöü\"\n    return sum(1 for c in s.lower() if c in vokale)\n"
+        }
+    },
+    {
+        "id": "farben-sortieren",
+        "title": "Farben sortieren",
+        "icon": "🎨",
+        "date": "2026-12-23",
+        "diff": "Mittel",
+        "tags": [
+            "Array",
+            "Two-Pointer",
+            "Sortierung"
+        ],
+        "fn": "farben_sortieren",
+        "params": "farben",
+        "sig": "def farben_sortieren(farben: list[int]) -> list[int]",
+        "desc": "Gegeben ist ein Array <code>farben</code>, das nur die Werte <code>0</code> (Rot), <code>1</code> (Weiß) und <code>2</code> (Blau) enthält. Sortiere das Array inplace und gib es zurück. Nutze dafür den Dutch-National-Flag-Ansatz mit drei Zeigern in einem Durchlauf – ein simples <code>sort()</code> oder Zählen mit Überschreiben gilt nicht als Lösung.",
+        "examples": [
+            "farben_sortieren([2, 0, 2, 1, 1, 0])   ->  [0, 0, 1, 1, 2, 2]",
+            "farben_sortieren([2, 2, 0, 1])         ->  [0, 1, 2, 2]",
+            "farben_sortieren([1])                  ->  [1]"
+        ],
+        "starter": "def farben_sortieren(farben):\n    # Sortiere inplace mit drei Zeigern und gib farben zurück\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    [
+                        2,
+                        0,
+                        2,
+                        1,
+                        1,
+                        0
+                    ]
+                ],
+                "expected": [
+                    0,
+                    0,
+                    1,
+                    1,
+                    2,
+                    2
+                ]
+            },
+            {
+                "input": [
+                    [
+                        2,
+                        2,
+                        0,
+                        1
+                    ]
+                ],
+                "expected": [
+                    0,
+                    1,
+                    2,
+                    2
+                ]
+            },
+            {
+                "input": [
+                    [
+                        1
+                    ]
+                ],
+                "expected": [
+                    1
+                ]
+            },
+            {
+                "input": [
+                    []
+                ],
+                "expected": []
+            },
+            {
+                "input": [
+                    [
+                        2,
+                        1,
+                        0,
+                        2,
+                        0,
+                        1,
+                        2
+                    ]
+                ],
+                "expected": [
+                    0,
+                    0,
+                    1,
+                    1,
+                    2,
+                    2,
+                    2
+                ]
+            },
+            {
+                "input": [
+                    [
+                        2,
+                        2,
+                        2,
+                        0,
+                        0
+                    ]
+                ],
+                "expected": [
+                    0,
+                    0,
+                    2,
+                    2,
+                    2
+                ]
+            }
+        ],
+        "sol": {
+            "approach": "Drei Zeiger: low markiert das Ende des 0-Bereichs, high den Anfang des 2-Bereichs, i läuft durch den unsortierten Mittelteil. Bei einer 0 wird sie mit dem Element an low getauscht und beide Zeiger rücken vor. Bei einer 2 wird sie mit high getauscht, aber nur high rückt vor, weil das eingetauschte Element noch ungeprüft ist. Bei einer 1 läuft nur i weiter. Ein Durchlauf genügt.",
+            "complexity": "Zeit O(n) · Platz O(1)",
+            "code": "def farben_sortieren(farben):\n    low, i, high = 0, 0, len(farben) - 1\n    while i <= high:\n        if farben[i] == 0:\n            farben[low], farben[i] = farben[i], farben[low]\n            low += 1\n            i += 1\n        elif farben[i] == 2:\n            farben[i], farben[high] = farben[high], farben[i]\n            high -= 1\n        else:\n            i += 1\n    return farben\n"
+        }
+    },
+    {
+        "id": "palindrom-schnitte",
+        "title": "Palindrom-Schnitte",
+        "icon": "✂",
+        "date": "2026-12-23",
+        "diff": "Schwer",
+        "tags": [
+            "String",
+            "Dynamische Programmierung",
+            "Palindrom"
+        ],
+        "fn": "palindrom_schnitte",
+        "params": "s",
+        "sig": "def palindrom_schnitte(s: str) -> int",
+        "desc": "Gegeben ist ein String <code>s</code>. Teile ihn in möglichst wenige Teilstrings, von denen jeder ein Palindrom ist, und gib die dafür nötige Mindestzahl an Schnitten zurück. Ein Palindrom liest sich vorwärts und rückwärts gleich. Ein String, der selbst ein Palindrom ist, braucht 0 Schnitte. Brute Force mit allen Zerlegungen wird zu langsam – die optimale Lösung nutzt dynamische Programmierung.",
+        "examples": [
+            "palindrom_schnitte(\"aab\")     ->  1",
+            "palindrom_schnitte(\"racecar\") ->  0",
+            "palindrom_schnitte(\"abccbc\")  ->  2"
+        ],
+        "starter": "def palindrom_schnitte(s):\n    # Gib die minimale Anzahl Schnitte zurück\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    "aab"
+                ],
+                "expected": 1
+            },
+            {
+                "input": [
+                    "racecar"
+                ],
+                "expected": 0
+            },
+            {
+                "input": [
+                    "abccbc"
+                ],
+                "expected": 2
+            },
+            {
+                "input": [
+                    ""
+                ],
+                "expected": 0
+            },
+            {
+                "input": [
+                    "a"
+                ],
+                "expected": 0
+            },
+            {
+                "input": [
+                    "ab"
+                ],
+                "expected": 1
+            },
+            {
+                "input": [
+                    "abc"
+                ],
+                "expected": 2
+            },
+            {
+                "input": [
+                    "aabbc"
+                ],
+                "expected": 2
+            }
+        ],
+        "sol": {
+            "approach": "Zweistufige DP: Zuerst eine Tabelle is_pal[i][j], die für jedes Teilstring-Paar speichert, ob es ein Palindrom ist (gefüllt von kurz nach lang: s[i] == s[j] und innen Palindrom). Dann cuts[j] = minimale Schnitte für das Präfix s[0..j]: Ist das ganze Präfix Palindrom, gilt 0, sonst das Minimum von cuts[i-1] + 1 über alle i, bei denen s[i..j] ein Palindrom ist.",
+            "complexity": "Zeit O(n²) · Platz O(n²)",
+            "code": "def palindrom_schnitte(s):\n    n = len(s)\n    if n <= 1:\n        return 0\n    is_pal = [[False] * n for _ in range(n)]\n    for i in range(n - 1, -1, -1):\n        for j in range(i, n):\n            is_pal[i][j] = s[i] == s[j] and (j - i < 2 or is_pal[i + 1][j - 1])\n    cuts = [0] * n\n    for j in range(n):\n        if is_pal[0][j]:\n            cuts[j] = 0\n        else:\n            cuts[j] = min(cuts[i - 1] + 1 for i in range(1, j + 1) if is_pal[i][j])\n    return cuts[n - 1]\n"
         }
     }
 ]
