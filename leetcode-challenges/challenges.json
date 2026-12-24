@@ -4644,5 +4644,280 @@
             "complexity": "Zeit O(n²) · Platz O(n²)",
             "code": "def palindrom_schnitte(s):\n    n = len(s)\n    if n <= 1:\n        return 0\n    is_pal = [[False] * n for _ in range(n)]\n    for i in range(n - 1, -1, -1):\n        for j in range(i, n):\n            is_pal[i][j] = s[i] == s[j] and (j - i < 2 or is_pal[i + 1][j - 1])\n    cuts = [0] * n\n    for j in range(n):\n        if is_pal[0][j]:\n            cuts[j] = 0\n        else:\n            cuts[j] = min(cuts[i - 1] + 1 for i in range(1, j + 1) if is_pal[i][j])\n    return cuts[n - 1]\n"
         }
+    },
+    {
+        "id": "klammer-tiefe",
+        "title": "Klammer-Tiefe",
+        "icon": "🪆",
+        "date": "2026-12-24",
+        "diff": "Leicht",
+        "tags": [
+            "String",
+            "Zähler"
+        ],
+        "fn": "klammer_tiefe",
+        "params": "s",
+        "sig": "def klammer_tiefe(s: str) -> int",
+        "desc": "Gegeben ist ein String <code>s</code>, der Ziffern, Rechenoperatoren und runde Klammern enthält und immer korrekt geklammert ist. Ermittle die maximale Verschachtelungstiefe der Klammern: Ein Ausdruck direkt in einem Klammerpaar hat Tiefe 1, ein Ausdruck in einem Klammerpaar innerhalb eines Klammerpaars hat Tiefe 2, und so weiter. Ein String ohne Klammern hat die Tiefe 0. Gib die maximale Tiefe als Zahl zurück.",
+        "examples": [
+            "klammer_tiefe(\"(1+(2*3)+((8)/4))+1\")  ->  3",
+            "klammer_tiefe(\"(1)+((2))+(((3)))\")    ->  3",
+            "klammer_tiefe(\"1+2*3\")                ->  0"
+        ],
+        "starter": "def klammer_tiefe(s):\n    # Gib die maximale Verschachtelungstiefe zurück\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    "(1+(2*3)+((8)/4))+1"
+                ],
+                "expected": 3
+            },
+            {
+                "input": [
+                    "(1)+((2))+(((3)))"
+                ],
+                "expected": 3
+            },
+            {
+                "input": [
+                    "1+2*3"
+                ],
+                "expected": 0
+            },
+            {
+                "input": [
+                    ""
+                ],
+                "expected": 0
+            },
+            {
+                "input": [
+                    "()"
+                ],
+                "expected": 1
+            },
+            {
+                "input": [
+                    "(()())"
+                ],
+                "expected": 2
+            },
+            {
+                "input": [
+                    "(1*(2+(3/(4+5))))"
+                ],
+                "expected": 4
+            }
+        ],
+        "sol": {
+            "approach": "Ein Zähler genügt: Bei jeder öffnenden Klammer wird er um 1 erhöht, bei jeder schließenden um 1 verringert. Das Maximum des Zählers während des Durchlaufs ist die Antwort. Ein Stack ist nicht nötig, weil nur die Tiefe zählt, nicht die Klammerarten.",
+            "complexity": "Zeit O(n) · Platz O(1)",
+            "code": "def klammer_tiefe(s):\n    tief, max_tief = 0, 0\n    for c in s:\n        if c == \"(\":\n            tief += 1\n            max_tief = max(max_tief, tief)\n        elif c == \")\":\n            tief -= 1\n    return max_tief\n"
+        }
+    },
+    {
+        "id": "zahlensumme-als-string",
+        "title": "Zahlensumme als String",
+        "icon": "➕",
+        "date": "2026-12-24",
+        "diff": "Mittel",
+        "tags": [
+            "String",
+            "Mathematik",
+            "Simulation"
+        ],
+        "fn": "zahlensumme",
+        "params": "a, b",
+        "sig": "def zahlensumme(a: str, b: str) -> str",
+        "desc": "Gegeben sind zwei nicht-negative ganze Zahlen <code>a</code> und <code>b</code> als Strings, die beliebig lang sein können. Addiere sie und gib die Summe wieder als String zurück. Die Strings dürfen nicht per <code>int()</code> in Ganzzahlen umgewandelt werden: Rechne Ziffer für Ziffer von rechts nach links mit Übertrag, wie bei der schriftlichen Addition. Führende Nullen im Ergebnis sind nicht erlaubt, <code>\"0\"</code> bleibt <code>\"0\"</code>.",
+        "examples": [
+            "zahlensumme(\"99\", \"1\")        ->  \"100\"",
+            "zahlensumme(\"456\", \"77\")      ->  \"533\"",
+            "zahlensumme(\"0\", \"0\")         ->  \"0\""
+        ],
+        "starter": "def zahlensumme(a, b):\n    # Gib die Summe als String zurück\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    "99",
+                    "1"
+                ],
+                "expected": "100"
+            },
+            {
+                "input": [
+                    "456",
+                    "77"
+                ],
+                "expected": "533"
+            },
+            {
+                "input": [
+                    "0",
+                    "0"
+                ],
+                "expected": "0"
+            },
+            {
+                "input": [
+                    "1",
+                    "999999"
+                ],
+                "expected": "1000000"
+            },
+            {
+                "input": [
+                    "123456789",
+                    "987654321"
+                ],
+                "expected": "1111111110"
+            },
+            {
+                "input": [
+                    "500",
+                    "500"
+                ],
+                "expected": "1000"
+            },
+            {
+                "input": [
+                    "999999999999999999",
+                    "1"
+                ],
+                "expected": "1000000000000000000"
+            }
+        ],
+        "sol": {
+            "approach": "Schriftliche Addition mit zwei Zeigern am Ende beider Strings: Pro Schritt werden die aktuelle Ziffer von a, die aktuelle Ziffer von b und der Übertrag addiert. Die Ergebnisziffer ist die Summe modulo 10, der neue Übertrag die Ganzzahldivision durch 10. Läuft eine Zahl aus, wird 0 addiert; ein übrig bleibender Übertrag hängt am Ende eine führende 1 an. Die Ziffern werden gesammelt und am Ende umgedreht.",
+            "complexity": "Zeit O(max(n, m)) · Platz O(max(n, m))",
+            "code": "def zahlensumme(a, b):\n    i, j, uebertrag = len(a) - 1, len(b) - 1, 0\n    ziffern = []\n    while i >= 0 or j >= 0 or uebertrag:\n        summe = uebertrag\n        if i >= 0:\n            summe += ord(a[i]) - 48\n            i -= 1\n        if j >= 0:\n            summe += ord(b[j]) - 48\n            j -= 1\n        ziffern.append(chr(summe % 10 + 48))\n        uebertrag = summe // 10\n    return \"\".join(reversed(ziffern))\n"
+        }
+    },
+    {
+        "id": "froschsprung",
+        "title": "Froschsprung",
+        "icon": "🐸",
+        "date": "2026-12-24",
+        "diff": "Schwer",
+        "tags": [
+            "Dynamische Programmierung",
+            "Hash-Set"
+        ],
+        "fn": "frosch_sprung",
+        "params": "steine",
+        "sig": "def frosch_sprung(steine: list[int]) -> bool",
+        "desc": "Ein Frosch springt über einen Fluss von Stein zu Stein. Die Steinpositionen sind aufsteigend in <code>steine</code> gegeben, <code>steine[0]</code> ist immer 0. Der erste Sprung muss genau 1 Einheit weit sein. War der letzte Sprung <code>k</code> Einheiten lang, darf der nächste Sprung nur <code>k-1</code>, <code>k</code> oder <code>k+1</code> Einheiten weit sein. Der Frosch darf nur auf Steinen landen und nie rückwärts springen. Gib <code>True</code> zurück, wenn er den letzten Stein erreichen kann, sonst <code>False</code>. Brute Force über alle Sprungfolgen wird zu langsam: Speichere pro Stein, mit welchen letzten Sprungweiten er erreichbar ist.",
+        "examples": [
+            "frosch_sprung([0, 1, 3, 5, 6, 7, 10])     ->  True",
+            "frosch_sprung([0, 1, 2, 3, 4, 8, 9, 11])  ->  False",
+            "frosch_sprung([0, 1])                     ->  True"
+        ],
+        "starter": "def frosch_sprung(steine):\n    # Gib True zurück, wenn der letzte Stein erreichbar ist\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    [
+                        0,
+                        1,
+                        3,
+                        5,
+                        6,
+                        7,
+                        10
+                    ]
+                ],
+                "expected": true
+            },
+            {
+                "input": [
+                    [
+                        0,
+                        1,
+                        2,
+                        3,
+                        4,
+                        8,
+                        9,
+                        11
+                    ]
+                ],
+                "expected": false
+            },
+            {
+                "input": [
+                    [
+                        0,
+                        1
+                    ]
+                ],
+                "expected": true
+            },
+            {
+                "input": [
+                    [
+                        0,
+                        2
+                    ]
+                ],
+                "expected": false
+            },
+            {
+                "input": [
+                    [
+                        0,
+                        1,
+                        3,
+                        6,
+                        10,
+                        15
+                    ]
+                ],
+                "expected": true
+            },
+            {
+                "input": [
+                    [
+                        0,
+                        1,
+                        3,
+                        6,
+                        10,
+                        13,
+                        14
+                    ]
+                ],
+                "expected": true
+            },
+            {
+                "input": [
+                    [
+                        0,
+                        1,
+                        3,
+                        6,
+                        10,
+                        13,
+                        18
+                    ]
+                ],
+                "expected": false
+            },
+            {
+                "input": [
+                    [
+                        0,
+                        1,
+                        2,
+                        3
+                    ]
+                ],
+                "expected": true
+            }
+        ],
+        "sol": {
+            "approach": "Dynamische Programmierung mit Hash-Sets: Für jeden Stein wird die Menge der letzten Sprungweiten gespeichert, mit denen er erreichbar ist. Die Steine werden in Reihenfolge verarbeitet. Vom Stein an Position p mit letzter Weite k kann der Frosch auf jeden Stein bei p + (k-1), p + k oder p + (k+1) springen, sofern dort ein Stein liegt; die benutzte Weite wandert in dessen Menge. Der Start ist Position 0 mit erzwungener erster Weite 1, der erste mögliche Sprung geht auf Position 1. Am Ende genügt es zu prüfen, ob die Menge des letzten Steins nicht leer ist. Da Sprünge nur vorwärts gehen, sind alle Zugänge zu einem Stein bekannt, bevor er verarbeitet wird.",
+            "complexity": "Zeit O(n²) · Platz O(n²)",
+            "code": "def frosch_sprung(steine):\n    erreichbar = {p: set() for p in steine}\n    if len(steine) == 1:\n        return True\n    if 1 not in erreichbar:\n        return False\n    erreichbar[1].add(1)\n    for p in steine:\n        for k in erreichbar[p]:\n            for schritt in (k - 1, k, k + 1):\n                if schritt > 0 and p + schritt in erreichbar:\n                    erreichbar[p + schritt].add(schritt)\n    return bool(erreichbar[steine[-1]])\n"
+        }
     }
 ]
