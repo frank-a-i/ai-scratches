@@ -4919,5 +4919,439 @@
             "complexity": "Zeit O(n²) · Platz O(n²)",
             "code": "def frosch_sprung(steine):\n    erreichbar = {p: set() for p in steine}\n    if len(steine) == 1:\n        return True\n    if 1 not in erreichbar:\n        return False\n    erreichbar[1].add(1)\n    for p in steine:\n        for k in erreichbar[p]:\n            for schritt in (k - 1, k, k + 1):\n                if schritt > 0 and p + schritt in erreichbar:\n                    erreichbar[p + schritt].add(schritt)\n    return bool(erreichbar[steine[-1]])\n"
         }
+    },
+    {
+        "id": "caesar-verschiebung",
+        "title": "Caesar-Verschiebung",
+        "icon": "🗝️",
+        "date": "2026-12-25",
+        "diff": "Leicht",
+        "tags": [
+            "String",
+            "Modulo-Arithmetik"
+        ],
+        "fn": "caesar_verschiebung",
+        "params": "text, k",
+        "sig": "def caesar_verschiebung(text: str, k: int) -> str",
+        "desc": "Verschlüssele einen Text mit der Caesar-Verschiebung: Jeder Kleinbuchstabe <code>a</code> bis <code>z</code> wird im Alphabet um <code>k</code> Stellen verschoben und läuft am Ende zum Anfang zurück (<code>z</code> mit <code>k = 2</code> wird zu <code>b</code>). <code>k</code> darf beliebig groß sein (auch größer als 26). Der Text enthält nur Kleinbuchstaben. Gib den verschlüsselten Text zurück.",
+        "examples": [
+            "caesar_verschiebung('hallo', 3)    ->  'kdoor'",
+            "caesar_verschiebung('xyz', 3)      ->  'abc'",
+            "caesar_verschiebung('a', 25)       ->  'z'"
+        ],
+        "starter": "def caesar_verschiebung(text, k):\n    # Jeden Buchstaben um k Stellen verschieben, mit Umlauf bei 'z'\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    "hallo",
+                    3
+                ],
+                "expected": "kdoor"
+            },
+            {
+                "input": [
+                    "xyz",
+                    3
+                ],
+                "expected": "abc"
+            },
+            {
+                "input": [
+                    "abc",
+                    0
+                ],
+                "expected": "abc"
+            },
+            {
+                "input": [
+                    "a",
+                    25
+                ],
+                "expected": "z"
+            },
+            {
+                "input": [
+                    "wikipedia",
+                    28
+                ],
+                "expected": "ykmkrgfkc"
+            },
+            {
+                "input": [
+                    "vollmond",
+                    12
+                ],
+                "expected": "haxxyazp"
+            },
+            {
+                "input": [
+                    "schluss",
+                    26
+                ],
+                "expected": "schluss"
+            }
+        ],
+        "sol": {
+            "approach": "Jedes Zeichen wird auf seinen Alphabet-Index abgebildet (ord(c) - 97), um k mod 26 verschoben und modulo 26 zurück in den Buchstabenbereich gehoben. k wird vorher mit k % 26 normalisiert, damit auch sehr große Verschiebungen und k = 26 (keine Verschiebung) korrekt laufen.",
+            "complexity": "Zeit O(n) · Platz O(n)",
+            "code": "def caesar_verschiebung(text, k):\n    k = k % 26\n    zeichen = []\n    for c in text:\n        zeichen.append(chr((ord(c) - 97 + k) % 26 + 97))\n    return \"\".join(zeichen)\n"
+        }
+    },
+    {
+        "id": "spiralmatrix",
+        "title": "Spiralmatrix",
+        "icon": "🌀",
+        "date": "2026-12-25",
+        "diff": "Mittel",
+        "tags": [
+            "Matrix",
+            "Simulation"
+        ],
+        "fn": "spiralmatrix",
+        "params": "m",
+        "sig": "def spiralmatrix(m: list[list[int]]) -> list[int]",
+        "desc": "Gegeben ist eine Matrix <code>m</code> mit <code>zeilen</code> Zeilen und <code>spalten</code> Spalten (nie leer). Lies alle Elemente in Spiral-Reihenfolge aus: erst die oberste Zeile von links nach rechts, dann die rechte Spalte von oben nach unten, dann die unterste Zeile von rechts nach links, dann die linke Spalte von unten nach oben, dann die nächste Schicht nach innen, bis alles gelesen ist. Gib die Werte als flache Liste zurück.",
+        "examples": [
+            "spiralmatrix([[1,2,3],[4,5,6],[7,8,9]])  ->  [1, 2, 3, 6, 9, 8, 7, 4, 5]",
+            "spiralmatrix([[1,2,3],[4,5,6]])         ->  [1, 2, 3, 6, 5, 4]",
+            "spiralmatrix([[7]])                     ->  [7]"
+        ],
+        "starter": "def spiralmatrix(m):\n    # Schicht für Schicht im Uhrzeigersinn ablesen\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    [
+                        [
+                            1,
+                            2,
+                            3
+                        ],
+                        [
+                            4,
+                            5,
+                            6
+                        ],
+                        [
+                            7,
+                            8,
+                            9
+                        ]
+                    ]
+                ],
+                "expected": [
+                    1,
+                    2,
+                    3,
+                    6,
+                    9,
+                    8,
+                    7,
+                    4,
+                    5
+                ]
+            },
+            {
+                "input": [
+                    [
+                        [
+                            1,
+                            2,
+                            3,
+                            4
+                        ],
+                        [
+                            5,
+                            6,
+                            7,
+                            8
+                        ],
+                        [
+                            9,
+                            10,
+                            11,
+                            12
+                        ]
+                    ]
+                ],
+                "expected": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    8,
+                    12,
+                    11,
+                    10,
+                    9,
+                    5,
+                    6,
+                    7
+                ]
+            },
+            {
+                "input": [
+                    [
+                        [
+                            1,
+                            2,
+                            3
+                        ],
+                        [
+                            4,
+                            5,
+                            6
+                        ]
+                    ]
+                ],
+                "expected": [
+                    1,
+                    2,
+                    3,
+                    6,
+                    5,
+                    4
+                ]
+            },
+            {
+                "input": [
+                    [
+                        [
+                            1,
+                            2,
+                            3,
+                            4
+                        ]
+                    ]
+                ],
+                "expected": [
+                    1,
+                    2,
+                    3,
+                    4
+                ]
+            },
+            {
+                "input": [
+                    [
+                        [
+                            1
+                        ],
+                        [
+                            2
+                        ],
+                        [
+                            3
+                        ]
+                    ]
+                ],
+                "expected": [
+                    1,
+                    2,
+                    3
+                ]
+            },
+            {
+                "input": [
+                    [
+                        [
+                            7
+                        ]
+                    ]
+                ],
+                "expected": [
+                    7
+                ]
+            },
+            {
+                "input": [
+                    [
+                        [
+                            1,
+                            2,
+                            3,
+                            4
+                        ],
+                        [
+                            5,
+                            6,
+                            7,
+                            8
+                        ],
+                        [
+                            9,
+                            10,
+                            11,
+                            12
+                        ],
+                        [
+                            13,
+                            14,
+                            15,
+                            16
+                        ]
+                    ]
+                ],
+                "expected": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    8,
+                    12,
+                    16,
+                    15,
+                    14,
+                    13,
+                    9,
+                    5,
+                    6,
+                    7,
+                    11,
+                    10
+                ]
+            }
+        ],
+        "sol": {
+            "approach": "Vier Grenzzeiger (oben, unten, links, rechts) ziehen sich spiralförmig nach innen: oberste Zeile ablesen, danach unterste rechte Spalte, dann die unterste Zeile rückwärts, dann die linke Spalte aufwärts. Nach jeder Seite wird die jeweilige Grenze eingezogen; die Gegenläufe laufen nur, solange die entsprechende Gegenrichtung noch nicht verbraucht ist, sonst würden einzelne Zeilen/Spalten doppelt gelesen.",
+            "complexity": "Zeit O(zeilen · spalten) · Platz O(1) zusätzlich",
+            "code": "def spiralmatrix(m):\n    oben, unten = 0, len(m) - 1\n    links, rechts = 0, len(m[0]) - 1\n    ergebnis = []\n    while oben <= unten and links <= rechts:\n        for j in range(links, rechts + 1):\n            ergebnis.append(m[oben][j])\n        oben += 1\n        for i in range(oben, unten + 1):\n            ergebnis.append(m[i][rechts])\n        rechts -= 1\n        if oben <= unten:\n            for j in range(rechts, links - 1, -1):\n                ergebnis.append(m[unten][j])\n            unten -= 1\n        if links <= rechts:\n            for i in range(unten, oben - 1, -1):\n                ergebnis.append(m[i][links])\n            links += 1\n    return ergebnis\n"
+        }
+    },
+    {
+        "id": "median-aus-datenstrom",
+        "title": "Median aus Datenstrom",
+        "icon": "📊",
+        "date": "2026-12-25",
+        "diff": "Schwer",
+        "tags": [
+            "Heap",
+            "Datenstrom",
+            "Zwei-Heap"
+        ],
+        "fn": "median_aus_datenstrom",
+        "params": "zahlen",
+        "sig": "def median_aus_datenstrom(zahlen: list[int]) -> list[float]",
+        "desc": "Zahlen kommen als Datenstrom: Gib nach jeder eingefügten Zahl den Median aller bisher gesehenen Zahlen zurück, als Liste. Bei einer geraden Anzahl ist der Median der Durchschnitt der beiden mittleren Werte (z. B. <code>1.5</code>); bei einer ungeraden Anzahl die mittlere Zahl selbst. Ein leeres Eingabefeld ergibt eine leere Liste. Sortieren nach jeder Zahl wäre zu langsam: halte zwei Hälften effizient balanciert.",
+        "examples": [
+            "median_aus_datenstrom([2, 1])                  ->  [2, 1.5]",
+            "median_aus_datenstrom([5, 15, 1, 3])           ->  [5, 10, 5, 4]",
+            "median_aus_datenstrom([1])                     ->  [1]"
+        ],
+        "starter": "def median_aus_datenstrom(zahlen):\n    # Nach jeder Zahl den aktuellen Median ausgeben\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    []
+                ],
+                "expected": []
+            },
+            {
+                "input": [
+                    [
+                        1
+                    ]
+                ],
+                "expected": [
+                    1
+                ]
+            },
+            {
+                "input": [
+                    [
+                        2,
+                        1
+                    ]
+                ],
+                "expected": [
+                    2,
+                    1.5
+                ]
+            },
+            {
+                "input": [
+                    [
+                        5,
+                        15,
+                        1,
+                        3
+                    ]
+                ],
+                "expected": [
+                    5,
+                    10,
+                    5,
+                    4
+                ]
+            },
+            {
+                "input": [
+                    [
+                        2,
+                        1,
+                        5,
+                        7,
+                        2,
+                        0,
+                        5
+                    ]
+                ],
+                "expected": [
+                    2,
+                    1.5,
+                    2,
+                    3.5,
+                    2,
+                    2,
+                    2
+                ]
+            },
+            {
+                "input": [
+                    [
+                        -1,
+                        -2,
+                        -3
+                    ]
+                ],
+                "expected": [
+                    -1,
+                    -1.5,
+                    -2
+                ]
+            },
+            {
+                "input": [
+                    [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10
+                    ]
+                ],
+                "expected": [
+                    1,
+                    1.5,
+                    2,
+                    2.5,
+                    3,
+                    3.5,
+                    4,
+                    4.5,
+                    5,
+                    5.5
+                ]
+            }
+        ],
+        "sol": {
+            "approach": "Zwei Heaps: ein Max-Heap (mit negierten Werten) für die untere Hälfte und ein Min-Heap für die obere. Jede neue Zahl wird in den Heap mit dem passenderen Top gelegt, danach werden die Hälften so balanciert, dass die untere höchstens ein Element mehr hat. Der Median ist dann der Top des unteren Heaps (ungerade Anzahl) oder der Durchschnitt beider Tops (gerade Anzahl). Ein erneutes Sortieren pro Zahl entfällt, Einfügen und Median-Lesen kosten nur O(log n).",
+            "complexity": "Zeit O(n log n) · Platz O(n)",
+            "code": "def median_aus_datenstrom(zahlen):\n    import heapq\n    klein = []\n    gross = []\n    ergebnis = []\n    for x in zahlen:\n        if not klein or x <= -klein[0]:\n            heapq.heappush(klein, -x)\n        else:\n            heapq.heappush(gross, x)\n        if len(klein) > len(gross) + 1:\n            heapq.heappush(gross, -heapq.heappop(klein))\n        elif len(gross) > len(klein):\n            heapq.heappush(klein, -heapq.heappop(gross))\n        if len(klein) == len(gross):\n            mitte = (-klein[0] + gross[0]) / 2\n            ergebnis.append(int(mitte) if mitte == int(mitte) else mitte)\n        else:\n            ergebnis.append(-klein[0])\n    return ergebnis\n"
+        }
     }
 ]
