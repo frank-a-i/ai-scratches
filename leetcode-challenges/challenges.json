@@ -5353,5 +5353,272 @@
             "complexity": "Zeit O(n log n) · Platz O(n)",
             "code": "def median_aus_datenstrom(zahlen):\n    import heapq\n    klein = []\n    gross = []\n    ergebnis = []\n    for x in zahlen:\n        if not klein or x <= -klein[0]:\n            heapq.heappush(klein, -x)\n        else:\n            heapq.heappush(gross, x)\n        if len(klein) > len(gross) + 1:\n            heapq.heappush(gross, -heapq.heappop(klein))\n        elif len(gross) > len(klein):\n            heapq.heappush(klein, -heapq.heappop(gross))\n        if len(klein) == len(gross):\n            mitte = (-klein[0] + gross[0]) / 2\n            ergebnis.append(int(mitte) if mitte == int(mitte) else mitte)\n        else:\n            ergebnis.append(-klein[0])\n    return ergebnis\n"
         }
+    },
+    {
+        "id": "einsame-zahl",
+        "title": "Einsame Zahl",
+        "icon": "🔍",
+        "date": "2026-12-26",
+        "diff": "Leicht",
+        "tags": [
+            "Array",
+            "Bit-Manipulation",
+            "XOR"
+        ],
+        "fn": "einsame_zahl",
+        "params": "zahlen",
+        "sig": "def einsame_zahl(zahlen: list[int]) -> int",
+        "desc": "Gegeben ist ein nicht leeres Array ganzer Zahlen <code>zahlen</code>. Jede Zahl kommt genau zweimal vor, bis auf eine, die genau einmal vorkommt. Gib diese einsame Zahl zurück. Folgefrage: Schaffst du das mit O(1) zusätzlichem Speicher, also ohne Hash-Map? Tipp: Was passiert, wenn man alle Zahlen mit XOR verknüpft?",
+        "examples": [
+            "einsame_zahl([4, 1, 2, 1, 2])   ->  4",
+            "einsame_zahl([2, 2, 1])        ->  1",
+            "einsame_zahl([7, 9, 7, 9, 11]) ->  11"
+        ],
+        "starter": "def einsame_zahl(zahlen):\n    # Gib die Zahl zurück, die nur einmal vorkommt\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    [
+                        4,
+                        1,
+                        2,
+                        1,
+                        2
+                    ]
+                ],
+                "expected": 4
+            },
+            {
+                "input": [
+                    [
+                        2,
+                        2,
+                        1
+                    ]
+                ],
+                "expected": 1
+            },
+            {
+                "input": [
+                    [
+                        1
+                    ]
+                ],
+                "expected": 1
+            },
+            {
+                "input": [
+                    [
+                        7,
+                        9,
+                        7,
+                        9,
+                        11
+                    ]
+                ],
+                "expected": 11
+            },
+            {
+                "input": [
+                    [
+                        -5,
+                        3,
+                        -5
+                    ]
+                ],
+                "expected": 3
+            }
+        ],
+        "sol": {
+            "approach": "XOR über alle Elemente: a XOR a ergibt 0 und a XOR 0 ergibt a. Alle doppelt vorkommenden Zahlen löschen sich dadurch gegenseitig aus, übrig bleibt genau die einsame Zahl. Ein einziger Durchlauf, ganz ohne Zusatzspeicher.",
+            "complexity": "Zeit O(n) · Platz O(1)",
+            "code": "def einsame_zahl(zahlen):\n    erg = 0\n    for x in zahlen:\n        erg ^= x\n    return erg\n"
+        }
+    },
+    {
+        "id": "kursplan-pruefen",
+        "title": "Kursplan prüfen",
+        "icon": "🎓",
+        "date": "2026-12-26",
+        "diff": "Mittel",
+        "tags": [
+            "Graph",
+            "Topologische Sortierung",
+            "BFS"
+        ],
+        "fn": "kursplan_moeglich",
+        "params": "n, voraussetzungen",
+        "sig": "def kursplan_moeglich(n: int, voraussetzungen: list[list[int]]) -> bool",
+        "desc": "Du belegst <code>n</code> Kurse, nummeriert von 0 bis n−1. Manche Kurse haben Voraussetzungen: das Paar <code>[a, b]</code> bedeutet, dass Kurs <code>b</code> vor Kurs <code>a</code> belegt werden muss. Gib <code>True</code> zurück, wenn sich alle Kurse in irgendeiner Reihenfolge belegen lassen, also keine zyklische Abhängigkeit existiert, sonst <code>False</code>.",
+        "examples": [
+            "kursplan_moeglich(2, [[1, 0]])                 ->  True",
+            "kursplan_moeglich(2, [[1, 0], [0, 1]])         ->  False",
+            "kursplan_moeglich(4, [[1, 0], [2, 1], [3, 2]]) ->  True"
+        ],
+        "starter": "def kursplan_moeglich(n, voraussetzungen):\n    # True, wenn kein Zyklus existiert\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    2,
+                    [
+                        [
+                            1,
+                            0
+                        ]
+                    ]
+                ],
+                "expected": true
+            },
+            {
+                "input": [
+                    2,
+                    [
+                        [
+                            1,
+                            0
+                        ],
+                        [
+                            0,
+                            1
+                        ]
+                    ]
+                ],
+                "expected": false
+            },
+            {
+                "input": [
+                    4,
+                    [
+                        [
+                            1,
+                            0
+                        ],
+                        [
+                            2,
+                            1
+                        ],
+                        [
+                            3,
+                            2
+                        ]
+                    ]
+                ],
+                "expected": true
+            },
+            {
+                "input": [
+                    3,
+                    []
+                ],
+                "expected": true
+            },
+            {
+                "input": [
+                    5,
+                    [
+                        [
+                            1,
+                            0
+                        ],
+                        [
+                            2,
+                            1
+                        ],
+                        [
+                            3,
+                            2
+                        ],
+                        [
+                            1,
+                            3
+                        ]
+                    ]
+                ],
+                "expected": false
+            },
+            {
+                "input": [
+                    1,
+                    []
+                ],
+                "expected": true
+            }
+        ],
+        "sol": {
+            "approach": "Topologische Sortierung nach Kahn (Breitensuche): Baue den Graphen (Voraussetzung zeigt auf Folgekurs) und zähle für jeden Kurs die noch offenen Voraussetzungen (Eingangsgrad). Kurse mit Eingangsgrad 0 kommen in eine Queue und werden verarbeitet; jeder verarbeitete Kurs senkt den Eingangsgrad seiner Folgekurse, erreicht dieser 0, wandert er ebenfalls in die Queue. Konnten am Ende alle n Kurse verarbeitet werden, gibt es keinen Zyklus.",
+            "complexity": "Zeit O(n + e) · Platz O(n + e)",
+            "code": "def kursplan_moeglich(n, voraussetzungen):\n    from collections import deque\n    nach = [[] for _ in range(n)]\n    eingang = [0] * n\n    for kurs, vor in voraussetzungen:\n        nach[vor].append(kurs)\n        eingang[kurs] += 1\n    queue = deque(i for i in range(n) if eingang[i] == 0)\n    gesehen = 0\n    while queue:\n        k = queue.popleft()\n        gesehen += 1\n        for folge in nach[k]:\n            eingang[folge] -= 1\n            if eingang[folge] == 0:\n                queue.append(folge)\n    return gesehen == n\n"
+        }
+    },
+    {
+        "id": "kleinstes-fenster",
+        "title": "Kleinstes Fenster",
+        "icon": "🪟",
+        "date": "2026-12-26",
+        "diff": "Schwer",
+        "tags": [
+            "String",
+            "Sliding Window",
+            "Hash-Map"
+        ],
+        "fn": "kleinstes_fenster",
+        "params": "s, t",
+        "sig": "def kleinstes_fenster(s: str, t: str) -> str",
+        "desc": "Gegeben sind zwei Strings <code>s</code> und <code>t</code>. Gib den kürzesten Teilstring (Fenster) von <code>s</code> zurück, der alle Zeichen von <code>t</code> enthält, mit Vielfachheit: <code>t = 'AABC'</code> verlangt also ein Fenster mit zwei A, einem B und einem C. Gibt es kein solches Fenster, gib den leeren String <code>''</code> zurück. Bei mehreren gleich kurzen Fenstern zählt das erste.",
+        "examples": [
+            "kleinstes_fenster('ADOBECODEBANC', 'ABC') ->  'BANC'",
+            "kleinstes_fenster('a', 'a')               ->  'a'",
+            "kleinstes_fenster('a', 'aa')              ->  ''"
+        ],
+        "starter": "def kleinstes_fenster(s, t):\n    # Kleinster Teilstring mit allen Zeichen aus t\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    "ADOBECODEBANC",
+                    "ABC"
+                ],
+                "expected": "BANC"
+            },
+            {
+                "input": [
+                    "a",
+                    "a"
+                ],
+                "expected": "a"
+            },
+            {
+                "input": [
+                    "a",
+                    "aa"
+                ],
+                "expected": ""
+            },
+            {
+                "input": [
+                    "ab",
+                    "b"
+                ],
+                "expected": "b"
+            },
+            {
+                "input": [
+                    "ADOBECODEBANC",
+                    "ABBC"
+                ],
+                "expected": "BECODEBA"
+            },
+            {
+                "input": [
+                    "",
+                    "a"
+                ],
+                "expected": ""
+            }
+        ],
+        "sol": {
+            "approach": "Sliding Window mit Zähler-Map: Zähle die benötigten Zeichen aus t und schiebe das rechte Fensterrande Zeichen für Zeichen nach rechts, bis das Fenster alle benötigten Zeichen enthält (Zähler der noch fehlenden Zeichen ist 0). Danach ziehe das linke Rand so weit nach rechts, wie das Fenster noch gültig bleibt, und merke das kürzeste gültige Fenster. Ein Zähler für fehlende Zeichen entscheidet in O(1), ob das Fenster gültig ist, sodass jedes Zeichen maximal zweimal betrachtet wird.",
+            "complexity": "Zeit O(|s| + |t|) · Platz O(|t|)",
+            "code": "def kleinstes_fenster(s, t):\n    from collections import Counter\n    if not t or not s:\n        return \"\"\n    benoetigt = Counter(t)\n    fehlt = len(t)\n    links = 0\n    best = \"\"\n    for rechts, c in enumerate(s):\n        if benoetigt[c] > 0:\n            fehlt -= 1\n        benoetigt[c] -= 1\n        while fehlt == 0:\n            if not best or rechts - links + 1 < len(best):\n                best = s[links:rechts + 1]\n            benoetigt[s[links]] += 1\n            if benoetigt[s[links]] > 0:\n                fehlt += 1\n            links += 1\n    return best\n"
+        }
     }
 ]
