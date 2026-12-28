@@ -5913,5 +5913,350 @@
             "complexity": "Zeit O(N · L² · 26) · Platz O(N · L), mit N Wörtern der Länge L",
             "code": "def wortleiter(start, ziel, woerter):\n    from collections import deque\n    woerter = set(woerter)\n    if not woerter or ziel not in woerter:\n        return 0\n    if start == ziel:\n        return 1\n    laenge = len(start)\n    schritte = {start: 1}\n    warteschlange = deque([start])\n    while warteschlange:\n        wort = warteschlange.popleft()\n        for i in range(laenge):\n            for c in \"abcdefghijklmnopqrstuvwxyz\":\n                kandidat = wort[:i] + c + wort[i + 1:]\n                if kandidat in woerter and kandidat not in schritte:\n                    if kandidat == ziel:\n                        return schritte[wort] + 1\n                    schritte[kandidat] = schritte[wort] + 1\n                    warteschlange.append(kandidat)\n    return 0\n"
         }
+    },
+    {
+        "id": "letztes-wort",
+        "title": "Länge des letzten Wortes",
+        "icon": "📏",
+        "date": "2026-12-28",
+        "diff": "Leicht",
+        "tags": [
+            "String"
+        ],
+        "fn": "letzte_wort_laenge",
+        "params": "s",
+        "sig": "def letzte_wort_laenge(s: str) -> int",
+        "desc": "Gegeben ist ein String <code>s</code>, der nur Buchstaben und Leerzeichen enthält. Ein Wort ist eine maximale Folge von Zeichen ohne Leerzeichen. Gib die Länge des letzten Wortes in <code>s</code> zurück. Endet der String nur mit Leerzeichen oder ist er leer, gib <code>0</code> zurück.",
+        "examples": [
+            "letzte_wort_laenge('Hallo Welt')                  ->  4",
+            "letzte_wort_laenge(' fliegen wie ein   Adler   ')  ->  5",
+            "letzte_wort_laenge('   ')                          ->  0"
+        ],
+        "starter": "def letzte_wort_laenge(s):\n    # Gib die Laenge des letzten Wortes zurueck\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    "Hallo Welt"
+                ],
+                "expected": 4
+            },
+            {
+                "input": [
+                    "   fliegen wie ein   Adler  "
+                ],
+                "expected": 5
+            },
+            {
+                "input": [
+                    "sag   hallo   "
+                ],
+                "expected": 5
+            },
+            {
+                "input": [
+                    "eins"
+                ],
+                "expected": 4
+            },
+            {
+                "input": [
+                    "a"
+                ],
+                "expected": 1
+            },
+            {
+                "input": [
+                    "   "
+                ],
+                "expected": 0
+            },
+            {
+                "input": [
+                    "heute ist ein schoener Tag"
+                ],
+                "expected": 3
+            }
+        ],
+        "sol": {
+            "approach": "Kein Zerteilen des Strings nötig: rstrip entfernt die Leerzeichen am Ende, rfind(' ') sucht die Position des letzten Leerzeichens. Gibt es keins, liefert rfind -1, und die Differenz zur Gesamtlänge ist genau die Wortlänge. Ist der Reststring leer, existiert kein Wort und das Ergebnis ist 0. Der String wird dabei nie kopiert.",
+            "complexity": "Zeit O(n) · Platz O(1)",
+            "code": "def letzte_wort_laenge(s):\n    wort = s.rstrip()\n    if not wort:\n        return 0\n    return len(wort) - wort.rfind(' ') - 1\n"
+        }
+    },
+    {
+        "id": "haeuseraufbruch",
+        "title": "Häuseraufbruch",
+        "icon": "💰",
+        "date": "2026-12-28",
+        "diff": "Mittel",
+        "tags": [
+            "Array",
+            "Dynamische Programmierung"
+        ],
+        "fn": "haeuserraub",
+        "params": "beute",
+        "sig": "def haeuserraub(beute: list[int]) -> int",
+        "desc": "Du planst einen nächtlichen Einbruch in einer Straße mit Häusern in einer Reihe. Haus <code>i</code> enthält Beute im Wert <code>beute[i]</code>. Zwei direkt benachbarte Häuser dürfen nie beide ausgeraubt werden, weil sonst die Alarmanlagen zusammen ausgelöst werden. Gib den maximalen Gesamtwert zurück, den du erbeuten kannst.",
+        "examples": [
+            "haeuserraub([1, 2, 3, 1])     ->  4",
+            "haeuserraub([2, 7, 9, 3, 1])  ->  12",
+            "haeuserraub([5])              ->  5"
+        ],
+        "starter": "def haeuserraub(beute):\n    # Gib den maximalen Betrag ohne benachbarte Haeuser zurueck\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    [
+                        1,
+                        2,
+                        3,
+                        1
+                    ]
+                ],
+                "expected": 4
+            },
+            {
+                "input": [
+                    [
+                        2,
+                        7,
+                        9,
+                        3,
+                        1
+                    ]
+                ],
+                "expected": 12
+            },
+            {
+                "input": [
+                    [
+                        2,
+                        1,
+                        1,
+                        2
+                    ]
+                ],
+                "expected": 4
+            },
+            {
+                "input": [
+                    [
+                        5
+                    ]
+                ],
+                "expected": 5
+            },
+            {
+                "input": [
+                    []
+                ],
+                "expected": 0
+            },
+            {
+                "input": [
+                    [
+                        10,
+                        10,
+                        10,
+                        10
+                    ]
+                ],
+                "expected": 20
+            },
+            {
+                "input": [
+                    [
+                        100,
+                        1,
+                        1,
+                        100,
+                        1,
+                        1,
+                        100
+                    ]
+                ],
+                "expected": 300
+            }
+        ],
+        "sol": {
+            "approach": "Dynamische Programmierung mit nur zwei Variablen statt eines Arrays: letzter ist der beste Ertrag über die bereits besuchten Häuser, vorletzter der beste Ertrag über alle davor. Für jedes Haus gibt es zwei Wahlmöglichkeiten: überspringen (letzter bleibt) oder ausrauben (vorletzter + aktuelle Beute). Das Maximum davon wird der neue letzter. Weil jedes Haus nur von den beiden Vorgängerwerten abhängt, genügen zwei laufende Variablen.",
+            "complexity": "Zeit O(n) · Platz O(1)",
+            "code": "def haeuserraub(beute):\n    vorletzter, letzter = 0, 0\n    for b in beute:\n        vorletzter, letzter = letzter, max(letzter, vorletzter + b)\n    return letzter\n"
+        }
+    },
+    {
+        "id": "wortsuche",
+        "title": "Wortsuche im Buchstabenbrett",
+        "icon": "🔎",
+        "date": "2026-12-28",
+        "diff": "Schwer",
+        "tags": [
+            "Trie",
+            "Backtracking",
+            "Matrix"
+        ],
+        "fn": "wortsuche",
+        "params": "brett, woerter",
+        "sig": "def wortsuche(brett: list[list[str]], woerter: list[str]) -> list[str]",
+        "desc": "Gegeben ist ein Brett aus Buchstaben (<code>brett</code>, Zeile x Spalte) und eine Liste von Wörtern <code>woerter</code>. Finde alle Wörter, die sich auf dem Brett konstruieren lassen: Starte auf einer beliebigen Zelle und bewege dich Schritt für Schritt nach oben, unten, links oder rechts auf eine Nachbarzelle. Jede Zelle darf innerhalb eines Wortes nur einmal benutzt werden. Gib alle gefundenen Wörter zurück, sortiert und ohne Duplikate. Ein Wort, das mehrfach in <code>woerter</code> steht, zählt nur einmal.",
+        "examples": [
+            "wortsuche([['a','b'],['c','d']], ['abdc','dbca'])  ->  ['abdc']",
+            "wortsuche([['a','a']], ['aa','aa','a'])            ->  ['a','aa']",
+            "wortsuche([['a','b'],['c','d']], [])               ->  []"
+        ],
+        "starter": "def wortsuche(brett, woerter):\n    # Gib alle im Brett gefundenen Woerter sortiert und ohne Duplikate zurueck\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    [
+                        [
+                            "o",
+                            "a",
+                            "a",
+                            "n"
+                        ],
+                        [
+                            "e",
+                            "t",
+                            "a",
+                            "e"
+                        ],
+                        [
+                            "i",
+                            "h",
+                            "k",
+                            "r"
+                        ],
+                        [
+                            "i",
+                            "f",
+                            "l",
+                            "v"
+                        ]
+                    ],
+                    [
+                        "oath",
+                        "pea",
+                        "eat",
+                        "rain"
+                    ]
+                ],
+                "expected": [
+                    "eat",
+                    "oath"
+                ]
+            },
+            {
+                "input": [
+                    [
+                        [
+                            "a",
+                            "b"
+                        ],
+                        [
+                            "c",
+                            "d"
+                        ]
+                    ],
+                    [
+                        "abdc",
+                        "dbca",
+                        "dcba"
+                    ]
+                ],
+                "expected": [
+                    "abdc"
+                ]
+            },
+            {
+                "input": [
+                    [
+                        [
+                            "a"
+                        ]
+                    ],
+                    [
+                        "a"
+                    ]
+                ],
+                "expected": [
+                    "a"
+                ]
+            },
+            {
+                "input": [
+                    [
+                        [
+                            "a",
+                            "a"
+                        ]
+                    ],
+                    [
+                        "aa",
+                        "aa",
+                        "a"
+                    ]
+                ],
+                "expected": [
+                    "a",
+                    "aa"
+                ]
+            },
+            {
+                "input": [
+                    [
+                        [
+                            "a",
+                            "b"
+                        ],
+                        [
+                            "c",
+                            "d"
+                        ]
+                    ],
+                    []
+                ],
+                "expected": []
+            },
+            {
+                "input": [
+                    [
+                        [
+                            "o",
+                            "a",
+                            "a",
+                            "n"
+                        ],
+                        [
+                            "e",
+                            "t",
+                            "a",
+                            "e"
+                        ],
+                        [
+                            "i",
+                            "h",
+                            "k",
+                            "r"
+                        ],
+                        [
+                            "i",
+                            "f",
+                            "l",
+                            "v"
+                        ]
+                    ],
+                    [
+                        "oaths"
+                    ]
+                ],
+                "expected": []
+            }
+        ],
+        "sol": {
+            "approach": "Trie plus Backtracking: Alle Wörter liegen in einem Präfix-Baum (Trie), damit die Suche auf dem Brett einen Pfad sofort abbricht, sobald er kein Präfix irgendeines Wortes mehr ist. Die DFS startet auf jeder Zelle und läuft nur weiter, wenn das aktuelle Zeichen im Trie existiert. Besuchte Zellen werden markiert, indem ihr Zeichen kurzzeitig durch '#' ersetzt wird, und nach dem Rekursionszweig wiederhergestellt. Am Trie-Endpunkt ('#') wird das gefundene Wort eingesammelt und der Endpunkt gelöscht: so wird jedes Wort nur einmal gemeldet und der Trie schrumpft im Lauf. Die Ausgabe wird sortiert.",
+            "complexity": "Zeit O(M · 4 · 3^(L-1)) für die Durchläufe, plus O(N) für den Trie-Bau, mit M Zellen, Wörtern der maximalen Länge L · Platz O(N) für den Trie",
+            "code": "def wortsuche(brett, woerter):\n    if not brett or not brett[0] or not woerter:\n        return []\n    wurzel = {}\n    for w in woerter:\n        knoten = wurzel\n        for z in w:\n            knoten = knoten.setdefault(z, {})\n        knoten['#'] = w\n    gefundene = []\n    zeilen, spalten = len(brett), len(brett[0])\n\n    def dfs(r, c, knoten):\n        if r < 0 or r >= zeilen or c < 0 or c >= spalten:\n            return\n        z = brett[r][c]\n        if z == '#' or z not in knoten:\n            return\n        naechster = knoten[z]\n        if '#' in naechster:\n            gefundene.append(naechster['#'])\n            del naechster['#']\n        brett[r][c] = '#'\n        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):\n            dfs(r + dr, c + dc, naechster)\n        brett[r][c] = z\n\n    for r in range(zeilen):\n        for c in range(spalten):\n            dfs(r, c, wurzel)\n    return sorted(gefundene)\n"
+        }
     }
 ]
