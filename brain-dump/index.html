@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Brain-Dump</title>
+<style>
+  :root{
+    --bg:#faf6f0; --card:#ffffff; --ink:#26221c; --muted:#8a8175;
+    --accent:#e8590c; --accent-soft:#ffe8d6; --chip:#f1ece4; --line:#e5ddd0; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;height:100%}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg); color:var(--ink);
+    display:flex; flex-direction:column; height:100vh; overflow:hidden;
+  }
+
+  header{
+    display:flex; align-items:center; gap:10px; padding:10px 16px;
+    background:var(--card); border-bottom:1px solid var(--line); flex-wrap:wrap;
+  }
+  h1{font-size:20px; margin:0; letter-spacing:-.5px}
+  h1 span{color:var(--accent)}
+  .toolbar{display:flex; gap:6px; align-items:center; margin-left:auto; flex-wrap:wrap}
+  .tbtn{
+    border:1px solid var(--line); background:var(--card); color:var(--ink);
+    border-radius:10px; padding:7px 12px; font-size:14px; cursor:pointer;
+    font-family:inherit; text-decoration:none; display:inline-block;
+  }
+  .tbtn:hover{background:var(--chip)}
+  .tbtn.active{background:var(--ink); color:#fff; border-color:var(--ink)}
+  .tbtn.primary{background:var(--accent); color:#fff; border-color:var(--accent)}
+  .tbtn.primary:hover{background:#d94d08}
+
+  #viewport{position:relative; flex:1; overflow:hidden}
+  #viewport.panning{cursor:grab}
+  #viewport.panning.dragging{cursor:grabbing}
+  #viewport.panning .field{pointer-events:none}
+  #canvas{
+    position:absolute; top:0; left:0; width:1600px; height:1000px;
+    transform-origin:0 0; background:var(--card);
+    box-shadow:0 4px 30px rgba(38,34,28,.12);
+  }
+
+  .split{display:flex; width:100%; height:100%}
+  .split.row{flex-direction:row}
+  .split.column{flex-direction:column}
+  .split > *{flex:1 1 0; min-width:0; min-height:0}
+
+  .field{
+    position:relative; border:1px solid var(--line); overflow:hidden;
+    display:flex; font-size:15px; background:var(--card); color:var(--ink);
+    container-type:size;
+  }
+  .field.fresh{cursor:pointer; align-items:center; justify-content:center}
+  .field.fresh:hover{background:var(--accent-soft)}
+  .field-hint{
+    color:var(--muted); font-size:13px; text-align:center; padding:6px;
+    pointer-events:none; user-select:none; overflow:hidden;
+  }
+  .field textarea{
+    flex:1; width:100%; height:100%; border:none; resize:none; outline:none;
+    background:transparent; font-family:inherit; font-size:inherit; line-height:1.45;
+    color:inherit; padding:28px 10px 10px;
+  }
+  .field textarea::placeholder{color:var(--muted); opacity:.7}
+  .print-text{
+    display:none; flex:1; padding:28px 10px 10px; font-size:inherit;
+    line-height:1.45; white-space:pre-wrap; overflow:hidden; color:inherit;
+  }
+
+  .field-tools{position:absolute; top:3px; right:3px; display:none; gap:3px; z-index:5}
+  .field:hover .field-tools{display:flex}
+  .field-tools button{
+    border:1px solid var(--line); background:rgba(255,255,255,.92); color:var(--muted);
+    width:24px; height:24px; border-radius:7px; font-size:12px; cursor:pointer;
+    padding:0; line-height:1; font-family:inherit;
+  }
+  .field-tools button:hover{color:var(--ink); background:#fff}
+
+  @container (max-width:150px), (max-height:110px){
+    .field-hint{font-size:11px}
+  }
+  @container (max-width:80px), (max-height:60px){
+    .field-hint{display:none}
+  }
+
+  .hint-bar{
+    padding:6px 16px; font-size:12px; color:var(--muted);
+    background:var(--card); border-top:1px solid var(--line); text-align:center;
+  }
+
+  .color-popover{
+    display:none; position:fixed; z-index:50; background:var(--card);
+    border:1px solid var(--line); border-radius:12px; padding:10px;
+    box-shadow:0 8px 30px rgba(38,34,28,.18);
+    flex-direction:column; gap:8px; max-width:220px;
+  }
+  .swatch-row{display:flex; gap:6px; flex-wrap:wrap; align-items:center}
+  .swatch{
+    width:26px; height:26px; border-radius:8px; border:1px solid var(--line);
+    cursor:pointer; padding:0;
+  }
+  .swatch:hover{transform:scale(1.12)}
+  .swatch-custom{width:30px; height:28px; border:none; background:none; cursor:pointer; padding:0}
+  .size-btn{
+    border:1px solid var(--line); background:var(--card); color:var(--ink);
+    border-radius:8px; cursor:pointer; font-family:inherit; padding:2px 8px; line-height:1.2;
+  }
+  .size-btn:hover{background:var(--chip)}
+  .pop-label{font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.5px}
+
+  @media print{
+    @page{size:landscape; margin:8mm}
+    body{overflow:visible; height:auto; display:block; background:#fff}
+    header,.hint-bar,.field-tools,.color-popover{display:none !important}
+    #viewport{position:static; overflow:visible}
+    #canvas{
+      position:static; transform:none !important;
+      width:100% !important; height:auto !important; aspect-ratio:1600/1000;
+      box-shadow:none;
+    }
+    .field textarea{display:none}
+    .field .print-text{display:block; padding:8px}
+    .field-hint{display:none}
+    .field{break-inside:avoid}
+    *{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Brain-<span>Dump</span></h1>
+  <div class="toolbar">
+    <button class="tbtn" id="zoomOut" title="Verkleinern (-)">−</button>
+    <button class="tbtn" id="zoomIn" title="Vergrößern (+)">+</button>
+    <button class="tbtn" id="zoomFit" title="Alles einpassen (0)">⛶ Fit</button>
+    <button class="tbtn" id="panToggle" title="Verschieben-Modus">✋ Verschieben</button>
+    <button class="tbtn primary" id="exportBtn" title="Druckansicht öffnen – dort 'Als PDF speichern' wählen">📄 PDF Export</button>
+    <button class="tbtn" id="resetBtn" title="Alles löschen und neu starten">🗑 Neu</button>
+    <a class="tbtn" href="../">← Apps</a>
+  </div>
+</header>
+
+<div id="viewport"><div id="canvas"></div></div>
+
+<div class="hint-bar">
+  Klick auf ein leeres Feld: beschreiben + teilen &nbsp;·&nbsp; Mausrad: Zoom &nbsp;·&nbsp; Leertaste + Ziehen (oder ✋): Verschieben &nbsp;·&nbsp; ⧉ teilt ein Feld, 🎨 Farbe &amp; Schriftgröße, ✕ löscht es
+</div>
+
+<div class="color-popover" id="colorPopover"></div>
+
+<script>
+"use strict";
+
+const CANVAS_W = 1600, CANVAS_H = 1000;
+const $ = id => document.getElementById(id);
+const viewport = $("viewport"), canvas = $("canvas");
+
+let uidCounter = 1;
+const uid = () => "n" + (uidCounter++) + "_" + Math.random().toString(36).slice(2, 8);
+
+function createLeaf(){
+  return { id: uid(), type: "leaf", text: "", color: null, fontSize: null, opened: false };
+}
+
+let tree = createLeaf();
+let view = { x: 0, y: 0, zoom: 1 };
+let panMode = false;
+let spaceDown = false;
+let focusId = null;
+
+/* ---------- Persistenz ---------- */
+
+const store = {
+  get(key, fb){
+    try{ const v = localStorage.getItem("brainDump_" + key); return v ? JSON.parse(v) : fb; }
+    catch(e){ return fb; }
+  },
+  set(key, val){
+    try{ localStorage.setItem("brainDump_" + key, JSON.stringify(val)); }catch(e){}
+  }
+};
+let saveTimer = null;
+function save(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveNow, 400);
+}
+function saveNow(){
+  store.set("tree", tree);
+  store.set("view", view);
+}
+
+/* ---------- Baum-Helfer ---------- */
+
+function findNode(id, node, parent, depth){
+  node = node || tree; parent = parent || null; depth = depth || 0;
+  if (node.id === id) return { node, parent, depth };
+  if (node.type === "split"){
+    for (const child of node.children){
+      const r = findNode(id, child, node, depth + 1);
+      if (r) return r;
+    }
+  }
+  return null;
+}
+
+function replaceNode(res, replacement){
+  if (res.parent){
+    const idx = res.parent.children.findIndex(c => c.id === res.node.id);
+    res.parent.children[idx] = replacement;
+  } else {
+    tree = replacement;
+  }
+}
+
+function splitNode(id){
+  const res = findNode(id);
+  if (!res || res.node.type !== "leaf") return;
+  const node = res.node;
+  const dir = res.depth % 2 === 0 ? "row" : "column";
+  const original = { id: uid(), type: "leaf", text: node.text, color: node.color, fontSize: node.fontSize, opened: node.opened };
+  const fresh = createLeaf();
+  replaceNode(res, { id: node.id, type: "split", direction: dir, children: [original, fresh] });
+  if (node.opened) focusId = original.id;
+  render();
+  saveNow();
+}
+
+function openField(id){
+  const res = findNode(id);
+  if (!res || res.node.type !== "leaf" || res.node.opened) return;
+  res.node.opened = true;
+  splitNode(id);
+}
+
+function deleteNode(id){
+  const res = findNode(id);
+  if (!res || res.node.type !== "leaf") return;
+  if (!res.parent){ resetAll(); return; }
+  const parent = res.parent;
+  const sibling = parent.children.find(c => c.id !== id);
+  replaceNode(findNode(parent.id), sibling);
+  render();
+  saveNow();
+}
+
+function resetAll(){
+  if (!confirm("Wirklich alles löschen und mit einem leeren Feld neu starten?")) return;
+  tree = createLeaf();
+  try{
+    localStorage.removeItem("brainDump_tree");
+    localStorage.removeItem("brainDump_view");
+  }catch(e){}
+  render();
+  fit();
+  saveNow();
+}
+
+/* ---------- Rendering ---------- */
+
+function contrastColor(hex){
+  const h = hex.replace("#", "");
+  const r = parseInt(h.substr(0, 2), 16), g = parseInt(h.substr(2, 2), 16), b = parseInt(h.substr(4, 2), 16);
+  const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+  return lum < 140 ? "#f8f5ef" : "#26221c";
+}
+
+function render(){
+  canvas.innerHTML = "";
+  canvas.appendChild(renderNode(tree));
+  applyView();
+  if (focusId){
+    const el = canvas.querySelector('.field[data-id="' + focusId + '"] textarea');
+    if (el) el.focus();
+    focusId = null;
+  }
+}
+
+function renderNode(node){
+  if (node.type === "split"){
+    const div = document.createElement("div");
+    div.className = "split " + node.direction;
+    node.children.forEach(c => div.appendChild(renderNode(c)));
+    return div;
+  }
+
+  const div = document.createElement("div");
+  div.className = "field" + (node.opened ? "" : " fresh");
+  div.dataset.id = node.id;
+  if (node.color){
+    div.style.background = node.color;
+    div.style.color = contrastColor(node.color);
+  }
+  if (node.fontSize) div.style.fontSize = node.fontSize + "px";
+
+  if (node.opened){
+    const ta = document.createElement("textarea");
+    ta.value = node.text;
+    ta.placeholder = "Gedanke eingeben…";
+    ta.addEventListener("input", () => {
+      node.text = ta.value;
+      const pt = div.querySelector(".print-text");
+      if (pt) pt.textContent = ta.value;
+      save();
+    });
+    div.appendChild(ta);
+    const pt = document.createElement("div");
+    pt.className = "print-text";
+    pt.textContent = node.text;
+    div.appendChild(pt);
+  } else {
+    const hint = document.createElement("div");
+    hint.className = "field-hint";
+    hint.textContent = "✎ Klicken zum Beschreiben & Teilen";
+    div.appendChild(hint);
+    div.addEventListener("click", () => openField(node.id));
+  }
+
+  const tools = document.createElement("div");
+  tools.className = "field-tools";
+
+  const splitBtn = document.createElement("button");
+  splitBtn.textContent = "⧉";
+  splitBtn.title = "Feld teilen";
+  splitBtn.addEventListener("click", e => { e.stopPropagation(); splitNode(node.id); });
+
+  const colorBtn = document.createElement("button");
+  colorBtn.textContent = "🎨";
+  colorBtn.title = "Farbe & Schriftgröße";
+  colorBtn.addEventListener("click", e => { e.stopPropagation(); openColorPopover(node.id, colorBtn); });
+
+  const delBtn = document.createElement("button");
+  delBtn.textContent = "✕";
+  delBtn.title = "Feld löschen";
+  delBtn.addEventListener("click", e => { e.stopPropagation(); deleteNode(node.id); });
+
+  tools.appendChild(splitBtn);
+  tools.appendChild(colorBtn);
+  tools.appendChild(delBtn);
+  div.appendChild(tools);
+  return div;
+}
+
+/* ---------- Farb- & Style-Popover ---------- */
+
+const PALETTE = [null, "#ffffff", "#ffe8d6", "#ffd8a8", "#fff3bf", "#d3f9d8", "#d0ebff", "#e5dbff", "#ffdeeb", "#f1ece4", "#26221c"];
+const FONT_SIZES = [12, 15, 22, 32];
+
+function openColorPopover(id, anchorBtn){
+  const pop = $("colorPopover");
+  pop.innerHTML = "";
+
+  const colorLabel = document.createElement("div");
+  colorLabel.className = "pop-label";
+  colorLabel.textContent = "Farbe";
+  pop.appendChild(colorLabel);
+
+  const row = document.createElement("div");
+  row.className = "swatch-row";
+  PALETTE.forEach(c => {
+    const sw = document.createElement("button");
+    sw.className = "swatch";
+    sw.style.background = c || "repeating-linear-gradient(45deg,#fff,#fff 5px,#e5ddd0 5px,#e5ddd0 10px)";
+    sw.title = c || "Standard (keine Farbe)";
+    sw.addEventListener("click", () => { setColor(id, c); closeColorPopover(); });
+    row.appendChild(sw);
+  });
+  const custom = document.createElement("input");
+  custom.type = "color";
+  custom.className = "swatch-custom";
+  custom.title = "Eigene Farbe";
+  custom.addEventListener("input", () => setColor(id, custom.value));
+  row.appendChild(custom);
+  pop.appendChild(row);
+
+  const sizeLabel = document.createElement("div");
+  sizeLabel.className = "pop-label";
+  sizeLabel.textContent = "Schriftgröße";
+  pop.appendChild(sizeLabel);
+
+  const sizeRow = document.createElement("div");
+  sizeRow.className = "swatch-row";
+  FONT_SIZES.forEach(px => {
+    const b = document.createElement("button");
+    b.className = "size-btn";
+    b.style.fontSize = Math.min(px, 22) + "px";
+    b.textContent = "A";
+    b.title = px + " px";
+    b.addEventListener("click", () => setFontSize(id, px));
+    sizeRow.appendChild(b);
+  });
+  pop.appendChild(sizeRow);
+
+  pop.style.display = "flex";
+  const r = anchorBtn.getBoundingClientRect();
+  const pr = pop.getBoundingClientRect();
+  let left = r.left, top = r.bottom + 6;
+  if (left + pr.width > window.innerWidth - 8) left = window.innerWidth - pr.width - 8;
+  if (top + pr.height > window.innerHeight - 8) top = r.top - pr.height - 6;
+  pop.style.left = Math.max(8, left) + "px";
+  pop.style.top = Math.max(8, top) + "px";
+}
+
+function closeColorPopover(){
+  $("colorPopover").style.display = "none";
+}
+
+function setColor(id, color){
+  const res = findNode(id);
+  if (!res) return;
+  res.node.color = color;
+  const el = canvas.querySelector('.field[data-id="' + id + '"]');
+  if (el){
+    el.style.background = color || "";
+    el.style.color = color ? contrastColor(color) : "";
+  }
+  saveNow();
+}
+
+function setFontSize(id, px){
+  const res = findNode(id);
+  if (!res) return;
+  res.node.fontSize = px;
+  const el = canvas.querySelector('.field[data-id="' + id + '"]');
+  if (el) el.style.fontSize = px + "px";
+  saveNow();
+}
+
+document.addEventListener("mousedown", e => {
+  const pop = $("colorPopover");
+  if (pop.style.display === "none") return;
+  if (!pop.contains(e.target) && !e.target.closest(".field-tools")) closeColorPopover();
+});
+
+/* ---------- Zoom & Pan ---------- */
+
+function applyView(){
+  canvas.style.transform = "translate(" + view.x + "px," + view.y + "px) scale(" + view.zoom + ")";
+}
+
+function zoomAt(factor, cx, cy){
+  const z2 = Math.min(32, Math.max(0.05, view.zoom * factor));
+  const s = z2 / view.zoom;
+  view.x = cx - (cx - view.x) * s;
+  view.y = cy - (cy - view.y) * s;
+  view.zoom = z2;
+  applyView();
+  save();
+}
+
+function fit(){
+  const vw = viewport.clientWidth, vh = viewport.clientHeight;
+  const z = Math.min(vw / CANVAS_W, vh / CANVAS_H) * 0.96;
+  view.zoom = z;
+  view.x = (vw - CANVAS_W * z) / 2;
+  view.y = (vh - CANVAS_H * z) / 2;
+  applyView();
+  saveNow();
+}
+
+viewport.addEventListener("wheel", e => {
+  e.preventDefault();
+  const r = viewport.getBoundingClientRect();
+  zoomAt(Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top);
+}, { passive: false });
+
+let panStart = null;
+viewport.addEventListener("mousedown", e => {
+  if (panMode || spaceDown || e.button === 1){
+    panStart = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y };
+    viewport.classList.add("dragging");
+    e.preventDefault();
+  }
+});
+window.addEventListener("mousemove", e => {
+  if (!panStart) return;
+  view.x = panStart.vx + (e.clientX - panStart.x);
+  view.y = panStart.vy + (e.clientY - panStart.y);
+  applyView();
+});
+window.addEventListener("mouseup", () => {
+  if (!panStart) return;
+  panStart = null;
+  viewport.classList.remove("dragging");
+  save();
+});
+
+function updatePanClass(){
+  viewport.classList.toggle("panning", panMode || spaceDown);
+  $("panToggle").classList.toggle("active", panMode);
+}
+
+function isTyping(el){
+  return el && (el.tagName === "TEXTAREA" || el.tagName === "INPUT");
+}
+
+window.addEventListener("keydown", e => {
+  if (e.code === "Space" && !isTyping(e.target)){
+    spaceDown = true;
+    updatePanClass();
+    e.preventDefault();
+    return;
+  }
+  if (isTyping(e.target)) return;
+  const cx = viewport.clientWidth / 2, cy = viewport.clientHeight / 2;
+  if (e.key === "+") zoomAt(1.25, cx, cy);
+  else if (e.key === "-") zoomAt(0.8, cx, cy);
+  else if (e.key === "0") fit();
+});
+window.addEventListener("keyup", e => {
+  if (e.code === "Space"){ spaceDown = false; updatePanClass(); }
+});
+
+/* ---------- Toolbar ---------- */
+
+$("zoomIn").addEventListener("click", () => zoomAt(1.25, viewport.clientWidth / 2, viewport.clientHeight / 2));
+$("zoomOut").addEventListener("click", () => zoomAt(0.8, viewport.clientWidth / 2, viewport.clientHeight / 2));
+$("zoomFit").addEventListener("click", fit);
+$("panToggle").addEventListener("click", () => { panMode = !panMode; updatePanClass(); });
+$("exportBtn").addEventListener("click", () => { closeColorPopover(); window.print(); });
+$("resetBtn").addEventListener("click", resetAll);
+
+/* ---------- Init ---------- */
+
+const savedTree = store.get("tree", null);
+if (savedTree) tree = savedTree;
+const savedView = store.get("view", null);
+if (savedView) view = savedView;
+render();
+if (!savedView) fit();
+</script>
+</body>
+</html>

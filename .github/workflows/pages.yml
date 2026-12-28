@@ -9,6 +9,7 @@ on:
       - "essen-fassen/**"
       - "abfindungs-steuerrechner/**"
       - "leetcode-challenges/**"
+      - "brain-dump/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -36,12 +37,13 @@ jobs:
           npm run build
       - name: Assemble Pages site
         run: |
-          mkdir -p site/adventskalender-tracker site/essen-fassen site/abfindungs-steuerrechner site/leetcode-challenges
+          mkdir -p site/adventskalender-tracker site/essen-fassen site/abfindungs-steuerrechner site/leetcode-challenges site/brain-dump
           cp index.html site/index.html
           cp -r adventskalender-tracker/dist/* site/adventskalender-tracker/
           cp -r essen-fassen/* site/essen-fassen/
           cp -r abfindungs-steuerrechner/* site/abfindungs-steuerrechner/
           cp -r leetcode-challenges/* site/leetcode-challenges/
+          cp -r brain-dump/* site/brain-dump/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: "site"
