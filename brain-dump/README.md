@@ -8,6 +8,7 @@ WebApp zum Sammeln von Gedanken in rekursiv teilbaren Feldern. Läuft komplett i
 - Die Teilungsrichtung wechselt automatisch pro Ebene (abwechselnd nebeneinander / untereinander).
 - Zoom (Mausrad, `+`/`-`, `0` = Fit) und Verschieben (Leertaste + Ziehen, Mittelklick oder ✋-Modus), damit auch viele kleine Felder nutzbar bleiben.
 - Pro Feld (Hover-Toolbar): ⧉ teilen, 🎨 Hintergrundfarbe (Palette oder freie Farbe) und Schriftgröße, ✕ löschen (Nachbarfeld rückt nach).
+- Schriftgröße, Hint-Texte und Werkzeug-Buttons skalieren automatisch mit der Kachelgröße (CSS Container Queries) – kleine Kacheln bleiben lesbar, bei Winz-Kacheln zoomen. 🎨 setzt einen relativen Schriftfaktor (75–225 % der automatischen Größe).
 - PDF-Export über die Druckansicht des Browsers (`📄 PDF Export` → „Als PDF speichern"): Zeilenumbruch-optimiert, Querformat, ohne Bedien-Elemente.
 - Automatische Speicherung im Browser (localStorage), `🗑 Neu` setzt alles zurück.
 
