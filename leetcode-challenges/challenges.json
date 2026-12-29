@@ -6259,150 +6259,134 @@
             "code": "def wortsuche(brett, woerter):\n    if not brett or not brett[0] or not woerter:\n        return []\n    wurzel = {}\n    for w in woerter:\n        knoten = wurzel\n        for z in w:\n            knoten = knoten.setdefault(z, {})\n        knoten['#'] = w\n    gefundene = []\n    zeilen, spalten = len(brett), len(brett[0])\n\n    def dfs(r, c, knoten):\n        if r < 0 or r >= zeilen or c < 0 or c >= spalten:\n            return\n        z = brett[r][c]\n        if z == '#' or z not in knoten:\n            return\n        naechster = knoten[z]\n        if '#' in naechster:\n            gefundene.append(naechster['#'])\n            del naechster['#']\n        brett[r][c] = '#'\n        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):\n            dfs(r + dr, c + dc, naechster)\n        brett[r][c] = z\n\n    for r in range(zeilen):\n        for c in range(spalten):\n            dfs(r, c, wurzel)\n    return sorted(gefundene)\n"
         }
     },
-[
-        {
-            "id": "fizzbuzz",
-            "title": "FizzBuzz",
-            "icon": "🔢",
-            "date": "2026-12-29",
-            "diff": "Leicht",
-            "tags": [
-                "Array",
-                "String",
-                "Simulation"
-            ],
-            "fn": "fizzbuzz",
-            "params": "n",
-            "sig": "def fizzbuzz(n: int) -> list[str]",
-            "desc": "Gegeben ist eine ganze Zahl <code>n</code>. Gib eine Liste mit den Zahlen <code>1</code> bis <code>n</code> als Strings zurück. Dabei wird jede Zahl, die durch 3 teilbar ist, durch <code>Fizz</code> ersetzt, jede durch 5 teilbare Zahl durch <code>Buzz</code> und jede durch 3 und 5 teilbare Zahl durch <code>FizzBuzz</code>.",
-            "examples": [
-                "fizzbuzz(5)  ->  ['1', '2', 'Fizz', '4', 'Buzz']",
-                "fizzbuzz(3)  ->  ['1', '2', 'Fizz']",
-                "fizzbuzz(15) ->  ['1', ..., '13', '14', 'FizzBuzz']"
-            ],
-            "starter": "def fizzbuzz(n):\n    # Gib die Liste der Strings zurueck\n    pass\n",
-            "tests": [
-                {
-                    "input": [
-                        5
-                    ],
-                    "expected": [
-                        "1",
-                        "2",
-                        "Fizz",
-                        "4",
-                        "Buzz"
-                    ]
-                },
-                {
-                    "input": [
-                        1
-                    ],
-                    "expected": [
-                        "1"
-                    ]
-                },
-                {
-                    "input": [
-                        3
-                    ],
-                    "expected": [
-                        "1",
-                        "2",
-                        "Fizz"
-                    ]
-                },
-                {
-                    "input": [
-                        15
-                    ],
-                    "expected": [
-                        "1",
-                        "2",
-                        "Fizz",
-                        "4",
-                        "Buzz",
-                        "Fizz",
-                        "7",
-                        "8",
-                        "Fizz",
-                        "Buzz",
-                        "11",
-                        "Fizz",
-                        "13",
-                        "14",
-                        "FizzBuzz"
-                    ]
-                },
-                {
-                    "input": [
-                        10
-                    ],
-                    "expected": [
-                        "1",
-                        "2",
-                        "Fizz",
-                        "4",
-                        "Buzz",
-                        "Fizz",
-                        "7",
-                        "8",
-                        "Fizz",
-                        "Buzz"
-                    ]
-                }
-            ],
-            "sol": {
-                "approach": "Ein einziger Durchlauf über 1 bis n mit Modulo-Prüfungen: zuerst auf Teilbarkeit durch 3 und 5 (FizzBuzz) testen, dann auf 3 (Fizz), dann auf 5 (Buzz), sonst die Zahl als String anhängen.",
-                "complexity": "Zeit O(n) · Platz O(n)",
-                "code": "def fizzbuzz(n):\n    ergebnis = []\n    for i in range(1, n + 1):\n        if i % 15 == 0:\n            ergebnis.append(\"FizzBuzz\")\n        elif i % 3 == 0:\n            ergebnis.append(\"Fizz\")\n        elif i % 5 == 0:\n            ergebnis.append(\"Buzz\")\n        else:\n            ergebnis.append(str(i))\n    return ergebnis\n"
+    {
+        "id": "fizzbuzz",
+        "title": "FizzBuzz",
+        "icon": "🔢",
+        "date": "2026-12-29",
+        "diff": "Leicht",
+        "tags": [
+            "Array",
+            "String",
+            "Simulation"
+        ],
+        "fn": "fizzbuzz",
+        "params": "n",
+        "sig": "def fizzbuzz(n: int) -> list[str]",
+        "desc": "Gegeben ist eine ganze Zahl <code>n</code>. Gib eine Liste mit den Zahlen <code>1</code> bis <code>n</code> als Strings zurück. Dabei wird jede Zahl, die durch 3 teilbar ist, durch <code>Fizz</code> ersetzt, jede durch 5 teilbare Zahl durch <code>Buzz</code> und jede durch 3 und 5 teilbare Zahl durch <code>FizzBuzz</code>.",
+        "examples": [
+            "fizzbuzz(5)  ->  ['1', '2', 'Fizz', '4', 'Buzz']",
+            "fizzbuzz(3)  ->  ['1', '2', 'Fizz']",
+            "fizzbuzz(15) ->  ['1', ..., '13', '14', 'FizzBuzz']"
+        ],
+        "starter": "def fizzbuzz(n):\n    # Gib die Liste der Strings zurueck\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    5
+                ],
+                "expected": [
+                    "1",
+                    "2",
+                    "Fizz",
+                    "4",
+                    "Buzz"
+                ]
+            },
+            {
+                "input": [
+                    1
+                ],
+                "expected": [
+                    "1"
+                ]
+            },
+            {
+                "input": [
+                    3
+                ],
+                "expected": [
+                    "1",
+                    "2",
+                    "Fizz"
+                ]
+            },
+            {
+                "input": [
+                    15
+                ],
+                "expected": [
+                    "1",
+                    "2",
+                    "Fizz",
+                    "4",
+                    "Buzz",
+                    "Fizz",
+                    "7",
+                    "8",
+                    "Fizz",
+                    "Buzz",
+                    "11",
+                    "Fizz",
+                    "13",
+                    "14",
+                    "FizzBuzz"
+                ]
+            },
+            {
+                "input": [
+                    10
+                ],
+                "expected": [
+                    "1",
+                    "2",
+                    "Fizz",
+                    "4",
+                    "Buzz",
+                    "Fizz",
+                    "7",
+                    "8",
+                    "Fizz",
+                    "Buzz"
+                ]
             }
-        },
-        {
-            "id": "intervalle-verschmelzen",
-            "title": "Intervalle verschmelzen",
-            "icon": "🔀",
-            "date": "2026-12-29",
-            "diff": "Mittel",
-            "tags": [
-                "Array",
-                "Sortierung"
-            ],
-            "fn": "merge_intervals",
-            "params": "intervals",
-            "sig": "def merge_intervals(intervals: list[list[int]]) -> list[list[int]]",
-            "desc": "Gegeben ist eine Liste von Intervallen <code>intervals</code>, jedes als <code>[start, ende]</code>. Verschmelze alle überlappenden Intervalle und gib die resultierenden Intervalle zurück, sortiert nach Startwert. Zwei Intervalle überlappen, wenn der Start des einen kleiner oder gleich dem Ende des anderen ist.",
-            "examples": [
-                "merge_intervals([[1, 3], [2, 6], [8, 10], [15, 18]])  ->  [[1, 6], [8, 10], [15, 18]]",
-                "merge_intervals([[1, 4], [4, 5]])                       ->  [[1, 5]]",
-                "merge_intervals([[1, 4], [0, 4]])                        ->  [[0, 4]]"
-            ],
-            "starter": "def merge_intervals(intervals):\n    # Gib die verschmolzenen Intervalle zurueck\n    pass\n",
-            "tests": [
-                {
-                    "input": [
-                        [
-                            [
-                                1,
-                                3
-                            ],
-                            [
-                                2,
-                                6
-                            ],
-                            [
-                                8,
-                                10
-                            ],
-                            [
-                                15,
-                                18
-                            ]
-                        ]
-                    ],
-                    "expected": [
+        ],
+        "sol": {
+            "approach": "Ein einziger Durchlauf über 1 bis n mit Modulo-Prüfungen: zuerst auf Teilbarkeit durch 3 und 5 (FizzBuzz) testen, dann auf 3 (Fizz), dann auf 5 (Buzz), sonst die Zahl als String anhängen.",
+            "complexity": "Zeit O(n) · Platz O(n)",
+            "code": "def fizzbuzz(n):\n    ergebnis = []\n    for i in range(1, n + 1):\n        if i % 15 == 0:\n            ergebnis.append(\"FizzBuzz\")\n        elif i % 3 == 0:\n            ergebnis.append(\"Fizz\")\n        elif i % 5 == 0:\n            ergebnis.append(\"Buzz\")\n        else:\n            ergebnis.append(str(i))\n    return ergebnis\n"
+        }
+    },
+    {
+        "id": "intervalle-verschmelzen",
+        "title": "Intervalle verschmelzen",
+        "icon": "🔀",
+        "date": "2026-12-29",
+        "diff": "Mittel",
+        "tags": [
+            "Array",
+            "Sortierung"
+        ],
+        "fn": "merge_intervals",
+        "params": "intervals",
+        "sig": "def merge_intervals(intervals: list[list[int]]) -> list[list[int]]",
+        "desc": "Gegeben ist eine Liste von Intervallen <code>intervals</code>, jedes als <code>[start, ende]</code>. Verschmelze alle überlappenden Intervalle und gib die resultierenden Intervalle zurück, sortiert nach Startwert. Zwei Intervalle überlappen, wenn der Start des einen kleiner oder gleich dem Ende des anderen ist.",
+        "examples": [
+            "merge_intervals([[1, 3], [2, 6], [8, 10], [15, 18]])  ->  [[1, 6], [8, 10], [15, 18]]",
+            "merge_intervals([[1, 4], [4, 5]])                       ->  [[1, 5]]",
+            "merge_intervals([[1, 4], [0, 4]])                        ->  [[0, 4]]"
+        ],
+        "starter": "def merge_intervals(intervals):\n    # Gib die verschmolzenen Intervalle zurueck\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    [
                         [
                             1,
+                            3
+                        ],
+                        [
+                            2,
                             6
                         ],
                         [
@@ -6414,91 +6398,95 @@
                             18
                         ]
                     ]
-                },
-                {
-                    "input": [
-                        [
-                            [
-                                1,
-                                4
-                            ],
-                            [
-                                4,
-                                5
-                            ]
-                        ]
+                ],
+                "expected": [
+                    [
+                        1,
+                        6
                     ],
-                    "expected": [
+                    [
+                        8,
+                        10
+                    ],
+                    [
+                        15,
+                        18
+                    ]
+                ]
+            },
+            {
+                "input": [
+                    [
                         [
                             1,
+                            4
+                        ],
+                        [
+                            4,
                             5
                         ]
                     ]
-                },
-                {
-                    "input": [
+                ],
+                "expected": [
+                    [
+                        1,
+                        5
+                    ]
+                ]
+            },
+            {
+                "input": [
+                    [
                         [
-                            [
-                                1,
-                                4
-                            ],
-                            [
-                                0,
-                                4
-                            ]
-                        ]
-                    ],
-                    "expected": [
+                            1,
+                            4
+                        ],
                         [
                             0,
                             4
                         ]
                     ]
-                },
-                {
-                    "input": [
-                        [
-                            [
-                                1,
-                                4
-                            ],
-                            [
-                                2,
-                                3
-                            ]
-                        ]
-                    ],
-                    "expected": [
+                ],
+                "expected": [
+                    [
+                        0,
+                        4
+                    ]
+                ]
+            },
+            {
+                "input": [
+                    [
                         [
                             1,
                             4
+                        ],
+                        [
+                            2,
+                            3
                         ]
                     ]
-                },
-                {
-                    "input": [
-                        []
-                    ],
-                    "expected": []
-                },
-                {
-                    "input": [
+                ],
+                "expected": [
+                    [
+                        1,
+                        4
+                    ]
+                ]
+            },
+            {
+                "input": [
+                    []
+                ],
+                "expected": []
+            },
+            {
+                "input": [
+                    [
                         [
-                            [
-                                5,
-                                6
-                            ],
-                            [
-                                1,
-                                2
-                            ],
-                            [
-                                3,
-                                4
-                            ]
-                        ]
-                    ],
-                    "expected": [
+                            5,
+                            6
+                        ],
                         [
                             1,
                             2
@@ -6506,105 +6494,115 @@
                         [
                             3,
                             4
-                        ],
-                        [
-                            5,
-                            6
                         ]
                     ]
-                }
-            ],
-            "sol": {
-                "approach": "Sortiere die Intervalle nach Startwert. Laufe einmal durch: Wenn der Start des aktuellen Intervalls kleiner oder gleich dem Ende des letzten Ergebnisintervalls ist, verlängere das Ende auf das Maximum beider Enden, sonst hänge das Intervall neu an.",
-                "complexity": "Zeit O(n log n) · Platz O(n)",
-                "code": "def merge_intervals(intervals):\n    if not intervals:\n        return []\n    sortiert = sorted(intervals, key=lambda x: x[0])\n    ergebnis = [list(sortiert[0])]\n    for start, ende in sortiert[1:]:\n        if start <= ergebnis[-1][1]:\n            ergebnis[-1][1] = max(ergebnis[-1][1], ende)\n        else:\n            ergebnis.append([start, ende])\n    return ergebnis\n"
+                ],
+                "expected": [
+                    [
+                        1,
+                        2
+                    ],
+                    [
+                        3,
+                        4
+                    ],
+                    [
+                        5,
+                        6
+                    ]
+                ]
             }
-        },
-        {
-            "id": "ballons-platzen",
-            "title": "Ballons zerplatzen",
-            "icon": "🎈",
-            "date": "2026-12-29",
-            "diff": "Schwer",
-            "tags": [
-                "Array",
-                "Dynamic Programming"
-            ],
-            "fn": "max_coins",
-            "params": "nums",
-            "sig": "def max_coins(nums: list[int]) -> int",
-            "desc": "Gegeben ist ein Array <code>nums</code> positiver Zahlen, die Ballons darstellen. Wenn du Ballon <code>i</code> zerplatzt, bekommst du <code>nums[left] * nums[i] * nums[right]</code> Punkte, wobei <code>left</code> und <code>right</code> die dann benachbarten Ballons sind (virtuell 1 außerhalb des Arrays). Gib die maximale Gesamtpunktzahl zurück, die erreichbar ist, wenn du alle Ballons zerplatzt.",
-            "examples": [
-                "max_coins([3, 1, 5, 8])  ->  167",
-                "max_coins([1, 5])        ->  10",
-                "max_coins([7])           ->  7"
-            ],
-            "starter": "def max_coins(nums):\n    # Gib die maximale Punktzahl zurueck\n    pass\n",
-            "tests": [
-                {
-                    "input": [
-                        [
-                            3,
-                            1,
-                            5,
-                            8
-                        ]
-                    ],
-                    "expected": 167
-                },
-                {
-                    "input": [
-                        [
-                            1,
-                            5
-                        ]
-                    ],
-                    "expected": 10
-                },
-                {
-                    "input": [
-                        []
-                    ],
-                    "expected": 0
-                },
-                {
-                    "input": [
-                        [
-                            7
-                        ]
-                    ],
-                    "expected": 7
-                },
-                {
-                    "input": [
-                        [
-                            2,
-                            4,
-                            3,
-                            5
-                        ]
-                    ],
-                    "expected": 115
-                },
-                {
-                    "input": [
-                        [
-                            9,
-                            76,
-                            64,
-                            21,
-                            97,
-                            60
-                        ]
-                    ],
-                    "expected": 1086136
-                }
-            ],
-            "sol": {
-                "approach": "Intervall-DP mit Padding: Umschließe das Array mit virtuellen 1ern. dp[l][r] ist die maximale Punktzahl für den offenen Bereich zwischen l und r. Für jedes als letztes zerplatzte Ballon k in (l, r) gilt dp[l][r] = dp[l][k] + nums[l] * nums[k] * nums[r] + dp[k][r]. Die Tabelle füllt sich von kurzen zu langen Intervallen.",
-                "complexity": "Zeit O(n³) · Platz O(n²)",
-                "code": "def max_coins(nums):\n    ballons = [1] + [n for n in nums if n > 0] + [1]\n    m = len(ballons)\n    dp = [[0] * m for _ in range(m)]\n    for laenge in range(2, m):\n        for links in range(0, m - laenge):\n            rechts = links + laenge\n            for letzter in range(links + 1, rechts):\n                punkte = (\n                    dp[links][letzter]\n                    + ballons[links] * ballons[letzter] * ballons[rechts]\n                    + dp[letzter][rechts]\n                )\n                if punkte > dp[links][rechts]:\n                    dp[links][rechts] = punkte\n    return dp[0][m - 1]\n"
-            }
+        ],
+        "sol": {
+            "approach": "Sortiere die Intervalle nach Startwert. Laufe einmal durch: Wenn der Start des aktuellen Intervalls kleiner oder gleich dem Ende des letzten Ergebnisintervalls ist, verlängere das Ende auf das Maximum beider Enden, sonst hänge das Intervall neu an.",
+            "complexity": "Zeit O(n log n) · Platz O(n)",
+            "code": "def merge_intervals(intervals):\n    if not intervals:\n        return []\n    sortiert = sorted(intervals, key=lambda x: x[0])\n    ergebnis = [list(sortiert[0])]\n    for start, ende in sortiert[1:]:\n        if start <= ergebnis[-1][1]:\n            ergebnis[-1][1] = max(ergebnis[-1][1], ende)\n        else:\n            ergebnis.append([start, ende])\n    return ergebnis\n"
         }
-    ]
+    },
+    {
+        "id": "ballons-platzen",
+        "title": "Ballons zerplatzen",
+        "icon": "🎈",
+        "date": "2026-12-29",
+        "diff": "Schwer",
+        "tags": [
+            "Array",
+            "Dynamic Programming"
+        ],
+        "fn": "max_coins",
+        "params": "nums",
+        "sig": "def max_coins(nums: list[int]) -> int",
+        "desc": "Gegeben ist ein Array <code>nums</code> positiver Zahlen, die Ballons darstellen. Wenn du Ballon <code>i</code> zerplatzt, bekommst du <code>nums[left] * nums[i] * nums[right]</code> Punkte, wobei <code>left</code> und <code>right</code> die dann benachbarten Ballons sind (virtuell 1 außerhalb des Arrays). Gib die maximale Gesamtpunktzahl zurück, die erreichbar ist, wenn du alle Ballons zerplatzt.",
+        "examples": [
+            "max_coins([3, 1, 5, 8])  ->  167",
+            "max_coins([1, 5])        ->  10",
+            "max_coins([7])           ->  7"
+        ],
+        "starter": "def max_coins(nums):\n    # Gib die maximale Punktzahl zurueck\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    [
+                        3,
+                        1,
+                        5,
+                        8
+                    ]
+                ],
+                "expected": 167
+            },
+            {
+                "input": [
+                    [
+                        1,
+                        5
+                    ]
+                ],
+                "expected": 10
+            },
+            {
+                "input": [
+                    []
+                ],
+                "expected": 0
+            },
+            {
+                "input": [
+                    [
+                        7
+                    ]
+                ],
+                "expected": 7
+            },
+            {
+                "input": [
+                    [
+                        2,
+                        4,
+                        3,
+                        5
+                    ]
+                ],
+                "expected": 115
+            },
+            {
+                "input": [
+                    [
+                        9,
+                        76,
+                        64,
+                        21,
+                        97,
+                        60
+                    ]
+                ],
+                "expected": 1086136
+            }
+        ],
+        "sol": {
+            "approach": "Intervall-DP mit Padding: Umschließe das Array mit virtuellen 1ern. dp[l][r] ist die maximale Punktzahl für den offenen Bereich zwischen l und r. Für jedes als letztes zerplatzte Ballon k in (l, r) gilt dp[l][r] = dp[l][k] + nums[l] * nums[k] * nums[r] + dp[k][r]. Die Tabelle füllt sich von kurzen zu langen Intervallen.",
+            "complexity": "Zeit O(n³) · Platz O(n²)",
+            "code": "def max_coins(nums):\n    ballons = [1] + [n for n in nums if n > 0] + [1]\n    m = len(ballons)\n    dp = [[0] * m for _ in range(m)]\n    for laenge in range(2, m):\n        for links in range(0, m - laenge):\n            rechts = links + laenge\n            for letzter in range(links + 1, rechts):\n                punkte = (\n                    dp[links][letzter]\n                    + ballons[links] * ballons[letzter] * ballons[rechts]\n                    + dp[letzter][rechts]\n                )\n                if punkte > dp[links][rechts]:\n                    dp[links][rechts] = punkte\n    return dp[0][m - 1]\n"
+        }
+    }
 ]
