@@ -6604,5 +6604,472 @@
             "complexity": "Zeit O(n³) · Platz O(n²)",
             "code": "def max_coins(nums):\n    ballons = [1] + [n for n in nums if n > 0] + [1]\n    m = len(ballons)\n    dp = [[0] * m for _ in range(m)]\n    for laenge in range(2, m):\n        for links in range(0, m - laenge):\n            rechts = links + laenge\n            for letzter in range(links + 1, rechts):\n                punkte = (\n                    dp[links][letzter]\n                    + ballons[links] * ballons[letzter] * ballons[rechts]\n                    + dp[letzter][rechts]\n                )\n                if punkte > dp[links][rechts]:\n                    dp[links][rechts] = punkte\n    return dp[0][m - 1]\n"
         }
+    },
+    {
+        "id": "zahl-umkehren",
+        "title": "Zahl umkehren",
+        "icon": "🔄",
+        "date": "2026-12-30",
+        "diff": "Leicht",
+        "tags": [
+            "Mathematik",
+            "Zahlen"
+        ],
+        "fn": "zahl_umkehren",
+        "params": "x",
+        "sig": "def zahl_umkehren(x: int) -> int",
+        "desc": "Gegeben ist eine 32-Bit-Ganzzahl <code>x</code>. Kehre die Reihenfolge ihrer Ziffern um und gib das Ergebnis zurück. Das Vorzeichen bleibt dabei erhalten. Verlässt der umgekehrte Wert den 32-Bit-Bereich (kleiner als -2<sup>31</sup> oder größer als 2<sup>31</sup> - 1), gib <code>0</code> zurück.",
+        "examples": [
+            "zahl_umkehren(123)   ->  321",
+            "zahl_umkehren(-123)  ->  -321",
+            "zahl_umkehren(120)   ->  21"
+        ],
+        "starter": "def zahl_umkehren(x):\n    # Gib die umgekehrte Zahl zurueck\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    123
+                ],
+                "expected": 321
+            },
+            {
+                "input": [
+                    -123
+                ],
+                "expected": -321
+            },
+            {
+                "input": [
+                    120
+                ],
+                "expected": 21
+            },
+            {
+                "input": [
+                    1534236469
+                ],
+                "expected": 0
+            },
+            {
+                "input": [
+                    0
+                ],
+                "expected": 0
+            },
+            {
+                "input": [
+                    -1563847412
+                ],
+                "expected": 0
+            }
+        ],
+        "sol": {
+            "approach": "Ziffer für Ziffer abtragen: Bei jedem Schritt wird umgekehrt = umgekehrt * 10 + letzte Ziffer und x // 10 gesetzt. Das Vorzeichen wird vorher abgespalten und am Ende wieder angehängt. Danach prüfen, ob das Ergebnis im 32-Bit-Bereich liegt, sonst 0. String-Umkehr mit Slicing wäre kürzer, aber die Ziffern-Schleife vermeidet BigInt-Overflow-Probleme in anderen Sprachen und ist genauso linear.",
+            "complexity": "Zeit O(log₁₀ n) · Platz O(1)",
+            "code": "def zahl_umkehren(x):\n    grenze = 2**31 - 1\n    negativ = x < 0\n    x = abs(x)\n    umgekehrt = 0\n    while x:\n        umgekehrt = umgekehrt * 10 + x % 10\n        x //= 10\n    umgekehrt = -umgekehrt if negativ else umgekehrt\n    if umgekehrt < -2**31 or umgekehrt > grenze:\n        return 0\n    return umgekehrt\n"
+        }
+    },
+    {
+        "id": "bild-rotieren",
+        "title": "Bild rotieren",
+        "icon": "🖼️",
+        "date": "2026-12-30",
+        "diff": "Mittel",
+        "tags": [
+            "Matrix",
+            "In-Place"
+        ],
+        "fn": "bild_rotieren",
+        "params": "matrix",
+        "sig": "def bild_rotieren(matrix: list[list[int]]) -> list[list[int]]",
+        "desc": "Gegeben ist eine n×n-Matrix <code>matrix</code>, die ein Bild darstellt. Rotiere das Bild um 90 Grad im Uhrzeigersinn und gib die rotierte Matrix zurück. Die Rotation soll möglichst inplace geschehen (zusätzlicher Speicher nur O(1)). Tipp: Erst die Matrix transponieren, dann jede Zeile spiegeln.",
+        "examples": [
+            "bild_rotieren([[1, 2, 3], [4, 5, 6], [7, 8, 9]])  ->  [[7, 4, 1], [8, 5, 2], [9, 6, 3]]",
+            "bild_rotieren([[1, 2], [3, 4]])                   ->  [[3, 1], [4, 2]]",
+            "bild_rotieren([[5]])                              ->  [[5]]"
+        ],
+        "starter": "def bild_rotieren(matrix):\n    # Rotiere um 90 Grad im Uhrzeigersinn\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    [
+                        [
+                            1,
+                            2,
+                            3
+                        ],
+                        [
+                            4,
+                            5,
+                            6
+                        ],
+                        [
+                            7,
+                            8,
+                            9
+                        ]
+                    ]
+                ],
+                "expected": [
+                    [
+                        7,
+                        4,
+                        1
+                    ],
+                    [
+                        8,
+                        5,
+                        2
+                    ],
+                    [
+                        9,
+                        6,
+                        3
+                    ]
+                ]
+            },
+            {
+                "input": [
+                    [
+                        [
+                            1,
+                            2
+                        ],
+                        [
+                            3,
+                            4
+                        ]
+                    ]
+                ],
+                "expected": [
+                    [
+                        3,
+                        1
+                    ],
+                    [
+                        4,
+                        2
+                    ]
+                ]
+            },
+            {
+                "input": [
+                    [
+                        [
+                            5
+                        ]
+                    ]
+                ],
+                "expected": [
+                    [
+                        5
+                    ]
+                ]
+            },
+            {
+                "input": [
+                    [
+                        [
+                            1,
+                            2,
+                            3,
+                            4
+                        ],
+                        [
+                            5,
+                            6,
+                            7,
+                            8
+                        ],
+                        [
+                            9,
+                            10,
+                            11,
+                            12
+                        ],
+                        [
+                            13,
+                            14,
+                            15,
+                            16
+                        ]
+                    ]
+                ],
+                "expected": [
+                    [
+                        13,
+                        9,
+                        5,
+                        1
+                    ],
+                    [
+                        14,
+                        10,
+                        6,
+                        2
+                    ],
+                    [
+                        15,
+                        11,
+                        7,
+                        3
+                    ],
+                    [
+                        16,
+                        12,
+                        8,
+                        4
+                    ]
+                ]
+            },
+            {
+                "input": [
+                    [
+                        [
+                            7,
+                            8,
+                            9
+                        ],
+                        [
+                            4,
+                            5,
+                            6
+                        ],
+                        [
+                            1,
+                            2,
+                            3
+                        ]
+                    ]
+                ],
+                "expected": [
+                    [
+                        1,
+                        4,
+                        7
+                    ],
+                    [
+                        2,
+                        5,
+                        8
+                    ],
+                    [
+                        3,
+                        6,
+                        9
+                    ]
+                ]
+            }
+        ],
+        "sol": {
+            "approach": "Zwei Schritte: Erst transponieren (matrix[i][j] mit matrix[j][i] tauschen, nur oberes Dreieck), dann jede Zeile spiegeln (reverse). Genau das ergibt eine 90-Grad-Rotation im Uhrzeigersinn, komplett inplace ohne neue Matrix.",
+            "complexity": "Zeit O(n²) · Platz O(1)",
+            "code": "def bild_rotieren(matrix):\n    n = len(matrix)\n    for i in range(n):\n        for j in range(i + 1, n):\n            matrix[i][j], matrix[j][i] = matrix[j][i], matrix[i][j]\n    for zeile in matrix:\n        zeile.reverse()\n    return matrix\n"
+        }
+    },
+    {
+        "id": "skyline",
+        "title": "Skyline zeichnen",
+        "icon": "🏙️",
+        "date": "2026-12-30",
+        "diff": "Schwer",
+        "tags": [
+            "Heap",
+            "Sweep-Line",
+            "Geometrie"
+        ],
+        "fn": "skyline",
+        "params": "buildings",
+        "sig": "def skyline(buildings: list[list[int]]) -> list[list[int]]",
+        "desc": "Gegeben ist eine Liste <code>buildings</code> von Gebäuden, jedes als <code>[links, rechts, hoehe]</code>. Die Silhouette aller Gebäude heißt Skyline. Gib die Liste der Schlüsselpunkte <code>[x, y]</code> zurück, die die Skyline von links nach rechts beschreibt: der erste Wert ist die x-Koordinate, der zweite die Höhe ab dort. Aufeinanderfolgende Punkte gleicher Höhe sind zu entfernen, und die Skyline endet mit <code>[x, 0]</code> am rechten Rand des letzten Gebäudes.",
+        "examples": [
+            "skyline([[2, 9, 10], [3, 7, 15], [5, 12, 12]])  ->  [[2, 10], [3, 15], [7, 12], [12, 0]]",
+            "skyline([[0, 2, 3], [2, 5, 3]])                 ->  [[0, 3], [5, 0]]",
+            "skyline([[1, 4, 5], [2, 3, 4]])                 ->  [[1, 5], [4, 0]]"
+        ],
+        "starter": "def skyline(buildings):\n    # Gib die Schluesselpunkte [x, y] zurueck\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    [
+                        [
+                            2,
+                            9,
+                            10
+                        ],
+                        [
+                            3,
+                            7,
+                            15
+                        ],
+                        [
+                            5,
+                            12,
+                            12
+                        ],
+                        [
+                            15,
+                            20,
+                            10
+                        ],
+                        [
+                            19,
+                            24,
+                            8
+                        ]
+                    ]
+                ],
+                "expected": [
+                    [
+                        2,
+                        10
+                    ],
+                    [
+                        3,
+                        15
+                    ],
+                    [
+                        7,
+                        12
+                    ],
+                    [
+                        12,
+                        0
+                    ],
+                    [
+                        15,
+                        10
+                    ],
+                    [
+                        20,
+                        8
+                    ],
+                    [
+                        24,
+                        0
+                    ]
+                ]
+            },
+            {
+                "input": [
+                    [
+                        [
+                            0,
+                            2,
+                            3
+                        ],
+                        [
+                            2,
+                            5,
+                            3
+                        ]
+                    ]
+                ],
+                "expected": [
+                    [
+                        0,
+                        3
+                    ],
+                    [
+                        5,
+                        0
+                    ]
+                ]
+            },
+            {
+                "input": [
+                    [
+                        [
+                            1,
+                            4,
+                            5
+                        ],
+                        [
+                            2,
+                            3,
+                            4
+                        ]
+                    ]
+                ],
+                "expected": [
+                    [
+                        1,
+                        5
+                    ],
+                    [
+                        4,
+                        0
+                    ]
+                ]
+            },
+            {
+                "input": [
+                    []
+                ],
+                "expected": []
+            },
+            {
+                "input": [
+                    [
+                        [
+                            1,
+                            2,
+                            1
+                        ],
+                        [
+                            1,
+                            2,
+                            2
+                        ],
+                        [
+                            1,
+                            2,
+                            3
+                        ]
+                    ]
+                ],
+                "expected": [
+                    [
+                        1,
+                        3
+                    ],
+                    [
+                        2,
+                        0
+                    ]
+                ]
+            },
+            {
+                "input": [
+                    [
+                        [
+                            3,
+                            10,
+                            3
+                        ],
+                        [
+                            3,
+                            10,
+                            7
+                        ]
+                    ]
+                ],
+                "expected": [
+                    [
+                        3,
+                        7
+                    ],
+                    [
+                        10,
+                        0
+                    ]
+                ]
+            }
+        ],
+        "sol": {
+            "approach": "Sweep-Line mit Max-Heap: Jedes Gebäude erzeugt zwei Ereignisse, Start (x, -hoehe, rechts) und Ende (x, 0, 0). Negative Höhe, damit bei gleichem x der höhere Start vor dem tieferen Ende gewinnt. Ereignisse sortieren, dann von links nach rechts abarbeiten: Abgelaufene Gebäude (rechts-Kante <= x) aus dem Heap poppen, aktive Gebäude in den Heap legen, aktuelle Max-Höhe bestimmen. Nur wenn sie sich ändert, wird ein Schlüsselpunkt ausgegeben. Ein Boden-Eintrag (0, unendlich) hält den Heap nie leer.",
+            "complexity": "Zeit O(n log n) · Platz O(n)",
+            "code": "import heapq\n\ndef skyline(buildings):\n    ereignisse = []\n    for links, rechts, hoehe in buildings:\n        ereignisse.append((links, -hoehe, rechts))\n        ereignisse.append((rechts, 0, 0))\n    ereignisse.sort()\n    ergebnis = []\n    hoehen = [(0, 2**31 + 1)]\n    for x, neg_h, r in ereignisse:\n        while hoehen[0][1] <= x:\n            heapq.heappop(hoehen)\n        if neg_h:\n            heapq.heappush(hoehen, (neg_h, r))\n        aktuelle_h = -hoehen[0][0]\n        if not ergebnis or ergebnis[-1][1] != aktuelle_h:\n            ergebnis.append([x, aktuelle_h])\n    return ergebnis\n"
+        }
     }
 ]
