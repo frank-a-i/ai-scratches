@@ -8128,4 +8128,281 @@
             "code": "def sudoku_loesen(brett):\n    brett = [zeile[:] for zeile in brett]\n    zeilen = [set() for _ in range(9)]\n    spalten = [set() for _ in range(9)]\n    boxen = [set() for _ in range(9)]\n    leer = []\n    for r in range(9):\n        for c in range(9):\n            v = brett[r][c]\n            if v == 0:\n                leer.append((r, c))\n            else:\n                zeilen[r].add(v); spalten[c].add(v); boxen[r // 3 * 3 + c // 3].add(v)\n    def loese(i):\n        if i == len(leer):\n            return True\n        r, c = leer[i]\n        b = r // 3 * 3 + c // 3\n        for v in range(1, 10):\n            if v not in zeilen[r] and v not in spalten[c] and v not in boxen[b]:\n                zeilen[r].add(v); spalten[c].add(v); boxen[b].add(v)\n                brett[r][c] = v\n                if loese(i + 1):\n                    return True\n                zeilen[r].remove(v); spalten[c].remove(v); boxen[b].remove(v)\n                brett[r][c] = 0\n        return False\n    loese(0)\n    return brett\n"
         }
     }
+,
+    {
+        "id": "erstes-eindeutiges-zeichen",
+        "title": "Erstes einzigartiges Zeichen",
+        "icon": "🔤",
+        "date": "2026-01-01",
+        "diff": "Leicht",
+        "tags": [
+            "String",
+            "Hash-Map"
+        ],
+        "fn": "erstes_eindeutiges_zeichen",
+        "params": "s",
+        "sig": "def erstes_eindeutiges_zeichen(s: str) -> int",
+        "desc": "Gegeben ist ein String <code>s</code>. Gib den Index des ersten Zeichens zurück, das genau einmal in <code>s</code> vorkommt. Wenn es kein solches Zeichen gibt, gib <code>-1</code> zurück.",
+        "examples": [
+            "erstes_eindeutiges_zeichen(\"leetcode\")       ->  0",
+            "erstes_eindeutiges_zeichen(\"liebesleetcode\") ->  1",
+            "erstes_eindeutiges_zeichen(\"aabbcc\")         ->  -1"
+        ],
+        "starter": "def erstes_eindeutiges_zeichen(s):\n    # Gib den Index des ersten einmaligen Zeichens zurück, sonst -1\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    "leetcode"
+                ],
+                "expected": 0
+            },
+            {
+                "input": [
+                    "liebesleetcode"
+                ],
+                "expected": 1
+            },
+            {
+                "input": [
+                    "aabbcc"
+                ],
+                "expected": -1
+            },
+            {
+                "input": [
+                    "x"
+                ],
+                "expected": 0
+            },
+            {
+                "input": [
+                    "aabbc"
+                ],
+                "expected": 4
+            },
+            {
+                "input": [
+                    "aabb"
+                ],
+                "expected": -1
+            }
+        ],
+        "sol": {
+            "approach": "Zwei Durchgänge: Zuerst in einer Hash-Map zählen, wie oft jedes Zeichen vorkommt. Dann den String ein zweites Mal von links durchlaufen und den Index des ersten Zeichens mit Häufigkeit 1 zurückgeben. Kommt kein einmaliges Zeichen vor, ist das Ergebnis -1.",
+            "complexity": "Zeit O(n) · Platz O(k) (k = Alphabetgröße)",
+            "code": "def erstes_eindeutiges_zeichen(s):\n    from collections import Counter\n    anzahl = Counter(s)\n    for i, zeichen in enumerate(s):\n        if anzahl[zeichen] == 1:\n            return i\n    return -1\n"
+        }
+    },
+    {
+        "id": "asteroiden-kollision",
+        "title": "Asteroiden-Kollision",
+        "icon": "☄️",
+        "date": "2026-01-01",
+        "diff": "Mittel",
+        "tags": [
+            "Stack",
+            "Array",
+            "Simulation"
+        ],
+        "fn": "asteroiden_kollision",
+        "params": "asteroiden",
+        "sig": "def asteroiden_kollision(asteroiden: list[int]) -> list[int]",
+        "desc": "Gegeben ist ein Array <code>asteroiden</code> ganzer Zahlen. Der Betrag ist die Größe des Asteroiden, das Vorzeichen die Richtung: positiv bedeutet nach rechts, negativ nach links. Alle Asteroiden bewegen sich mit derselben Geschwindigkeit. Kollidieren zwei Asteroiden, zerbricht der kleinere; bei gleicher Größe zerbrechen beide. Asteroiden, die sich nicht begegnen, kollidieren nie. Gib den Zustand nach allen Kollisionen als Liste zurück.",
+        "examples": [
+            "asteroiden_kollision([5, 10, -5]) ->  [5, 10]",
+            "asteroiden_kollision([8, -8])     ->  []",
+            "asteroiden_kollision([10, 2, -5]) ->  [10]"
+        ],
+        "starter": "def asteroiden_kollision(asteroiden):\n    # Gib die überlebenden Asteroiden als Liste zurück\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    [
+                        5,
+                        10,
+                        -5
+                    ]
+                ],
+                "expected": [
+                    5,
+                    10
+                ]
+            },
+            {
+                "input": [
+                    [
+                        8,
+                        -8
+                    ]
+                ],
+                "expected": []
+            },
+            {
+                "input": [
+                    [
+                        10,
+                        2,
+                        -5
+                    ]
+                ],
+                "expected": [
+                    10
+                ]
+            },
+            {
+                "input": [
+                    [
+                        -2,
+                        -1,
+                        1,
+                        2
+                    ]
+                ],
+                "expected": [
+                    -2,
+                    -1,
+                    1,
+                    2
+                ]
+            },
+            {
+                "input": [
+                    [
+                        1,
+                        -1,
+                        1,
+                        -1
+                    ]
+                ],
+                "expected": []
+            },
+            {
+                "input": [
+                    [
+                        -5,
+                        10,
+                        3,
+                        -4,
+                        2
+                    ]
+                ],
+                "expected": [
+                    -5,
+                    10,
+                    2
+                ]
+            }
+        ],
+        "sol": {
+            "approach": "Stapel-Simulation: Asteroiden der Reihe nach abarbeiten. Ein neuer negativer Asteroid kollidiert nur mit positiven am Stapelrand: Der kleinere zerbricht, bei gleicher Größe beide. Ein negativer Asteroid räumt so lange positive vom Stapel, bis er selbst zerbricht oder übrig bleibt. Positive Asteroiden und negative ohne Gegner landen einfach auf dem Stapel.",
+            "complexity": "Zeit O(n) · Platz O(n)",
+            "code": "def asteroiden_kollision(asteroiden):\n    stapel = []\n    for a in asteroiden:\n        zerbrochen = False\n        while stapel and a < 0 and stapel[-1] > 0:\n            if stapel[-1] > -a:\n                zerbrochen = True\n                break\n            elif stapel[-1] == -a:\n                stapel.pop()\n                zerbrochen = True\n                break\n            else:\n                stapel.pop()\n        if not zerbrochen:\n            stapel.append(a)\n    return stapel\n"
+        }
+    },
+    {
+        "id": "bonbon-verteilung",
+        "title": "Bonbon-Verteilung",
+        "icon": "🍬",
+        "date": "2026-01-01",
+        "diff": "Schwer",
+        "tags": [
+            "Array",
+            "Greedy"
+        ],
+        "fn": "bonbon_verteilen",
+        "params": "bewertungen",
+        "sig": "def bonbon_verteilen(bewertungen: list[int]) -> int",
+        "desc": "<code>n</code> Kinder stehen in einer Reihe, jedes Kind <code>i</code> hat eine Bewertung <code>bewertungen[i]</code>. Jedes Kind bekommt mindestens ein Bonbon. Ein Kind mit einer höheren Bewertung als sein direkter Nachbar muss mehr Bonbons bekommen als dieser Nachbar. (Bei gleicher Bewertung gibt es keine Bedingung.) Gib die minimale Gesamtzahl an Bonbons zurück, die verteilt werden muss.",
+        "examples": [
+            "bonbon_verteilen([1, 0, 2])   ->  5",
+            "bonbon_verteilen([1, 2, 2])   ->  4",
+            "bonbon_verteilen([1, 2, 87, 87, 87, 2, 1])  ->  13"
+        ],
+        "starter": "def bonbon_verteilen(bewertungen):\n    # Gib die minimale Gesamtzahl an Bonbons zurück\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    [
+                        1,
+                        0,
+                        2
+                    ]
+                ],
+                "expected": 5
+            },
+            {
+                "input": [
+                    [
+                        1,
+                        2,
+                        2
+                    ]
+                ],
+                "expected": 4
+            },
+            {
+                "input": [
+                    [
+                        1,
+                        3,
+                        2,
+                        2,
+                        1
+                    ]
+                ],
+                "expected": 7
+            },
+            {
+                "input": [
+                    [
+                        5
+                    ]
+                ],
+                "expected": 1
+            },
+            {
+                "input": [
+                    [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5
+                    ]
+                ],
+                "expected": 15
+            },
+            {
+                "input": [
+                    [
+                        5,
+                        4,
+                        3,
+                        2,
+                        1
+                    ]
+                ],
+                "expected": 15
+            },
+            {
+                "input": [
+                    [
+                        1,
+                        2,
+                        87,
+                        87,
+                        87,
+                        2,
+                        1
+                    ]
+                ],
+                "expected": 13
+            }
+        ],
+        "sol": {
+            "approach": "Zwei Durchgänge (Greedy): Zuerst jedes Kind auf 1 Bonbon setzen und von links nach rechts jedes Kind mit höherer Bewertung als der linke Nachbar einen Bonbon mehr geben. Danach von rechts nach links jedes Kind mit höherer Bewertung als der rechte Nachbar auf mindestens einen Bonbon mehr als dieser setzen (Maximum nehmen). Die Summe ist die minimale Verteilung.",
+            "complexity": "Zeit O(n) · Platz O(n)",
+            "code": "def bonbon_verteilen(bewertungen):\n    n = len(bewertungen)\n    bonbons = [1] * n\n    for i in range(1, n):\n        if bewertungen[i] > bewertungen[i - 1]:\n            bonbons[i] = bonbons[i - 1] + 1\n    for i in range(n - 2, -1, -1):\n        if bewertungen[i] > bewertungen[i + 1]:\n            bonbons[i] = max(bonbons[i], bonbons[i + 1] + 1)\n    return sum(bonbons)\n"
+        }
+    }
 ]
