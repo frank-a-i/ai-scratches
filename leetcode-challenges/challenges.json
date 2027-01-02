@@ -8127,8 +8127,7 @@
             "complexity": "Zeit O(9^m) im Worst Case (m = leere Felder, praktisch durch Pruning viel schneller) · Platz O(1) zusaetzlich",
             "code": "def sudoku_loesen(brett):\n    brett = [zeile[:] for zeile in brett]\n    zeilen = [set() for _ in range(9)]\n    spalten = [set() for _ in range(9)]\n    boxen = [set() for _ in range(9)]\n    leer = []\n    for r in range(9):\n        for c in range(9):\n            v = brett[r][c]\n            if v == 0:\n                leer.append((r, c))\n            else:\n                zeilen[r].add(v); spalten[c].add(v); boxen[r // 3 * 3 + c // 3].add(v)\n    def loese(i):\n        if i == len(leer):\n            return True\n        r, c = leer[i]\n        b = r // 3 * 3 + c // 3\n        for v in range(1, 10):\n            if v not in zeilen[r] and v not in spalten[c] and v not in boxen[b]:\n                zeilen[r].add(v); spalten[c].add(v); boxen[b].add(v)\n                brett[r][c] = v\n                if loese(i + 1):\n                    return True\n                zeilen[r].remove(v); spalten[c].remove(v); boxen[b].remove(v)\n                brett[r][c] = 0\n        return False\n    loese(0)\n    return brett\n"
         }
-    }
-,
+    },
     {
         "id": "erstes-eindeutiges-zeichen",
         "title": "Erstes einzigartiges Zeichen",
@@ -8403,6 +8402,378 @@
             "approach": "Zwei Durchgänge (Greedy): Zuerst jedes Kind auf 1 Bonbon setzen und von links nach rechts jedes Kind mit höherer Bewertung als der linke Nachbar einen Bonbon mehr geben. Danach von rechts nach links jedes Kind mit höherer Bewertung als der rechte Nachbar auf mindestens einen Bonbon mehr als dieser setzen (Maximum nehmen). Die Summe ist die minimale Verteilung.",
             "complexity": "Zeit O(n) · Platz O(n)",
             "code": "def bonbon_verteilen(bewertungen):\n    n = len(bewertungen)\n    bonbons = [1] * n\n    for i in range(1, n):\n        if bewertungen[i] > bewertungen[i - 1]:\n            bonbons[i] = bonbons[i - 1] + 1\n    for i in range(n - 2, -1, -1):\n        if bewertungen[i] > bewertungen[i + 1]:\n            bonbons[i] = max(bonbons[i], bonbons[i + 1] + 1)\n    return sum(bonbons)\n"
+        }
+    },
+    {
+        "id": "verschiebe-nullen",
+        "title": "Nullen ans Ende",
+        "icon": "0️⃣",
+        "date": "2027-01-02",
+        "diff": "Leicht",
+        "tags": [
+            "Array",
+            "Zwei-Zeiger"
+        ],
+        "fn": "verschiebe_nullen",
+        "params": "nums",
+        "sig": "def verschiebe_nullen(nums: list[int]) -> list[int]",
+        "desc": "Gegeben ist ein Array ganzer Zahlen <code>nums</code>. Bringe alle Nullen an das Ende des Arrays, ohne die relative Reihenfolge der Nicht-Null-Elemente zu ändern. Gib das veränderte Array zurück. Es darf in-place geschehen, aber ein Hilfsarray ist bei diesem Ansatz nicht nötig.",
+        "examples": [
+            "verschiebe_nullen([0, 1, 0, 3, 12])  ->  [1, 3, 12, 0, 0]",
+            "verschiebe_nullen([4, 0, 5, 0, 0, 6]) ->  [4, 5, 6, 0, 0, 0]",
+            "verschiebe_nullen([1, 2, 3])          ->  [1, 2, 3]"
+        ],
+        "starter": "def verschiebe_nullen(nums):\n    # Gib das Array mit allen Nullen am Ende zurück\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    [
+                        0,
+                        1,
+                        0,
+                        3,
+                        12
+                    ]
+                ],
+                "expected": [
+                    1,
+                    3,
+                    12,
+                    0,
+                    0
+                ]
+            },
+            {
+                "input": [
+                    [
+                        0
+                    ]
+                ],
+                "expected": [
+                    0
+                ]
+            },
+            {
+                "input": [
+                    [
+                        1,
+                        2,
+                        3
+                    ]
+                ],
+                "expected": [
+                    1,
+                    2,
+                    3
+                ]
+            },
+            {
+                "input": [
+                    []
+                ],
+                "expected": []
+            },
+            {
+                "input": [
+                    [
+                        0,
+                        0,
+                        0
+                    ]
+                ],
+                "expected": [
+                    0,
+                    0,
+                    0
+                ]
+            },
+            {
+                "input": [
+                    [
+                        4,
+                        0,
+                        5,
+                        0,
+                        0,
+                        6
+                    ]
+                ],
+                "expected": [
+                    4,
+                    5,
+                    6,
+                    0,
+                    0,
+                    0
+                ]
+            },
+            {
+                "input": [
+                    [
+                        0,
+                        -1,
+                        0,
+                        -3,
+                        0
+                    ]
+                ],
+                "expected": [
+                    -1,
+                    -3,
+                    0,
+                    0,
+                    0
+                ]
+            }
+        ],
+        "sol": {
+            "approach": "Zwei-Zeiger: Ein Schreibindex sammelt alle Nicht-Nullen in ihrer ursprünglichen Reihenfolge, während der Leseindex einmal über das Array läuft. Jede Nicht-Null wird mit der aktuellen Position des Schreibindex getauscht (Swap mit der dort stehenden Null), danach rückt der Schreibindex weiter. Die Nullen sammeln sich dadurch automatisch am Ende, alles läuft in-place ohne Hilfsarray.",
+            "complexity": "Zeit O(n) · Platz O(1)",
+            "code": "def verschiebe_nullen(nums):\n    pos = 0\n    for i in range(len(nums)):\n        if nums[i] != 0:\n            nums[pos], nums[i] = nums[i], nums[pos]\n            pos += 1\n    return nums\n"
+        }
+    },
+    {
+        "id": "haeufigste-k-elemente",
+        "title": "Die K häufigsten Elemente",
+        "icon": "📊",
+        "date": "2027-01-02",
+        "diff": "Mittel",
+        "tags": [
+            "Hash-Map",
+            "Bucket-Sort",
+            "Sortierung"
+        ],
+        "fn": "haeufigste_k_elemente",
+        "params": "nums, k",
+        "sig": "def haeufigste_k_elemente(nums: list[int], k: int) -> list[int]",
+        "desc": "Gegeben ist ein Array ganzer Zahlen <code>nums</code> und eine Zahl <code>k</code>. Gib die <code>k</code> häufigsten Elemente zurück, absteigend nach Häufigkeit sortiert. Bei gleicher Häufigkeit gilt: der kleinere Wert zuerst. Die Lösung sollte schneller sein als das vollständige Sortieren aller Paare.",
+        "examples": [
+            "haeufigste_k_elemente([1, 1, 1, 2, 2, 3], 2)  ->  [1, 2]",
+            "haeufigste_k_elemente([4, 4, 4, 6, 6, 5], 2)  ->  [4, 6]",
+            "haeufigste_k_elemente([1, 2], 2)              ->  [1, 2]"
+        ],
+        "starter": "def haeufigste_k_elemente(nums, k):\n    # Gib die k häufigsten Elemente zurück\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    [
+                        1,
+                        1,
+                        1,
+                        2,
+                        2,
+                        3
+                    ],
+                    2
+                ],
+                "expected": [
+                    1,
+                    2
+                ]
+            },
+            {
+                "input": [
+                    [
+                        1
+                    ],
+                    1
+                ],
+                "expected": [
+                    1
+                ]
+            },
+            {
+                "input": [
+                    [
+                        4,
+                        4,
+                        4,
+                        6,
+                        6,
+                        5
+                    ],
+                    2
+                ],
+                "expected": [
+                    4,
+                    6
+                ]
+            },
+            {
+                "input": [
+                    [
+                        5,
+                        5,
+                        5,
+                        3,
+                        3,
+                        3,
+                        1,
+                        1,
+                        2
+                    ],
+                    3
+                ],
+                "expected": [
+                    3,
+                    5,
+                    1
+                ]
+            },
+            {
+                "input": [
+                    [
+                        1,
+                        2
+                    ],
+                    2
+                ],
+                "expected": [
+                    1,
+                    2
+                ]
+            },
+            {
+                "input": [
+                    [
+                        7,
+                        7,
+                        7,
+                        7,
+                        2,
+                        2,
+                        2,
+                        9,
+                        9,
+                        4
+                    ],
+                    3
+                ],
+                "expected": [
+                    7,
+                    2,
+                    9
+                ]
+            }
+        ],
+        "sol": {
+            "approach": "Hash-Map plus Bucket-Sort: Erst alle Häufigkeiten zählen. Da eine Häufigkeit höchstens n betragen kann, lege für jede mögliche Häufigkeit 1..n einen Eimer an und sortiere jeden Eimer aufsteigend nach Wert (deterministische Reihenfolge bei Gleichstand). Dann von der höchsten Häufigkeit abwärts einsammeln, bis k Elemente beisammen sind. Das vermeidet das Sortieren aller n Paare und ist im Schnitt deutlich schneller als ein reiner Sortieransatz.",
+            "complexity": "Zeit O(n log n) · Platz O(n)",
+            "code": "def haeufigste_k_elemente(nums, k):\n    from collections import Counter\n    zaehler = Counter(nums)\n    behaelter = [[] for _ in range(len(nums) + 1)]\n    for wert, h in zaehler.items():\n        behaelter[h].append(wert)\n    ergebnis = []\n    for h in range(len(nums), 0, -1):\n        for wert in sorted(behaelter[h]):\n            ergebnis.append(wert)\n            if len(ergebnis) == k:\n                return ergebnis\n    return ergebnis\n"
+        }
+    },
+    {
+        "id": "kontenausgleich",
+        "title": "Kontenausgleich",
+        "icon": "💸",
+        "date": "2027-01-02",
+        "diff": "Schwer",
+        "tags": [
+            "Array",
+            "Backtracking",
+            "Bit-Manipulation"
+        ],
+        "fn": "min_ueberweisungen",
+        "params": "salden",
+        "sig": "def min_ueberweisungen(salden: list[int]) -> int",
+        "desc": "Eine Gruppe von Personen hat Geld-Salden: positiv bedeutet Guthaben, negativ bedeutet Schulden, <code>0</code> bedeutet ausgeglichen. Die Summe aller Salden ist immer 0. Jede Überweisung zwischen zwei beliebigen Personen überträgt einen beliebigen Betrag und verändert beide Salden entsprechend. Gib die minimale Anzahl an Überweisungen zurück, nach der alle Konten bei 0 liegen.",
+        "examples": [
+            "min_ueberweisungen([5, -5])           ->  1",
+            "min_ueberweisungen([10, -5, -5])       ->  2",
+            "min_ueberweisungen([1, 1, -1, -1])     ->  2"
+        ],
+        "starter": "def min_ueberweisungen(salden):\n    # Gib die minimale Anzahl an Überweisungen zurück\n    pass\n",
+        "tests": [
+            {
+                "input": [
+                    [
+                        5,
+                        -5
+                    ]
+                ],
+                "expected": 1
+            },
+            {
+                "input": [
+                    [
+                        10,
+                        -5,
+                        -5
+                    ]
+                ],
+                "expected": 2
+            },
+            {
+                "input": [
+                    [
+                        1,
+                        1,
+                        -2
+                    ]
+                ],
+                "expected": 2
+            },
+            {
+                "input": [
+                    [
+                        1,
+                        1,
+                        -1,
+                        -1
+                    ]
+                ],
+                "expected": 2
+            },
+            {
+                "input": [
+                    [
+                        4,
+                        -1,
+                        -1,
+                        -1,
+                        -1
+                    ]
+                ],
+                "expected": 4
+            },
+            {
+                "input": [
+                    [
+                        0,
+                        0
+                    ]
+                ],
+                "expected": 0
+            },
+            {
+                "input": [
+                    [
+                        3,
+                        3,
+                        -2,
+                        -2,
+                        -2
+                    ]
+                ],
+                "expected": 4
+            },
+            {
+                "input": [
+                    [
+                        7,
+                        -3,
+                        -4,
+                        0,
+                        0
+                    ]
+                ],
+                "expected": 2
+            }
+        ],
+        "sol": {
+            "approach": "Backtracking: Null-Salden werden ignoriert, sie brauchen keine Überweisung. Nimm das erste noch offene Saldo und probiere jede Person mit umgekehrtem Vorzeichen als Empfänger: Übertrage den kompletten Betrag (damit ist das erste Saldon erledigt), rechne rekursiv weiter und nimm die Überweisung anschließend zurück. Das Minimum über alle Kombinationen ist die Antwort. Da immer ganze Salden übertragen werden, ist das ausreichend: jede optimale Überweisungsfolge lässt sich so umformen.",
+            "complexity": "Zeit O(2^n) · Platz O(n)",
+            "code": "def min_ueberweisungen(salden):\n    schulden = [s for s in salden if s != 0]\n    n = len(schulden)\n    def hilfe(pos):\n        while pos < n and schulden[pos] == 0:\n            pos += 1\n        if pos == n:\n            return 0\n        best = n\n        for j in range(pos + 1, n):\n            if schulden[j] * schulden[pos] < 0:\n                schulden[j] += schulden[pos]\n                best = min(best, 1 + hilfe(pos + 1))\n                schulden[j] -= schulden[pos]\n        return best\n    return hilfe(0)\n"
         }
     }
 ]
